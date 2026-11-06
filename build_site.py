@@ -96,7 +96,7 @@ def texts(st):
         # мапа
         ds_demo="Storm · 16–17 Jul 2024", ds_live="Live · Americas", layers="Layers",
         l_zones="Risk zones", l_sleep="Sleeping fires", l_quick="Quick fires", l_none="Fires with no strike nearby",
-        no_z="No risk zones right now: no fresh rain data yet where the model was trained.", l_flash="Lightning flashes", tp_t="Replay the storm", tp_utc="UTC", leg_t="Sleeping-fire risk compared with average",
+        no_z="No risk zones right now: no fresh rain data yet where the model was trained.", l_flash="Lightning flashes", s_ph="City or lat, lon", s_go="Go", s_me="My location", s_nf="Place not found", s_den="Location is blocked in the browser", s_err="Could not find your location", tp_t="Replay the storm", tp_utc="UTC", leg_t="Sleeping-fire risk compared with average",
         fcap="Real fires after this storm: {a} of {n} started in High or stronger zones.", lv1="×1 raised", lv2="×2 high", lv4="×4 very high", lv8="×8 extreme",
         leg_s="×2 = twice as often as an average square hit by lightning.",
         in1t="What is a sleeping fire?", in1="Lightning hits a tree or a root, and the fire smoulders unseen for days. Then it breaks out — when nobody is watching that place any more.",
@@ -177,7 +177,7 @@ def texts(st):
         foot="Сплячий вогонь · учнівський науковий проєкт · увесь код на Python",
         ds_demo="Гроза · 16–17 лип 2024", ds_live="Наживо · Америка", layers="Шари",
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
-        no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", tp_t="Відтворити грозу", tp_utc="UTC", leg_t="Ризик сплячої пожежі порівняно з середнім",
+        no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", s_ph="Місто або широта, довгота", s_go="Знайти", s_me="Моє місце", s_nf="Місце не знайдено", s_den="Місце заблоковано в браузері", s_err="Не вдалося визначити місце", tp_t="Відтворити грозу", tp_utc="UTC", leg_t="Ризик сплячої пожежі порівняно з середнім",
         fcap="Справжні пожежі після цієї грози: {a} з {n} спалахнули в зонах «високий» і вище.", lv1="×1 підвищений", lv2="×2 високий", lv4="×4 дуже високий", lv8="×8 крайній",
         leg_s="×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою.",
         in1t="Що таке спляча пожежа?", in1="Блискавка влучає в дерево чи корінь, і вогонь днями тліє непомітно. Потім пожежа виривається — коли за тим місцем уже ніхто не стежить.",
@@ -375,6 +375,10 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #ds{top:138px;left:50%;transform:translateX(-50%);display:flex;padding:3px}
 #ds button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
 #ds button.on{background:var(--accent);color:#fff}
+#srch{top:100px;left:56px;right:130px;max-width:340px;display:flex;gap:4px;padding:3px}
+#srch input{flex:1;min-width:0;font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:6px 8px;outline:none}
+#srch button{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:0 10px;font-size:14px;cursor:pointer}
+#srch #me{background:transparent;color:var(--ink);font-size:17px}
 #lyb{top:64px;right:12px;padding:8px 12px;cursor:pointer;border:1px solid var(--line)}
 #tpb{top:64px;left:56px;padding:8px 12px;cursor:pointer;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.acts a,.acts button{font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;
@@ -524,6 +528,16 @@ document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.
 document.getElementById('tpb').onclick=topCard;
 document.getElementById('lyb').onclick=()=>{const p=document.getElementById('lyp');p.style.display=p.style.display==='block'?'none':'block'};
 document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);i.checked?groups[i.name].addTo(map):map.removeLayer(groups[i.name])});
+(function(){const q=document.getElementById('sq'),mk=[];q.placeholder=T('s_ph');document.getElementById('me').title=T('s_me');document.getElementById('sg').title=T('s_go');
+let pin=null;function fly(lat,lon,z){if(pin)map.removeLayer(pin);pin=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#1c7ed6',fillOpacity:1,interactive:false}).addTo(map);map.flyTo([lat,lon],z||9)}
+function coords(t){const m=t.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const a=+m[1].replace(',','.'),b=+m[2].replace(',','.');return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+async function go(){const t=q.value.trim();if(!t)return;const c=coords(t);if(c){fly(c[0],c[1]);return}
+try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language='+ST.lang+'&q='+encodeURIComponent(t));const j=await r.json();
+if(j&&j[0])fly(+j[0].lat,+j[0].lon);else toast(T('s_nf'))}catch(e){toast(T('s_nf'))}}
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});document.getElementById('sg').onclick=go;
+document.getElementById('me').onclick=()=>{if(!navigator.geolocation){toast(T('s_err'));return}
+navigator.geolocation.getCurrentPosition(p=>fly(p.coords.latitude,p.coords.longitude,10),e=>toast(T(e&&e.code===1?'s_den':'s_err')),{timeout:10000,maximumAge:60000})};
+['mousedown','dblclick','wheel','touchstart'].forEach(n=>document.getElementById('srch').addEventListener(n,e=>e.stopPropagation()))})();
 (function(){const g=document.getElementById('leg'),b=document.getElementById('legx');let m=false;try{m=localStorage.getItem('sf_leg_min')==='1'}catch(e){}
  const set=v=>{m=v;g.classList.toggle('min',m);b.textContent=m?'▴':'▾';try{localStorage.setItem('sf_leg_min',m?'1':'0')}catch(e){}};
  set(m);g.querySelector('.lh').onclick=()=>set(!m)})();
@@ -567,6 +581,7 @@ def mapp(st):
     body = """<div id="map"></div>
 <div id="ds" class="ctl"><button data-k="demo" data-t="ds_demo"></button><button data-k="live" data-t="ds_live"></button></div>
 <div id="tp" class="ctl"><button id="tpp" aria-label="play">▶</button><input id="tps" type="range" min="0" max="1440" step="15" value="1440" aria-label="time"><span id="tpl"></span></div>
+<div id="srch" class="ctl"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="search"><button id="sg" aria-label="go">🔍</button><button id="me" aria-label="my location">📍</button></div>
 <div id="lyb" class="ctl">☰ <span data-t="layers"></span></div>
 <div id="tpb" class="ctl">🎯 <span data-t="top"></span></div>
 <div id="lyp" class="ctl">
