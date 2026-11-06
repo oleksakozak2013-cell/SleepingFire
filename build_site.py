@@ -98,6 +98,11 @@ def texts(st):
         l_zones="Risk zones", l_sleep="Sleeping fires", l_quick="Quick fires", l_none="Fires with no strike nearby",
         no_z="No risk zones right now: no fresh rain data yet where the model was trained.", l_flash="Lightning flashes", leg_t="Sleeping-fire risk compared with average",
         lv1="×1 raised", lv2="×2 high", lv4="×4 very high", lv8="×8 extreme",
+        leg_s="×2 = twice as often as an average square hit by lightning.",
+        in1t="What is a sleeping fire?", in1="Lightning hits a tree or a root, and the fire smoulders unseen for days. Then it breaks out — when nobody is watching that place any more.",
+        in2t="What the colours mean", in2="Coloured zones are where a strike is most likely still smouldering. ×2 = twice as often as an average lightning-hit square, ×8 = eight times.",
+        in3t="What to tap", in3="Tap a zone to see its risk, weather and coordinates. 🎯 <b>Check first</b> lists the riskiest zones. ☰ <b>Layers</b> adds lightning and real fires. At the top: the demo storm or Live.",
+        in_skip="Skip", in_next="Next", in_go="Open the map",
         demo_note=f"Orange + red zones: {lift2['area']}% of the land hit, {lift2['sleeping']:.0f}% of sleeping fires.",
         live_note="Live: {n} lightning flashes over the Americas in the last 24 h (blue dots) · updated {t}. Blue dots are lightning, not fires. Risk zones are drawn only where the model was trained (western US) and fresh rain data exists: elsewhere a storm usually brings heavy rain, and the model would cry wolf.",
         exp="Experimental: the model learned in the western US", 
@@ -174,6 +179,11 @@ def texts(st):
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
         no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", leg_t="Ризик сплячої пожежі порівняно з середнім",
         lv1="×1 підвищений", lv2="×2 високий", lv4="×4 дуже високий", lv8="×8 крайній",
+        leg_s="×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою.",
+        in1t="Що таке спляча пожежа?", in1="Блискавка влучає в дерево чи корінь, і вогонь днями тліє непомітно. Потім пожежа виривається — коли за тим місцем уже ніхто не стежить.",
+        in2t="Що означають кольори", in2="Кольорові зони — там, де удар найімовірніше ще тліє. ×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою, ×8 — у вісім разів.",
+        in3t="Що натиснути", in3="Натисни на зону — побачиш ризик, погоду й координати. 🎯 <b>Перевірити першими</b> — найнебезпечніші зони списком. ☰ <b>Шари</b> — блискавки й справжні пожежі. Угорі — демо-гроза або «Наживо».",
+        in_skip="Пропустити", in_next="Далі", in_go="До мапи",
         demo_note=f"Помаранчеві й червоні зони: {ua(lift2['area'])}% ураженої землі, {lift2['sleeping']:.0f}% сплячих пожеж.",
         live_note="Наживо: {n} спалахів над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (захід США) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
         exp="Експериментально: модель вчилась на заході США", 
@@ -375,9 +385,11 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #leg{left:12px;right:12px;bottom:14px;padding:8px 12px;max-width:430px;margin:0 auto}
 #leg .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer}
 #legx{border:0;background:none;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;margin:-4px -8px -4px 0}
-#leg.min .bar,#leg.min #note{display:none!important}#leg.min{right:auto;margin:0}
-#leg .bar{display:flex;gap:4px;margin-top:5px}#leg .bar span{flex:1;font-size:11px;padding-top:9px;position:relative;color:var(--mute)}
-#leg .bar span:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:4px;background:var(--c)}
+#leg.min .bar,#leg.min #note,#leg.min #legs{display:none!important}#leg.min{right:auto;margin:0}
+#legq{border:1px solid var(--line);background:none;color:var(--ink);border-radius:50%;width:24px;height:24px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;padding:0}
+#legs{font-size:12px;color:var(--ink);margin-top:4px}
+.bar{display:flex;gap:4px;margin-top:5px}.bar span{flex:1;font-size:11px;padding-top:9px;position:relative;color:var(--mute)}
+.bar span:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:4px;background:var(--c)}
 #note{font-size:12px;color:var(--mute);margin-top:5px}
 #sheet{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:14px 18px 22px;max-height:62dvh;overflow:auto;display:none;
  max-width:520px;margin:0 auto;z-index:1100;font-size:15px}
@@ -390,6 +402,15 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--card);color:var(--ink);border-color:var(--line)}
 .leaflet-control-scale-line{background:var(--card);color:var(--ink);border-color:var(--mute)}
 #sheet h4{margin:14px 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+#intro{position:fixed;inset:0;z-index:1200;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}
+#intro.on{display:flex}
+.ic{background:var(--card);color:var(--ink);border-radius:18px;max-width:380px;width:100%;padding:20px 20px 16px;box-shadow:0 8px 30px #0005}
+.ic .ie{font-size:34px;line-height:1}.ic h3{margin:10px 0 8px;font-size:20px}.ic p{margin:0 0 6px;font-size:15px;line-height:1.45}
+.idots{margin-top:12px}.idots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}
+.idots span.on{background:var(--accent)}
+.ia{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.ia button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:transparent;color:var(--mute)}
+.ia button.pri{background:var(--accent);color:#fff;font-weight:600}
 """
 
 MAP_JS = r"""
@@ -474,7 +495,7 @@ function build(){Object.values(groups).forEach(g=>map.removeLayer(g));groups={};
    .on('click',e=>{L.DomEvent.stopPropagation(e);fireCard(f)}).addTo(groups[k]))});
  ['zones','flash','quick','no_strike','sleeping'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});
  document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(i.name!=='zones'&&i.name!=='flash'&&!(D.fires||[]).length)?'none':''});
- const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';
+ const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
  document.getElementById('note').innerHTML=(nz?`<b>${T('no_z')}</b><br>`:'')+(cur==='demo'?T('demo_note'):T('live_note')).replace('{n}',(p.flashes||0).toLocaleString(loc)).replace('{t}',U.d(p.generated.slice(0,16)));
  document.querySelectorAll('#ds button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));}
 map.on('click',e=>{const c=cellRows(e.latlng.lat,e.latlng.lng);sheet(`<h3>${T('spot')}</h3><div class="sub">${ll2(e.latlng.lat,e.latlng.lng)}</div>`+(c?`<table>${c}</table>`:`<p>${T('nothing')}</p>`))});
@@ -493,6 +514,17 @@ const HS=new URLSearchParams(location.hash.slice(1));if(HS.get('ds')in DATA)cur=
 applyT();build();
 if(cur==='live')map.setView([15,-85],3);
 if(HS.get('z'))goZone(+HS.get('z'));
+(function(){const o=document.getElementById('intro'),b=o.querySelector('.ib'),d=o.querySelector('.idots'),nx=document.getElementById('inx');let i=0;
+ const ic=['🌩️','🎨','👆'],bar='<div class="bar">'+LV.map(l=>`<span style="--c:${COL[l]}">${T('lv'+l)}</span>`).join('')+'</div>';
+ const draw=()=>{b.innerHTML=`<div class="ie">${ic[i]}</div><h3>${T('in'+(i+1)+'t')}</h3><p>${T('in'+(i+1))}</p>`+(i===1?bar:'');
+  d.innerHTML=ic.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('');nx.textContent=T(i<2?'in_next':'in_go')};
+ const close=()=>{o.classList.remove('on');try{localStorage.setItem('sf_intro','1')}catch(e){}};
+ const show=()=>{i=0;draw();o.classList.add('on');nx.focus()};
+ nx.onclick=()=>{if(i<2){i++;draw()}else close()};document.getElementById('isk').onclick=close;
+ o.onclick=e=>{if(e.target===o)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on'))close()});
+ document.getElementById('legq').onclick=e=>{e.stopPropagation();show()};
+ let seen=false;try{seen=localStorage.getItem('sf_intro')==='1'}catch(e){}
+ if(!seen&&!HS.get('z'))show()})();
 """
 
 
@@ -524,8 +556,9 @@ def mapp(st):
 <label><input type="checkbox" name="quick"><span class="dot" style="background:#6c6c6c"></span><span data-t="l_quick"></span></label>
 <label><input type="checkbox" name="no_strike"><span class="dot" style="background:#fff;border:1.5px solid #444"></span><span data-t="l_none"></span></label>
 <label><input type="checkbox" name="flash"><span class="dot" style="background:#3b8fd9"></span><span data-t="l_flash"></span></label></div>
-<div id="leg" class="ctl"><div class="lh"><span data-t="leg_t"></span><button id="legx" aria-label="toggle legend">▾</button></div><div class="bar"></div><div id="note"></div></div>
-<div id="sheet" class="ctl"></div>"""
+<div id="leg" class="ctl"><div class="lh"><span data-t="leg_t"></span><span><button id="legq" aria-label="help">?</button><button id="legx" aria-label="toggle legend">▾</button></span></div><div class="bar"></div><div id="legs" data-t="leg_s"></div><div id="note"></div></div>
+<div id="sheet" class="ctl"></div>
+<div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{leaflet_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{LEAFLET}leaflet.js"></script>'
                f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};"
