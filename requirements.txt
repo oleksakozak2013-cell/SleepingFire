@@ -1,0 +1,10 @@
+h5py
+h5netcdf
+numpy
+pandas
+requests
+scikit-learn
+scipy
+matplotlib
+pillow
+folium

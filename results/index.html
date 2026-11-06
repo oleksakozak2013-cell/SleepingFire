@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сплячий вогонь</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1b18;--mut:#6b655c;--card:#fff;--line:#e6e1d8;--acc:#d9480f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140f;--fg:#efe9df;--mut:#a69e91;--card:#211e18;--line:#38332b;--acc:#ff8a4c}}
+:root[data-theme="dark"]{--bg:#16140f;--fg:#efe9df;--mut:#a69e91;--card:#211e18;--line:#38332b;--acc:#ff8a4c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:20px;margin:34px 0 10px}
+.sub{color:var(--mut);margin:0 0 22px}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.n b{display:block;font-size:28px;color:var(--acc);line-height:1.1}
+.n span{color:var(--mut);font-size:14px}
+figure{margin:16px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+figure img{width:100%;height:auto;display:block}
+figcaption{color:#555;font-size:14px;padding:6px 4px 2px}
+ul{padding-left:20px} li{margin:6px 0}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:12px 14px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Сплячий вогонь</h1>
+<p class="sub">Чому частина пожеж від блискавок спалахує через дні після грози, і як знайти такі місця заздалегідь. Орегон (США), 15–26 липня 2024.</p>
+
+<div class="nums">
+  <div class="n"><b>49 948</b><span>спалахів блискавок із супутника GOES-18</span></div>
+  <div class="n"><b>314</b><span>пожеж від блискавок</span></div>
+  <div class="n"><b>22%</b><span>пожеж «спали» понад добу (66 із 296)</span></div>
+  <div class="n"><b>2,6 доби</b><span>середня затримка сплячої пожежі (найдовша 11,7)</span></div>
+</div>
+
+<h2>Мапа</h2>
+<figure><img src="map.png" alt="Мапа блискавок і пожеж в Орегоні"><figcaption>Синє — де били блискавки (темніше — частіше). Жовті — пожежі, знайдені протягом доби, червоні — «сплячі», сірі — без удару поруч.</figcaption></figure>
+
+<h2>Скільки пожежі спали</h2>
+<figure><img src="delays.png" alt="Гістограма затримок"><figcaption>Дні від останнього удару блискавки поруч (≤ 5 км) до моменту, коли пожежу знайшли. Праворуч від пунктиру — сплячі.</figcaption></figure>
+
+<h2>Що підвищує ризик сплячої пожежі</h2>
+<figure><img src="factors_holdover.png" alt="Чинники ризику сплячої пожежі"><figcaption>Червоне — підвищує ризик, синє — знижує. Точність моделі AUC 0,77 (0,5 — навмання, 1 — ідеально).</figcaption></figure>
+
+<h2>Висновки</h2>
+<ul>
+<li>Біля 94% пожеж був удар блискавки в радіусі 5 км — зв'язування працює.</li>
+<li>Кожна п'ята пожежа від блискавки з'являється, коли гроза вже минула на добу і більше.</li>
+<li>Найсильніший чинник — скільки блискавок ударило в одне місце.</li>
+<li>Сплячі пожежі частіше там, де спалахи слабші. Гіпотеза: підпалюють довгі тривалі розряди, а не найяскравіші.</li>
+</ul>
+
+<h2>Чесно про обмеження</h2>
+<p class="note">Час «знайдено» — не час займання. Тип рослинності ще не враховано: «вологий ґрунт → більше пожеж», найімовірніше, означає «ліс → більше пожеж». Вологість і сухість повітря поки не тлумачимо: ці дві мірки майже однакові. Наступний крок — додати ліс/степ і висоту.</p>
+
+<p class="sub" style="margin-top:28px">Дані відкриті: NOAA GOES-18 GLM, база пожеж WFIGS (NIFC), погода Open-Meteo / ERA5. Код — Python.</p>
+</main>
+</body>
+</html>

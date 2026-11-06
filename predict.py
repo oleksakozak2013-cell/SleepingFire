@@ -1,0 +1,297 @@
+"""Крок 6. Прогноз «зараз»: які удари блискавки останньої доби можуть стати пожежею.
+
+1. Блискавки GOES-18 за останні HOURS годин у рамці REGION.
+2. Клітинки ~10 км: кількість і енергія ударів.
+3. Погода в кожній клітинці: дощ під час грози, вологість ґрунту, спека й сухість
+   повітря наступні 3 доби (прогноз Open-Meteo).
+4. Модель із model.json → ймовірність пожежі й сплячої пожежі.
+5. site/risk.json — його малює сайт.
+
+Запуск:  python predict.py                      — останні 24 год
+         python predict.py --at 2024-07-17T06   — «як було б» під час грози в Орегоні (демо)
+"""
+import argparse, json, math, os, time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
+import requests
+
+import get_lightning as gl
+import get_terrain as gt
+import land
+
+REGION_DEMO = (-130.0, 31.0, -103.0, 55.0)   # демо: захід Північної Америки (там, де вчилась модель)
+# Наживо: обидві Америки — поле зору двох супутників. GOES-18 (137° з. д.) бачить захід,
+# GOES-19 (75° з. д.) — схід і Південну Америку. Де бачать обидва — беремо ближчий (межа 106° з. д.),
+# щоб один спалах не рахувати двічі.
+REGION = (-180.0, -56.0, -20.0, 62.0)
+SATS = [("https://noaa-goes18.s3.amazonaws.com", -180.0, -106.0),
+        ("https://noaa-goes19.s3.amazonaws.com", -106.0, -20.0)]
+TRAIN = (-125.0, 31.0, -102.0, 49.5)   # де модель навчалась: поза цим — «експериментально»
+TRAINS = [TRAIN] + ([(-135.0, 49.0, -100.0, 62.0)] if os.path.exists(os.path.join("results_canada", "cells.csv")) else [])
+
+
+def in_train(lat, lon):
+    return any(b[0] <= lon <= b[2] and b[1] <= lat <= b[3] for b in TRAINS)
+CACHE = os.path.join("cache", "live")
+HOURS = 24
+CELL = 0.1
+OUT = os.path.join("site", "risk.json")
+
+
+def lightning_live(end, hours):
+    """Наживо: кожна завершена година кожного супутника качається ОДИН раз і лягає в кеш.
+    Щогодинний запуск докачує лише нову годину (~2×50 МБ), а не всю добу (~2,4 ГБ)."""
+    os.makedirs(CACHE, exist_ok=True)
+    keep, frames = set(), []
+    with ThreadPoolExecutor(32) as pool:
+        for bucket, w, e in SATS:
+            sat = bucket.split("-")[1][:6]
+            for h in range(hours, 0, -1):
+                t = end - timedelta(hours=h)
+                f = os.path.join(CACHE, f"{sat}_{t:%Y%m%d%H}.csv")
+                keep.add(f)
+                if not os.path.exists(f):
+                    try:
+                        keys = gl.hour_keys(t, bucket)
+                    except Exception as ex:
+                        print("  ", sat, t, "недоступна:", ex)
+                        continue
+                    box = (w, REGION[1], e, REGION[3])
+                    parts = [p for p in pool.map(lambda k: gl.flashes(k, bucket, box), keys) if p is not None]
+                    df = pd.concat(parts) if parts else pd.DataFrame(columns=gl.COLS)
+                    if len(keys) >= 170:            # година повна (180 файлів по 20 с) — у кеш
+                        df.to_csv(f, index=False)
+                    print(f"  {sat} {t:%m-%d %H}:00 — файлів {len(keys)}, спалахів {len(df)}", flush=True)
+                else:
+                    df = pd.read_csv(f, parse_dates=["time"])
+                frames.append(df)
+    for f in os.listdir(CACHE):                     # старше доби — геть
+        if os.path.join(CACHE, f) not in keep and f.endswith(".csv"):
+            os.remove(os.path.join(CACHE, f))
+    frames = [f for f in frames if len(f)]
+    return pd.concat(frames) if frames else pd.DataFrame(columns=gl.COLS)
+
+
+def lightning(end, hours):
+    gl.W, gl.S, gl.E, gl.N = REGION_DEMO
+    frames = []
+    with ThreadPoolExecutor(32) as pool:
+        for h in range(hours, 0, -1):
+            t = end - timedelta(hours=h)
+            try:
+                keys = gl.hour_keys(t)
+            except Exception as e:
+                print("  година", t, "недоступна:", e)
+                continue
+            frames += [p for p in pool.map(gl.flashes, keys) if p is not None]
+            print(f"  {t:%m-%d %H}:00 — файлів {len(keys)}", flush=True)
+    return pd.concat(frames) if frames else pd.DataFrame(columns=gl.COLS)
+
+
+WCACHE = os.path.join("cache", "weather")
+
+
+def weather(points, t0, archive):
+    """Погода для списку точок (lat, lon): 1 доба до t0 і 3 доби після.
+    Наживо прогноз точки зберігається на 3 год: щогодинний запуск не вичерпує безплатний ліміт Open-Meteo."""
+    if not archive:
+        os.makedirs(WCACHE, exist_ok=True)
+        res, need = {}, []
+        for p in points:
+            f = os.path.join(WCACHE, f"{p[0]}_{p[1]}.csv")
+            if os.path.exists(f) and time.time() - os.path.getmtime(f) < 6 * 3600:
+                res[p] = pd.read_csv(f, parse_dates=["time"])
+            else:
+                need.append(p)
+        # безплатний Open-Meteo — ~10 тис. точок на добу; щогодини беремо ≤ MAX_NEW нових точок
+        # (найгрозовіші першими), решта доїде наступними запусками
+        print("  погода: з кешу", len(res), "· треба", len(need), "· качаємо", min(len(need), MAX_NEW))
+        need = need[:MAX_NEW]
+        for p, h in (weather_api(need, t0, False).items() if need else []):
+            h.to_csv(os.path.join(WCACHE, f"{p[0]}_{p[1]}.csv"), index=False)
+            res[p] = h
+        for f in os.listdir(WCACHE):
+            if time.time() - os.path.getmtime(os.path.join(WCACHE, f)) > 12 * 3600:
+                os.remove(os.path.join(WCACHE, f))
+        return res
+    return weather_api(points, t0, archive)
+
+
+def weather_api(points, t0, archive):
+    from config import DATA
+    local = os.path.join(DATA, "weather.csv")
+    if archive is True and os.path.exists(local):   # демо на історичній грозі: погода вже скачана — не чіпаємо ліміт API
+        we = pd.read_csv(local, parse_dates=["time"])
+        we["time"] = we["time"].dt.tz_localize("UTC")
+        res = {k: g for k, g in we.groupby(["glat", "glon"]) if k in set(points)}
+        missing = [p for p in points if p not in res]
+        if not missing:
+            return res
+        res.update(weather_api(missing, t0, archive="api"))
+        return res
+    if archive:
+        url = "https://archive-api.open-meteo.com/v1/archive"
+        extra = dict(start_date=(t0 - timedelta(days=2)).strftime("%Y-%m-%d"),
+                     end_date=(t0 + timedelta(days=4)).strftime("%Y-%m-%d"),
+                     hourly="temperature_2m,precipitation,soil_moisture_0_to_7cm,vapour_pressure_deficit")
+    else:
+        url = "https://api.open-meteo.com/v1/forecast"
+        extra = dict(past_days=2, forecast_days=4,
+                     hourly="temperature_2m,precipitation,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,vapour_pressure_deficit")
+    res = {}
+    for i in range(0, len(points), 40):
+        batch = points[i:i + 40]
+        for attempt in range(2 if LIVE else 5):
+            r = requests.get(url, timeout=120, params=dict(
+                latitude=",".join(f"{p[0]}" for p in batch), longitude=",".join(f"{p[1]}" for p in batch),
+                timezone="UTC", **extra))
+            if r.status_code == 200:
+                break
+            if r.status_code == 429 and "api.open-meteo.com" in url and not archive:
+                # денний ліміт прогнозу вичерпано — той самий прогноз з іншого сервера Open-Meteo (свій ліміт)
+                print("  ліміт прогнозу — беру з historical-forecast-api")
+                url = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+                extra = dict(start_date=(t0 - timedelta(days=2)).strftime("%Y-%m-%d"),
+                             end_date=(t0 + timedelta(days=4)).strftime("%Y-%m-%d"), hourly=extra["hourly"])
+                r = requests.get(url, timeout=120, params=dict(
+                    latitude=",".join(f"{p[0]}" for p in batch), longitude=",".join(f"{p[1]}" for p in batch),
+                    timezone="UTC", **extra))
+                if r.status_code == 200:
+                    break
+            time.sleep(20 * (attempt + 1))
+        if r.status_code == 429 and LIVE:   # ліміт API вичерпано — мапа з тим, що є; решта наступної години
+            print("  ліміт погоди: зупинились на", i, "з", len(points))
+            break
+        r.raise_for_status()
+        js = r.json()
+        for p, j in zip(batch, js if isinstance(js, list) else [js]):
+            h = pd.DataFrame(j["hourly"])
+            h["time"] = pd.to_datetime(h["time"], utc=True)
+            if "soil_moisture_0_to_7cm" not in h:   # у прогнозі інші шари — беремо середнє 1–9 см
+                h["soil_moisture_0_to_7cm"] = (h.soil_moisture_1_to_3cm + h.soil_moisture_3_to_9cm) / 2
+            res[p] = h
+    return res
+
+
+GRID = 0.25   # крок сітки погоди в демо
+MAX_NEW = 300
+LIVE = False
+
+
+def snap(v, g=None):
+    g = g or GRID
+    return round(round(v / g) * g, 2)
+
+
+def wkey(lat, lon):
+    """Точка погоди для клітинки. Наживо: 0,5° там, де вчилась модель, 1° деінде (ліміт безплатного API)."""
+    if not LIVE:
+        return snap(lat), snap(lon)
+    g = 0.5 if in_train(lat, lon) else 1.0
+    return snap(lat, g), snap(lon, g)
+
+
+def prob(m, x):
+    z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], x, m["mean"], m["scale"]))
+    return 1 / (1 + math.exp(-z))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--at", help="момент «зараз» для демо, напр. 2024-07-17T06")
+    ap.add_argument("--hours", type=int, default=HOURS)
+    a = ap.parse_args()
+    archive = bool(a.at)
+    global LIVE
+    LIVE = not archive
+    land.REGION = REGION_DEMO if archive else REGION
+    end = (datetime.fromisoformat(a.at).replace(tzinfo=timezone.utc) if a.at
+           else datetime.now(timezone.utc) - timedelta(minutes=10)).replace(minute=0, second=0, microsecond=0)
+    model = json.load(open("model.json"))
+
+    print("Блискавки…")
+    fl = lightning(end, a.hours) if archive else lightning_live(end, a.hours)
+    print("спалахів:", len(fl))
+    feats = []
+    if len(fl):
+        fl["cx"] = np.floor(fl.lon / CELL).astype(int)
+        fl["cy"] = np.floor(fl.lat / CELL).astype(int)
+        c = fl.groupby(["cx", "cy"]).agg(n=("lat", "size"), energy=("energy_fj", "sum"),
+                                         t_mid=("time", "median"), lat=("lat", "mean"),
+                                         lon=("lon", "mean")).reset_index()
+        if LIVE:   # море не горить: клітинка лишається, якщо хоч одна з 5 точок на суходолі
+            on = np.zeros(len(c), bool)
+            for ox, oy in [(.5, .5), (.2, .2), (.8, .2), (.2, .8), (.8, .8)]:
+                on |= land.on_land((c.cx + ox) * CELL, (c.cy + oy) * CELL)
+            print("клітинок", len(c), "· на суходолі", int(on.sum()))
+            c = c[on].sort_values("n", ascending=False).reset_index(drop=True)
+        pts = list(dict.fromkeys(wkey(r.lat, r.lon) for r in c.itertuples()))   # найгрозовіші першими
+        intrain = lambda q: in_train(q[0], q[1])
+        pts = [q for q in pts if intrain(q)] + [q for q in pts if not intrain(q)]   # погода спершу там, де модель вчилась
+        print("Погода для", len(pts), "точок…")
+        we = weather(pts, end, archive)
+        print("Рельєф для", len(c), "клітинок…")
+        cl = list(zip(c.cx, c.cy))
+        ter = gt.cells_terrain(cl)
+        c = c.merge(ter, on=["cx", "cy"], how="left")
+        for r in c.itertuples():
+            g = we.get(wkey(r.lat, r.lon))
+            if g is None and not LIVE:
+                continue
+            x = dict(log_flashes=math.log1p(r.n), log_energy=math.log1p(r.energy), elev_m=r.elev_m, relief_m=r.relief_m)
+            if g is not None:
+                t0 = r.t_mid
+                storm = g[(g.time >= t0 - pd.Timedelta(hours=3)) & (g.time <= t0 + pd.Timedelta(hours=3))]
+                before = g[(g.time >= t0 - pd.Timedelta(hours=24)) & (g.time < t0)]
+                after = g[(g.time > t0) & (g.time <= t0 + pd.Timedelta(hours=72))]
+                x.update(rain_storm_mm=storm.precipitation.sum(), soil_before=before.soil_moisture_0_to_7cm.mean(),
+                         tmax_after=after.temperature_2m.max(), vpd_after=after.vapour_pressure_deficit.mean())
+            else:
+                # погоди ще немає (ліміт API) — погодні ознаки «як у середньому» на навчанні:
+                # ризик тоді рахується лише з блискавок і рельєфу, а сайт пише «без погоди»
+                x.update({f: mu for f, mu in zip(model["features"], model["fire"]["mean"]) if f not in x})
+            x = {f: x[f] for f in model["features"]}
+            if any(pd.isna(v) for v in x.values()):
+                continue
+            if not LIVE and not land.is_land(r.cx * CELL, r.cy * CELL, CELL):   # море не горить
+                continue
+            # поза межами того, що модель бачила на навчанні, не екстраполюємо — притискаємо до меж
+            v = [min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])]
+            feats.append(dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n),
+                              fire=prob(model["fire"], v),
+                              # спляча — частина всіх пожеж: її шанс не може бути більшим
+                              holdover=min(prob(model["holdover"], v), prob(model["fire"], v)),
+                              trained=bool(in_train(r.lat, r.lon)),
+                              weather=g is not None,
+                              rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
+                              last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat()))
+
+    gj = {"type": "FeatureCollection",
+          "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+                         "window_end": end.isoformat(), "hours": a.hours, "demo": archive,
+                         "flashes": int(len(fl)), "region": REGION_DEMO if archive else REGION},
+          "features": [{"type": "Feature",
+                        "geometry": {"type": "Polygon", "coordinates": [[
+                            [f["lon"], f["lat"]], [f["lon"] + CELL, f["lat"]], [f["lon"] + CELL, f["lat"] + CELL],
+                            [f["lon"], f["lat"] + CELL], [f["lon"], f["lat"]]]]},
+                        "properties": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()
+                                       if k not in ("lat", "lon")}}
+                       for f in sorted(feats, key=lambda f: -f["holdover"])]}
+    os.makedirs("site", exist_ok=True)
+    if not archive and len(fl):   # окремі спалахи для шару «блискавки» (до 20 тис.)
+        fl = fl.sample(min(200000, len(fl)), random_state=1)
+        fl = fl[land.on_land(fl.lon.values, fl.lat.values)]   # над морем пожеж не буває — на мапі лише суходіл
+        json.dump(fl[["lat", "lon"]].round(3).sample(min(20000, len(fl)), random_state=1).values.tolist(), open(os.path.join("site", "flashes.json"), "w"))
+    name = OUT if not archive else os.path.join("site", "demo.json")
+    json.dump(gj, open(name, "w"), separators=(",", ":"))
+    print("клітинок:", len(feats), "→", name)
+    top = sorted(feats, key=lambda f: -f["holdover"])[:5]
+    for f in top:
+        print(f"  {f['lat']:.1f},{f['lon']:.1f}  ударів {f['n']}  пожежа {f['fire']:.0%}  спляча {f['holdover']:.0%}")
+
+
+if __name__ == "__main__":
+    main()

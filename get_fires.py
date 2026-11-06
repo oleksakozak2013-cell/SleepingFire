@@ -1,0 +1,43 @@
+"""Крок 2. Пожежі від блискавок — відкрита база пожеж США (WFIGS, NIFC), без ключа.
+
+Беремо всі пожежі з причиною «Natural» (природна = блискавка) у штатах за період.
+Запуск: python get_fires.py  →  data/fires.csv
+"""
+import os
+import pandas as pd
+import requests
+
+from config import STATES, FIRES_FROM, FIRES_TO, DATA
+
+URL = ("https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/"
+       "WFIGS_Incident_Locations/FeatureServer/0/query")
+
+
+def main():
+    states = ",".join(f"'{s}'" for s in STATES)
+    where = (f"FireCause='Natural' AND POOState IN ({states}) "
+             f"AND FireDiscoveryDateTime >= TIMESTAMP '{FIRES_FROM} 00:00:00' "
+             f"AND FireDiscoveryDateTime < TIMESTAMP '{FIRES_TO} 00:00:00'")
+    rows, offset = [], 0
+    while True:
+        r = requests.get(URL, timeout=60, params=dict(
+            where=where, f="json", resultOffset=offset, resultRecordCount=1000,
+            outFields="IncidentName,POOState,FireDiscoveryDateTime,InitialLatitude,InitialLongitude,IncidentSize"))
+        feats = r.json().get("features", [])
+        rows += [f["attributes"] for f in feats]
+        if len(feats) < 1000:
+            break
+        offset += 1000
+    df = pd.DataFrame(rows).rename(columns={
+        "IncidentName": "name", "POOState": "state", "FireDiscoveryDateTime": "found", "InitialLatitude": "lat",
+        "InitialLongitude": "lon", "IncidentSize": "acres"})
+    df["found"] = pd.to_datetime(df["found"], unit="ms", utc=True)
+    df = df.dropna(subset=["lat", "lon"])
+    os.makedirs(DATA, exist_ok=True)
+    df.to_csv(os.path.join(DATA, "fires.csv"), index=False)
+    print("пожеж від блискавок:", len(df))
+    print(df.groupby("state").size().to_string())
+
+
+if __name__ == "__main__":
+    main()

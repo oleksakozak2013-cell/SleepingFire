@@ -1,0 +1,41 @@
+"""Пожежі від блискавок у Канаді — Національна база пожеж (NFDB, Natural Resources Canada), відкрита.
+
+У базі є причина пожежі: CAUSE = 'N' (natural) — блискавка. Беремо ті самі дні, що й для заходу США.
+Запуск: python get_fires_canada.py  →  data_canada/fires.csv (ті самі колонки, що й get_fires.py)
+"""
+import io, os, sys, zipfile
+import pandas as pd
+import requests
+
+URL = "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_pnt/current_version/NFDB_point_txt.zip"
+OUT = "data_canada"
+FROM, TO = sys.argv[1] if len(sys.argv) > 1 else "2024-07-14", sys.argv[2] if len(sys.argv) > 2 else "2024-07-31"
+
+
+def main():
+    os.makedirs("dl", exist_ok=True)
+    zp = os.path.join("dl", "NFDB_point_txt.zip")
+    if not os.path.exists(zp):
+        r = requests.get(URL, timeout=600)
+        r.raise_for_status()
+        open(zp, "wb").write(r.content)
+    z = zipfile.ZipFile(zp)
+    name = [n for n in z.namelist() if n.lower().endswith((".txt", ".csv"))][0]
+    raw = z.read(name)
+    df = pd.read_csv(io.BytesIO(raw), encoding="latin-1", low_memory=False)
+    print("колонки:", list(df.columns)[:30])
+    print("рядків:", len(df))
+    df = df[df["CAUSE"].astype(str).str.upper().eq("N")]
+    df["found"] = pd.to_datetime(df["REP_DATE"], errors="coerce", utc=True) + pd.Timedelta(hours=12)   # у базі лише дата — беремо середину дня
+    df = df[(df.found >= FROM) & (df.found < TO)]
+    df = df.rename(columns={"FIRENAME": "name", "SRC_AGENCY": "state", "LATITUDE": "lat", "LONGITUDE": "lon", "SIZE_HA": "ha"})
+    df["acres"] = df["ha"] * 2.471
+    df = df.dropna(subset=["lat", "lon"])[["name", "state", "found", "lat", "lon", "acres"]]
+    os.makedirs(OUT, exist_ok=True)
+    df.to_csv(os.path.join(OUT, "fires.csv"), index=False)
+    print("пожеж від блискавок у Канаді", FROM, "–", TO, ":", len(df))
+    print(df.groupby("state").size().to_string())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,6 @@
+data*/
+cache/
+dl/
+*.log
+__pycache__/
+results*/*.parquet
