@@ -373,6 +373,9 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #lyp label{display:flex;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%}
 #leg{left:12px;right:12px;bottom:14px;padding:8px 12px;max-width:430px;margin:0 auto}
+#leg .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer}
+#legx{border:0;background:none;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px;margin:-4px -8px -4px 0}
+#leg.min .bar,#leg.min #note{display:none!important}#leg.min{right:auto;margin:0}
 #leg .bar{display:flex;gap:4px;margin-top:5px}#leg .bar span{flex:1;font-size:11px;padding-top:9px;position:relative;color:var(--mute)}
 #leg .bar span:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:4px;background:var(--c)}
 #note{font-size:12px;color:var(--mute);margin-top:5px}
@@ -481,6 +484,9 @@ document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.
 document.getElementById('tpb').onclick=topCard;
 document.getElementById('lyb').onclick=()=>{const p=document.getElementById('lyp');p.style.display=p.style.display==='block'?'none':'block'};
 document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);i.checked?groups[i.name].addTo(map):map.removeLayer(groups[i.name])});
+(function(){const g=document.getElementById('leg'),b=document.getElementById('legx');let m=false;try{m=localStorage.getItem('sf_leg_min')==='1'}catch(e){}
+ const set=v=>{m=v;g.classList.toggle('min',m);b.textContent=m?'▴':'▾';try{localStorage.setItem('sf_leg_min',m?'1':'0')}catch(e){}};
+ set(m);g.querySelector('.lh').onclick=()=>set(!m)})();
 document.getElementById('leg').querySelector('.bar').innerHTML=LV.map(l=>`<span style="--c:${COL[l]}" data-t="lv${l}"></span>`).join('');
 const HS=new URLSearchParams(location.hash.slice(1));if(HS.get('ds')in DATA)cur=HS.get('ds');
 applyT();build();
@@ -517,7 +523,7 @@ def mapp(st):
 <label><input type="checkbox" name="quick"><span class="dot" style="background:#6c6c6c"></span><span data-t="l_quick"></span></label>
 <label><input type="checkbox" name="no_strike"><span class="dot" style="background:#fff;border:1.5px solid #444"></span><span data-t="l_none"></span></label>
 <label><input type="checkbox" name="flash"><span class="dot" style="background:#3b8fd9"></span><span data-t="l_flash"></span></label></div>
-<div id="leg" class="ctl"><div style="font-size:12px;font-weight:600" data-t="leg_t"></div><div class="bar"></div><div id="note"></div></div>
+<div id="leg" class="ctl"><div class="lh"><span data-t="leg_t"></span><button id="legx" aria-label="toggle legend">▾</button></div><div class="bar"></div><div id="note"></div></div>
 <div id="sheet" class="ctl"></div>"""
     head = f"<style>{leaflet_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{LEAFLET}leaflet.js"></script>'
