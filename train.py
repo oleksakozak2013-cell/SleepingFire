@@ -26,7 +26,8 @@ def fit(df, target):
             "base_rate": float(df[target].mean())}
 
 
-REGIONS = {"results_west": "Western US (11 states)", "results_canada": "Western Canada (BC, AB, SK, NT)"}
+from config import REGIONS as _R, DIRS
+REGIONS = {DIRS[k][1] if k != "west" else "results_west": v[4] for k, v in _R.items()}
 
 
 def auc(m, df, target):

@@ -14,9 +14,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from config import BBOX, STORM_START, STORM_END, DATA
-
-BUCKET = "https://noaa-goes18.s3.amazonaws.com"
+from config import BBOX, STORM_START, STORM_END, DATA, BUCKET
 W, S, E, N = BBOX
 session = requests.Session()
 COLS = ["time", "lat", "lon", "energy_fj", "area_km2"]

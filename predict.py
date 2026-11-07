@@ -31,7 +31,9 @@ REGION = (-180.0, -56.0, -20.0, 62.0)
 SATS = [("https://noaa-goes18.s3.amazonaws.com", -180.0, -106.0),
         ("https://noaa-goes19.s3.amazonaws.com", -106.0, -20.0)]
 TRAIN = (-125.0, 31.0, -102.0, 49.5)   # де модель навчалась: поза цим — «експериментально»
-TRAINS = [TRAIN] + ([(-135.0, 49.0, -100.0, 62.0)] if os.path.exists(os.path.join("results_canada", "cells.csv")) else [])
+from config import REGIONS as _R, DIRS
+# де модель вчилась: кожен регіон, для якого вже є клітинки (train.py бере ті самі)
+TRAINS = [TRAIN] + [v[0] for k, v in _R.items() if k != "west" and os.path.exists(os.path.join(DIRS[k][1], "cells.csv"))]
 
 
 def in_train(lat, lon):
@@ -334,7 +336,7 @@ def main():
     gj = {"type": "FeatureCollection",
           "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
                          "window_end": end.isoformat(), "hours": a.hours, "demo": archive,
-                         "flashes": int(len(fl)), "region": REGION_DEMO if archive else REGION},
+                         "flashes": int(len(fl)), "region": REGION_DEMO if archive else REGION, "trains": TRAINS},
           "features": [{"type": "Feature",
                         "geometry": {"type": "Polygon", "coordinates": [[
                             [f["lon"], f["lat"]], [f["lon"] + CELL, f["lat"]], [f["lon"] + CELL, f["lat"] + CELL],

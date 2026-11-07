@@ -8,6 +8,13 @@
 """
 import base64, json, os, re
 
+
+def trains():
+    """Рамки «де модель вчилась»: захід США + кожен регіон, для якого вже є клітинки (як у predict.py)."""
+    from config import REGIONS, DIRS
+    return [list(v[0]) for k, v in REGIONS.items()
+            if k == "west" or os.path.exists(os.path.join(DIRS[k][1], "cells.csv"))]
+
 import requests
 
 OUT = os.path.join("site", "web")
@@ -105,7 +112,7 @@ def texts(st):
         in_skip="Skip", in_next="Next", in_go="Open the map",
         demo_note=f"Orange + red zones: {lift2['area']}% of the land hit, {lift2['sleeping']:.0f}% of sleeping fires.",
         live_note="Live: {n} lightning flashes over the Americas in the last 24 h (blue dots) · updated {t}. Blue dots are lightning, not fires. Risk zones are drawn only where the model was trained (western US) and fresh rain data exists: elsewhere a storm usually brings heavy rain, and the model would cry wolf.",
-        exp="Experimental: the model learned in the western US", 
+        exp="Experimental: outside the dashed frames where the model learned",
         zone="Zone", area="Area", flashes="Lightning flashes", peak="Peak risk", avg="× average",
         p_sleep="Chance a strike is still smouldering", p_fire="Chance of any fire", rain="Rain during the storm",
         heat="Max heat, next 3 days", elev="Elevation", last="Last strike", later="Real fires that followed",
@@ -186,7 +193,7 @@ def texts(st):
         in_skip="Пропустити", in_next="Далі", in_go="До мапи",
         demo_note=f"Помаранчеві й червоні зони: {ua(lift2['area'])}% ураженої землі, {lift2['sleeping']:.0f}% сплячих пожеж.",
         live_note="Наживо: {n} спалахів над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (захід США) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
-        exp="Експериментально: модель вчилась на заході США", 
+        exp="Експериментально: поза пунктирними рамками, де модель вчилась",
         zone="Зона", area="Площа", flashes="Спалахи блискавки", peak="Найвищий ризик", avg="× середнього",
         p_sleep="Шанс, що удар ще тліє", p_fire="Шанс будь-якої пожежі", rain="Дощ під час грози",
         heat="Найвища спека, 3 доби", elev="Висота", last="Останній удар", later="Справжні пожежі потім",
@@ -434,6 +441,7 @@ const U={t:c=>imp?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C',mm:m=>imp?nf(m/
 const map=L.map('map',{zoomControl:false,preferCanvas:false,attributionControl:false,minZoom:2,worldCopyJump:true,maxBounds:[[-85,-400],[85,400]]}).setView([41.6,-121.5],6);
 L.control.zoom({position:'topleft'}).addTo(map);
 map.createPane('base');map.getPane('base').style.zIndex=200;
+TRAINS.forEach(b=>L.rectangle([[b[1],b[0]],[b[3],b[2]]],{pane:'base',interactive:false,fill:false,color:'#c2410c',weight:1.5,dashArray:'6 5',opacity:.7}).addTo(map));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 L.geoJSON({type:'Feature',geometry:{type:'MultiPolygon',coordinates:BASE.land}},{pane:'base',interactive:false,
  style:{color:css('--border'),weight:1,fillColor:css('--land'),fillOpacity:1}}).addTo(map);
@@ -595,7 +603,7 @@ def mapp(st):
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{leaflet_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{LEAFLET}leaflet.js"></script>'
-               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};"
+               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};"
                f"const DATA={json.dumps(data, separators=(',', ':'))};{MAP_JS}</script>")
     return page("map", "Map · Sleeping Fire", body, head, scripts)
 

@@ -7,16 +7,22 @@ import os
 import pandas as pd
 import requests
 
-from config import STATES, FIRES_FROM, FIRES_TO, DATA
+from config import STATES, FIRES_FROM, FIRES_TO, DATA, FIRES, BBOX
 
 URL = ("https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/"
        "WFIGS_Incident_Locations/FeatureServer/0/query")
 
 
 def main():
-    states = ",".join(f"'{s}'" for s in STATES)
-    where = (f"FireCause='Natural' AND POOState IN ({states}) "
-             f"AND FireDiscoveryDateTime >= TIMESTAMP '{FIRES_FROM} 00:00:00' "
+    if FIRES == "nfdb":   # Канада — інша база
+        import get_fires_canada
+        return get_fires_canada.main()
+    # без списку штатів — усі пожежі в рамці регіону (схід США)
+    states = f"POOState IN ({','.join(repr(s) for s in STATES)}) AND " if STATES else (
+        f"InitialLongitude >= {BBOX[0]} AND InitialLongitude <= {BBOX[2]} AND "
+        f"InitialLatitude >= {BBOX[1]} AND InitialLatitude <= {BBOX[3]} AND ")
+    where = (f"FireCause='Natural' AND {states}"
+             f"FireDiscoveryDateTime >= TIMESTAMP '{FIRES_FROM} 00:00:00' "
              f"AND FireDiscoveryDateTime < TIMESTAMP '{FIRES_TO} 00:00:00'")
     rows, offset = [], 0
     while True:

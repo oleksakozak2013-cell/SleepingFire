@@ -8,8 +8,10 @@ import pandas as pd
 import requests
 
 URL = "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_pnt/current_version/NFDB_point_txt.zip"
-OUT = "data_canada"
-FROM, TO = sys.argv[1] if len(sys.argv) > 1 else "2024-07-14", sys.argv[2] if len(sys.argv) > 2 else "2024-07-31"
+from config import DATA as OUT, BBOX, FIRES_FROM, FIRES_TO
+if OUT == "data_west":
+    OUT = "data_canada"   # запуск без SF_REGION — як раніше
+FROM, TO = sys.argv[1] if len(sys.argv) > 1 else FIRES_FROM, sys.argv[2] if len(sys.argv) > 2 else FIRES_TO
 
 
 def main():
@@ -31,6 +33,8 @@ def main():
     df = df.rename(columns={"FIRENAME": "name", "SRC_AGENCY": "state", "LATITUDE": "lat", "LONGITUDE": "lon", "SIZE_HA": "ha"})
     df["acres"] = df["ha"] * 2.471
     df = df.dropna(subset=["lat", "lon"])[["name", "state", "found", "lat", "lon", "acres"]]
+    if OUT != "data_canada":   # схід: лише пожежі в рамці регіону
+        df = df[df.lon.between(BBOX[0], BBOX[2]) & df.lat.between(BBOX[1], BBOX[3])]
     os.makedirs(OUT, exist_ok=True)
     df.to_csv(os.path.join(OUT, "fires.csv"), index=False)
     print("пожеж від блискавок у Канаді", FROM, "–", TO, ":", len(df))

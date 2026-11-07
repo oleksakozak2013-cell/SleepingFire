@@ -22,8 +22,22 @@ RESULTS = "results_west"  # результати першої версії — �
 # Запуск будь-якого кроку для Канади: SF_REGION=canada python get_lightning.py (і т. д.)
 import os as _os
 REGION_NAME = _os.environ.get("SF_REGION", "west")
-if REGION_NAME == "canada":
-    BBOX = (-135.0, 49.0, -100.0, 62.0)   # BC, Альберта, Саскачеван, південь Північно-Західних територій
-    DATA = "data_canada"
-    RESULTS = "results_canada"
+BUCKET = "https://noaa-goes18.s3.amazonaws.com"   # GOES-18 бачить захід; схід 2024 року — GOES-16
+FIRES = "wfigs"                                   # база пожеж: wfigs (США) або nfdb (Канада)
+
+# Версія 4 (07.11, «хай всюди вчиться»): усі регіони, де є блискавки GOES і база причин пожеж.
+# name: (рамка W,S,E,N; супутник; база пожеж; штати для WFIGS; підпис англійською)
+REGIONS = {
+    "west": (BBOX, BUCKET, "wfigs", STATES, "Western US (11 states)"),
+    "canada": ((-135.0, 49.0, -100.0, 62.0), BUCKET, "nfdb", None, "Western Canada (BC, AB, SK, NT)"),
+    "canada_east": ((-100.0, 45.0, -57.0, 62.0), "https://noaa-goes16.s3.amazonaws.com", "nfdb", None,
+                    "Eastern Canada (MB, ON, QC)"),
+    "alaska": ((-170.0, 54.0, -130.0, 71.0), BUCKET, "wfigs", ["US-AK"], "Alaska"),
+    "east_us": ((-102.0, 24.0, -66.0, 49.5), "https://noaa-goes16.s3.amazonaws.com", "wfigs", None,
+                "Eastern US"),
+}
+DIRS = {k: ("data_" + k, "results_" + k) for k in REGIONS}
+if REGION_NAME != "west":
+    BBOX, BUCKET, FIRES, STATES, _ = REGIONS[REGION_NAME]
+    DATA, RESULTS = DIRS[REGION_NAME]
 
