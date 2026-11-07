@@ -1,0 +1,89 @@
+"""Крок 3б (дослід). Довша історія погоди: дні без дощу до грози і вітер після неї.
+
+Сухість палива (трава, хвоя) залежить від тижнів без дощу, а не від однієї доби; вітер
+після грози роздуває тліюче. Щоб не з'їсти денний ліміт Open-Meteo, беремо грубу сітку
+0,5° (такі речі змінюються плавно) і денні значення: опади за добу і найсильніший вітер.
+Запуск: python get_weather_extra.py  →  <DATA>/weather_extra.csv (після get_lightning.py)
+"""
+import os, time
+import numpy as np
+import pandas as pd
+import requests
+
+from config import DATA, STORM_START, STORM_END
+
+URL = "https://archive-api.open-meteo.com/v1/archive"
+STEP = 0.5
+DRY_LOOKBACK = 21   # скільки діб до грози дивимось
+START = (STORM_START - pd.Timedelta(days=DRY_LOOKBACK)).strftime("%Y-%m-%d")
+END = (STORM_END + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+
+
+def coarse(x):
+    return np.round(np.round(np.asarray(x) / STEP) * STEP, 2)
+
+
+EXTRA = ["dry_days", "wind_after"]
+
+
+def feats_at(g, day):
+    """Дві ознаки для клітинки з денної погоди g (time, precipitation_sum, wind_speed_10m_max):
+    скільки діб до дня грози не було дощу ≥ 1 мм (не більше 21) і найсильніший вітер у день грози й 2 доби після."""
+    before = g[g.time < day]
+    wet = before.time[before.precipitation_sum >= 1.0]
+    dry = float((day - wet.max()).days) if len(wet) else float(len(before))
+    aft = g[(g.time >= day) & (g.time <= day + pd.Timedelta(days=2))]
+    return min(dry, DRY_LOOKBACK), aft.wind_speed_10m_max.max()
+
+
+def add_extra(cells, data):
+    """Додати dry_days і wind_after до таблиці клітинок (cells.csv) з <data>/weather_extra.csv."""
+    ex = pd.read_csv(os.path.join(data, "weather_extra.csv"))
+    ex["time"] = pd.to_datetime(ex.time, utc=True)
+    ex = ex.set_index(["glat", "glon"]).sort_index()
+    rows = []
+    for la, lo, d in zip(coarse(cells.lat), coarse(cells.lon), pd.to_datetime(cells.day, utc=True)):
+        try:
+            rows.append(feats_at(ex.loc[(la, lo)], d))
+        except KeyError:
+            rows.append((np.nan, np.nan))
+    cells = cells.copy()
+    cells[EXTRA] = rows
+    return cells
+
+
+def main():
+    fl = pd.read_csv(os.path.join(DATA, "flashes.csv"), usecols=["lat", "lon"])
+    pts = sorted(set(zip(coarse(fl.lat), coarse(fl.lon))))
+    out = os.path.join(DATA, "weather_extra.csv")
+    done = set()
+    if os.path.exists(out):
+        d = pd.read_csv(out, usecols=["glat", "glon"]).drop_duplicates()
+        done = set(zip(d.glat, d.glon))
+    todo = [p for p in pts if p not in done]
+    print("точок:", len(pts), "лишилось:", len(todo), flush=True)
+    for i in range(0, len(todo), 40):
+        batch = todo[i:i + 40]
+        for attempt in range(8):
+            r = requests.get(URL, timeout=120, params=dict(
+                latitude=",".join(str(p[0]) for p in batch), longitude=",".join(str(p[1]) for p in batch),
+                start_date=START, end_date=END, daily="precipitation_sum,wind_speed_10m_max", timezone="UTC"))
+            if r.status_code == 200:
+                break
+            print("  чекаю, код", r.status_code, flush=True)
+            time.sleep(60 * (attempt + 1))
+        r.raise_for_status()
+        js = r.json()
+        js = js if isinstance(js, list) else [js]
+        frames = []
+        for (la, lo), j in zip(batch, js):
+            h = pd.DataFrame(j["daily"])
+            h["glat"], h["glon"] = la, lo
+            frames.append(h)
+        pd.concat(frames).to_csv(out, mode="a", header=not os.path.exists(out), index=False)
+        print(f"  {min(i + 40, len(todo))}/{len(todo)}", flush=True)
+    print("готово:", out)
+
+
+if __name__ == "__main__":
+    main()

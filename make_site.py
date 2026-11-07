@@ -145,7 +145,7 @@ def main(phone=False):
         <span style="color:#ff6b5b">■</span> Red cells (×4+): fire in <b>{pct('high', 1):.0f}%</b> ·
         <span style="color:#ff922b">■</span> orange: <b>{pct('mid', 1):.0f}%</b> ·
         <span style="color:#ffd43b">■</span> yellow: <b>{pct('low', 1):.0f}%</b>
-        <div style="color:#8d8373;font-size:11px;margin-top:3px">Model learned from this storm; on regions it never saw AUC 0.68–0.71.</div>
+        <div style="color:#8d8373;font-size:11px;margin-top:3px">Model learned from this storm; on regions it never saw AUC 0.60–0.73 (US↔Canada).</div>
       </div>"""
     live_line = ""
     if live:

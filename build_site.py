@@ -137,7 +137,7 @@ def texts(st):
         ab_m="<li>Every fire is linked to the last lightning strike within 5 km in the 12 days before it was found.</li>"
              "<li>Found more than 24 h after that strike → <b>sleeping</b>.</li>"
              "<li>Logistic regression on 80,472 square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
-             "<li>Honest check: the model is tested on 200×200 km blocks it never saw. AUC 0.71 for any fire, 0.68 for sleeping fires (0.5 = guessing).</li>"
+             "<li>Honest check: trained on one region, tested on another it never saw (western US ↔ western Canada). AUC 0.70–0.73 for any fire, 0.60–0.65 for sleeping fires (0.5 = guessing). Days without rain before the storm is the strongest sign.</li>"
              "<li>Risk squares are smoothed into zones and cut by the coastline — the sea does not burn.</li>",
         ab_f_t="What makes a strike fall asleep",
         ab_f="<li>Rain during the storm → <b>lower</b> risk</li><li>Rough mountain terrain (forest) → <b>higher</b></li>"
@@ -217,7 +217,7 @@ def texts(st):
         ab_m="<li>Кожну пожежу пов'язуємо з останнім ударом блискавки в радіусі 5 км за 12 днів до того, як її знайшли.</li>"
              "<li>Знайдена пізніше ніж за 24 год після удару → <b>спляча</b>.</li>"
              "<li>Логістична регресія на 80 472 «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
-             "<li>Чесна перевірка: модель тестуємо на квадратах 200×200 км, яких вона не бачила. AUC 0,71 для будь-якої пожежі, 0,68 для сплячої (0,5 — вгадування).</li>"
+             "<li>Чесна перевірка: вчимо на одному регіоні, міряємо на іншому, якого модель не бачила (захід США ↔ захід Канади). AUC 0,70–0,73 для будь-якої пожежі, 0,60–0,65 для сплячої (0,5 — вгадування). Найсильніша ознака — скільки днів не було дощу до грози.</li>"
              "<li>Квадрати ризику згладжуємо в зони й обрізаємо берегом — море не горить.</li>",
         ab_f_t="Що змушує удар «заснути»",
         ab_f="<li>Дощ під час грози → ризик <b>нижчий</b></li><li>Гори з лісом → <b>вищий</b></li>"

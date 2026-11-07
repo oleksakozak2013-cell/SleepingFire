@@ -21,6 +21,7 @@ import requests
 import get_lightning as gl
 import get_terrain as gt
 import land
+from get_weather_extra import EXTRA, coarse, feats_at
 
 REGION_DEMO = (-130.0, 31.0, -103.0, 55.0)   # демо: захід Північної Америки (там, де вчилась модель)
 # Наживо: обидві Америки — поле зору двох супутників. GOES-18 (137° з. д.) бачить захід,
@@ -176,6 +177,60 @@ def weather_api(points, t0, archive):
     return res
 
 
+XCACHE = os.path.join("cache", "weather_extra")
+
+
+def weather_extra(points, archive):
+    """Денна погода (опади, вітер) на грубій сітці 0,5°: 21 доба до грози й 3 після — для dry_days і wind_after.
+    Демо — з data/weather_extra.csv; наживо — прогноз Open-Meteo, кеш 12 год (сухість міняється повільно)."""
+    from config import DATA
+    res = {}
+    if archive:
+        f = os.path.join(DATA, "weather_extra.csv")
+        if os.path.exists(f):
+            ex = pd.read_csv(f)
+            ex["time"] = pd.to_datetime(ex.time, utc=True)
+            want = set(points)
+            res = {k: g for k, g in ex.groupby(["glat", "glon"]) if k in want}
+        return res
+    os.makedirs(XCACHE, exist_ok=True)
+    need = []
+    for p in points:
+        f = os.path.join(XCACHE, f"{p[0]}_{p[1]}.csv")
+        if os.path.exists(f) and time.time() - os.path.getmtime(f) < 12 * 3600:
+            res[p] = pd.read_csv(f)
+            res[p]["time"] = pd.to_datetime(res[p].time, utc=True)
+        else:
+            need.append(p)
+    print("  сухість/вітер: з кешу", len(res), "· качаємо", min(len(need), MAX_NEW))
+    need = need[:MAX_NEW]
+    for i in range(0, len(need), 40):
+        batch = need[i:i + 40]
+        try:
+            r = requests.get("https://api.open-meteo.com/v1/forecast", timeout=120, params=dict(
+                latitude=",".join(f"{p[0]}" for p in batch), longitude=",".join(f"{p[1]}" for p in batch),
+                timezone="UTC", past_days=21, forecast_days=3, daily="precipitation_sum,wind_speed_10m_max"))
+        except requests.RequestException:
+            break
+        if r.status_code != 200:   # ліміт — ці дві ознаки «як у середньому», решта наступного запуску
+            print("  сухість/вітер: код", r.status_code, "— зупинились на", i)
+            break
+        js = r.json()
+        for p, j in zip(batch, js if isinstance(js, list) else [js]):
+            h = pd.DataFrame(j["daily"])
+            h.to_csv(os.path.join(XCACHE, f"{p[0]}_{p[1]}.csv"), index=False)
+            h["time"] = pd.to_datetime(h.time, utc=True)
+            res[p] = h
+    for f in os.listdir(XCACHE):
+        if time.time() - os.path.getmtime(os.path.join(XCACHE, f)) > 24 * 3600:
+            os.remove(os.path.join(XCACHE, f))
+    return res
+
+
+def xkey(lat, lon):
+    return float(coarse(lat)), float(coarse(lon))
+
+
 GRID = 0.25   # крок сітки погоди в демо
 MAX_NEW = 300
 LIVE = False
@@ -233,6 +288,8 @@ def main():
         pts = [q for q in pts if intrain(q)] + [q for q in pts if not intrain(q)]   # погода спершу там, де модель вчилась
         print("Погода для", len(pts), "точок…")
         we = weather(pts, end, archive)
+        wx = weather_extra(list(dict.fromkeys(xkey(r.lat, r.lon) for r in c.itertuples())), archive) \
+            if any(f in EXTRA for f in model["features"]) else {}
         print("Рельєф для", len(c), "клітинок…")
         cl = list(zip(c.cx, c.cy))
         ter = gt.cells_terrain(cl)
@@ -253,6 +310,11 @@ def main():
                 # погоди ще немає (ліміт API) — погодні ознаки «як у середньому» на навчанні:
                 # ризик тоді рахується лише з блискавок і рельєфу, а сайт пише «без погоди»
                 x.update({f: mu for f, mu in zip(model["features"], model["fire"]["mean"]) if f not in x})
+            ge = wx.get(xkey(r.lat, r.lon))
+            if ge is not None:
+                x.update(zip(EXTRA, feats_at(ge, pd.Timestamp(r.t_mid).floor("D"))))
+            # немає денної погоди — сухість і вітер «як у середньому» на навчанні
+            x.update({f: mu for f, mu in zip(model["features"], model["fire"]["mean"]) if f not in x})
             x = {f: x[f] for f in model["features"]}
             if any(pd.isna(v) for v in x.values()):
                 continue

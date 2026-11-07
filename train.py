@@ -12,7 +12,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 # Одна мірка сухості повітря (VPD) замість двох майже однакових.
-from analyze import FEATS   # ті самі ознаки, що в аналізі
+from analyze import FEATS as BASE   # ті самі ознаки, що в аналізі
+# + сухі дні до грози й вітер після (get_weather_extra.py, дослід compare.py 07.11: AUC між регіонами вище на всіх 4 мірках)
+from get_weather_extra import add_extra, EXTRA
+FEATS = BASE + EXTRA
 
 
 def fit(df, target):
@@ -35,7 +38,8 @@ def auc(m, df, target):
 
 
 def main():
-    parts = {d: pd.read_csv(os.path.join(d, "cells.csv")).dropna(subset=FEATS) for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
+    parts = {d: add_extra(pd.read_csv(os.path.join(d, "cells.csv")), "data" + d[7:]).dropna(subset=FEATS)
+             for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
     check = {}
     if len(parts) > 1:   # чесна перевірка: вчимо на одному регіоні, міряємо на іншому
         for a in parts:
