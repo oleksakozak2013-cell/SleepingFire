@@ -448,13 +448,13 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 
 /* Анімації (Олекса 08.11): вогонь мерехтить, від нього розходиться хвиля; блискавки спалахують. */
 .af,.bo{background:none;border:0}
-.af svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 90%;animation:afl 1.1s ease-in-out infinite;filter:drop-shadow(0 0 4px #ff6b1a)}
+.af svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 90%;animation:afl 1.1s ease-in-out infinite;filter:drop-shadow(0 0 2px #ff6b1a)}
 .af i{position:absolute;left:50%;top:78%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;border:2px solid #ff6b1a;animation:asp 2.6s ease-out infinite}
 @keyframes afl{0%,100%{transform:scale(1,1) rotate(-3deg)}50%{transform:scale(1.08,1.2) rotate(3deg)}}
 @keyframes asp{from{transform:scale(.35);opacity:.9}to{transform:scale(1.7);opacity:0}}
 .bo span{display:block;width:100%;height:100%;animation:abz 3s linear infinite;filter:drop-shadow(0 0 5px #ffd43b)}
 .bo svg{width:100%;height:100%}
-@keyframes abz{0%,62%,100%{opacity:.18}64%,70%{opacity:1}67%{opacity:.35}}
+@keyframes abz{0%,62%,100%{opacity:.6}64%,70%{opacity:1;transform:scale(1.15)}67%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.af svg,.af i,.bo span{animation:none}.bo span{opacity:.9}.af i{display:none}}
 /* Телефон як у сайтів погоди (Олекса 08.11: «дуже все один на одному»): зверху лише пошук на всю ширину,
    під ним перемикач грозa/наживо; «Перевірити першими» й «Шари» — круглі кнопки праворуч; зум — пальцями;
@@ -574,23 +574,36 @@ function fireCard(f){const e=T('e_'+f.kind).replace('{d}',f.delay_h==null?'':U.d
  tr('in_zone',f.zone?`<span class="pill" style="background:${COL[f.zone]}">${T('lv'+f.zone)}</span>`:T('outside'))}
  ${f.kind!=='no_strike'?`<tr><td colspan="2" style="text-align:left;font-weight:400;color:var(--mute)">${T(f.this_storm?'storm_yes':'storm_no')}</td></tr>`:''}</table>`)}
 let TZ=[],TF=[],TP=1440,TT=null,TMIN=0;
+let ANIM=[],ANL=null;
+function animLayout(){if(ANL)ANL.forEach(m=>m.remove());ANL=[];const z=map.getZoom(),kept=[];let nf2=0,ns=0;
+ for(const a of ANIM){if(!groups[a.g]||!map.hasLayer(groups[a.g]))continue;if(a.k==='f'?nf2>=40:ns>=25)continue;
+  const p=map.project(a.ll,z);if(kept.some(q=>Math.abs(q.x-p.x)<56&&Math.abs(q.y-p.y)<56))continue;kept.push(p);
+  let m;if(a.k==='f'){nf2++;const s=Math.round(18+Math.min(10,Math.sqrt(a.w)*.35));
+   m=L.marker(a.ll,{icon:L.divIcon({className:'af',html:`<i style="--s:${s}px;animation-delay:-${(a.i%7)*.37}s"></i>${FIRE_SVG}`,iconSize:[s,s],iconAnchor:[s/2,s*.8]}),keyboard:false})}
+  else{ns++;const s=22;m=L.marker(a.ll,{icon:L.divIcon({className:'bo',html:`<span style="animation-delay:-${(a.i*.53)%3}s">${BOLT_SVG}</span>`,iconSize:[s,s],iconAnchor:[s/2,s/2]}),keyboard:false})}
+  m.on('click',e=>{L.DomEvent.stopPropagation(e);a.card()});m.addTo(map);ANL.push(m)}}
+map.on('zoomend',animLayout);
 function build(){TZ=[];TF=[];TP=1440;if(TT){clearInterval(TT);TT=null}Object.values(groups).forEach(g=>map.removeLayer(g));groups={};const D=DATA[cur];
  groups.zones=L.layerGroup();LV.filter(l=>l>=ST.min).forEach(l=>{const fs=D.zones.features.filter(z=>z.properties.level===l),n0=TZ.length;
   const gj=L.geoJSON({type:'FeatureCollection',features:fs},{style:{color:COL[l],weight:1.5,opacity:.95,fillColor:COL[l],fillOpacity:l===1?.28:.42},
    onEachFeature:(z,ly)=>{TZ.push({ly:ly,g:ly,t:(D.t0||{})[z.properties.id]||0});ly.on('click',e=>{L.DomEvent.stopPropagation(e);zoneCard(z,e.latlng)})}});TZ.slice(n0).forEach(x=>x.g=gj);gj.addTo(groups.zones)});
  groups.flash=L.layerGroup();(D.flashes||[]).forEach(p=>{const m=L.circleMarker([p[0],p[1]],{renderer:cnv,radius:1.2,stroke:false,fillColor:'#3b8fd9',fillOpacity:.45,interactive:false});m._t=p[2]||0;TF.push(m);m.addTo(groups.flash)});
 
- groups.active=L.layerGroup();(D.active||[]).forEach((a,i)=>{const card=()=>sheet(`<h3>🔥 ${T('a_t')}</h3><div class="sub">${ll2(a[0],a[1])}</div><p style="margin:6px 0">${T('a_s')}</p><table>${tr('a_n',a[2])}${tr('a_frp',nf(a[3],0)+' MW')}${tr('a_time',U.d(a[4]))}</table>`+acts(a[0],a[1],'f='+i));
-  if(i<70){const s=Math.round(16+Math.min(18,Math.sqrt(a[3])*0.6));L.marker([a[0],a[1]],{icon:L.divIcon({className:'af',html:`<i style="--s:${s}px;animation-delay:-${(i%7)*.37}s"></i>${FIRE_SVG}`,iconSize:[s,s],iconAnchor:[s/2,s*.8]}),keyboard:false}).on('click',card).addTo(groups.active)}
-  else L.circleMarker([a[0],a[1]],{renderer:cnv,radius:1.8,stroke:false,fillColor:'#ff6b1a',fillOpacity:.7}).on('click',card).addTo(groups.active)});
- groups.storm=L.layerGroup();{const g={};(D.flashes||[]).forEach(p=>{const k=Math.floor(p[0])+','+Math.floor(p[1]);const c=g[k]||(g[k]=[0,0,0]);c[0]++;c[1]+=p[0];c[2]+=p[1]});
-  Object.values(g).filter(c=>c[0]>=12).sort((a,b)=>b[0]-a[0]).slice(0,24).forEach((c,i)=>{const s=Math.round(18+Math.min(16,Math.sqrt(c[0])));
-   L.marker([c[1]/c[0],c[2]/c[0]],{icon:L.divIcon({className:'bo',html:`<span style="animation-delay:-${(i*.53)%3}s">${BOLT_SVG}</span>`,iconSize:[s,s],iconAnchor:[s/2,s/2]}),keyboard:false})
-   .on('click',e=>{L.DomEvent.stopPropagation(e);sheet(`<h3>⚡ ${T('st_t2')}</h3><div class="sub">${ll2(c[1]/c[0],c[2]/c[0])}</div><p>${T('st_s')}</p>`)}).addTo(groups.storm)})}
+
+ // 08.11 (Олекса: «ніби пекло»): усі пожежі — дрібні точки; анімовані значки лише так, щоб не налазили один на одного
+ // (як на сайтах погоди): найсильніші першими, мін. 56 px між значками — що ближче масштаб, то більше значків.
+ groups.active=L.layerGroup();groups.storm=L.layerGroup();ANIM=[];
+ (D.active||[]).forEach((a,i)=>{const card=()=>sheet(`<h3>🔥 ${T('a_t')}</h3><div class="sub">${ll2(a[0],a[1])}</div><p style="margin:6px 0">${T('a_s')}</p><table>${tr('a_n',a[2])}${tr('a_frp',nf(a[3],0)+' MW')}${tr('a_time',U.d(a[4]))}</table>`+acts(a[0],a[1],'f='+i));
+  L.circleMarker([a[0],a[1]],{renderer:cnv,radius:1.8,stroke:false,fillColor:'#ff6b1a',fillOpacity:.7}).on('click',card).addTo(groups.active);
+  if(i<600)ANIM.push({ll:[a[0],a[1]],w:a[3],g:'active',k:'f',i:i,card:card})});
+ {const g={};(D.flashes||[]).forEach(p=>{const k=Math.floor(p[0]*2)+','+Math.floor(p[1]*2);const c=g[k]||(g[k]=[0,0,0]);c[0]++;c[1]+=p[0];c[2]+=p[1]});
+  Object.values(g).filter(c=>c[0]>=8).forEach((c,i)=>{const ll=[c[1]/c[0],c[2]/c[0]];
+   ANIM.push({ll:ll,w:c[0]*3,g:'storm',k:'s',i:i,card:()=>sheet(`<h3>⚡ ${T('st_t2')}</h3><div class="sub">${ll2(ll[0],ll[1])}</div><p>${T('st_s')}</p>`)})})}
+ ANIM.sort((a,b)=>b.w-a.w);
  ['quick','no_strike','sleeping'].forEach(k=>{groups[k]=L.layerGroup();(D.fires||[]).filter(f=>f.kind===k).forEach(f=>
   L.circleMarker([f.lat,f.lon],{renderer:cnv,radius:FK[k].r,color:FK[k].ring,weight:1.5,fillColor:FK[k].c,fillOpacity:1})
    .on('click',e=>{L.DomEvent.stopPropagation(e);fireCard(f)}).addTo(groups[k]))});
- ['zones','flash','quick','no_strike','sleeping','active','storm'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});
+ ['zones','flash','quick','no_strike','sleeping','active','storm'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});animLayout();
  document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(i.name!=='zones'&&i.name!=='flash'&&!(D.fires||[]).length)?'none':''});
  {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length):''}
  const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
@@ -616,7 +629,7 @@ document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.
  history.replaceState(null,'','#ds='+cur)});
 document.getElementById('tpb').onclick=topCard;
 document.getElementById('lyb').onclick=()=>{const p=document.getElementById('lyp');p.style.display=p.style.display==='block'?'none':'block'};
-document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);i.checked?groups[i.name].addTo(map):map.removeLayer(groups[i.name])});
+document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);i.checked?groups[i.name].addTo(map):map.removeLayer(groups[i.name]);animLayout()});
 (function(){const q=document.getElementById('sq'),mk=[];q.placeholder=T('s_ph');document.getElementById('me').title=T('s_me');document.getElementById('sg').title=T('s_go');
 let pin=null;function fly(lat,lon,z){if(pin)map.removeLayer(pin);pin=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#1c7ed6',fillOpacity:1,interactive:false}).addTo(map);map.flyTo([lat,lon],z||9)}
 function coords(t){const m=t.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const a=+m[1].replace(',','.'),b=+m[2].replace(',','.');return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
