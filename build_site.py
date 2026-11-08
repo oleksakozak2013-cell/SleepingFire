@@ -103,7 +103,7 @@ def texts(st):
         # мапа
         ds_demo="Storm · 16–17 Jul 2024", ds_live="Live · Americas", layers="Layers",
         l_zones="Risk zones", l_sleep="Sleeping fires", l_quick="Quick fires", l_none="Fires with no strike nearby",
-        no_z="No risk zones right now: no fresh rain data yet where the model was trained.", l_flash="Lightning flashes", s_ph="City or lat, lon", s_go="Go", s_me="My location", s_nf="Place not found", s_den="Location is blocked in the browser", s_err="Could not find your location", tp_t="Replay the storm", tp_utc="UTC", leg_t="Sleeping-fire risk compared with average",
+        no_z="No risk zones right now: no fresh rain data yet where the model was trained.", l_flash="Lightning flashes", l_active="Fires now — NASA satellite, any cause", l_storm="Thunderstorms (animated)", a_t="Fire now", a_s="Seen by NASA satellites (VIIRS) in the last 24 h. The cause is unknown — not only lightning.", a_n="Hot spots (375 m)", a_frp="Fire power", a_time="Last seen", st_t2="Thunderstorm", st_s="Many lightning strikes here in the last 24 h.", s_ph="City or lat, lon", s_go="Go", s_me="My location", s_nf="Place not found", s_den="Location is blocked in the browser", s_err="Could not find your location", tp_t="Replay the storm", tp_utc="UTC", leg_t="Sleeping-fire risk compared with average",
         fcap="Real fires after this storm: {a} of {n} started in High or stronger zones.", lv1="×1 raised", lv2="×2 high", lv4="×4 very high", lv8="×8 extreme",
         leg_s="×2 = twice as often as an average square hit by lightning.",
         in1t="What is a sleeping fire?", in1="Lightning hits a tree or a root, and the fire smoulders unseen for days. Then it breaks out — when nobody is watching that place any more.",
@@ -184,7 +184,7 @@ def texts(st):
         foot="Сплячий вогонь · учнівський науковий проєкт · увесь код на Python",
         ds_demo="Гроза · 16–17 лип 2024", ds_live="Наживо · Америка", layers="Шари",
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
-        no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", s_ph="Місто або широта, довгота", s_go="Знайти", s_me="Моє місце", s_nf="Місце не знайдено", s_den="Місце заблоковано в браузері", s_err="Не вдалося визначити місце", tp_t="Відтворити грозу", tp_utc="UTC", leg_t="Ризик сплячої пожежі порівняно з середнім",
+        no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", l_active="Пожежі зараз — супутник NASA, будь-яка причина", l_storm="Грози (анімовані)", a_t="Пожежа зараз", a_s="Її бачили супутники NASA (VIIRS) за останні 24 год. Причина невідома — не лише блискавка.", a_n="Гарячих точок (375 м)", a_frp="Потужність вогню", a_time="Востаннє бачили", st_t2="Гроза", st_s="Тут за останню добу багато ударів блискавки.", s_ph="Місто або широта, довгота", s_go="Знайти", s_me="Моє місце", s_nf="Місце не знайдено", s_den="Місце заблоковано в браузері", s_err="Не вдалося визначити місце", tp_t="Відтворити грозу", tp_utc="UTC", leg_t="Ризик сплячої пожежі порівняно з середнім",
         fcap="Справжні пожежі після цієї грози: {a} з {n} спалахнули в зонах «високий» і вище.", lv1="×1 підвищений", lv2="×2 високий", lv4="×4 дуже високий", lv8="×8 крайній",
         leg_s="×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою.",
         in1t="Що таке спляча пожежа?", in1="Блискавка влучає в дерево чи корінь, і вогонь днями тліє непомітно. Потім пожежа виривається — коли за тим місцем уже ніхто не стежить.",
@@ -295,7 +295,7 @@ FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidd
 
 COMMON_JS = r"""
 const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'demo',
-  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,min:1};
+  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:true,storm:true,min:1};
 function S(){let s={};try{s=JSON.parse(localStorage.getItem('sf_settings')||'{}')}catch(e){}return Object.assign({},DEF,s)}
 function save(s){try{localStorage.setItem('sf_settings',JSON.stringify(s))}catch(e){}}
 const ST=S();
@@ -445,6 +445,17 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #leg.min .bar,#leg.min #note,#leg.min #legs{display:none!important}#leg.min{right:auto;margin:0}
 #legq{border:1px solid var(--line);background:none;color:var(--ink);border-radius:50%;width:24px;height:24px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;padding:0}
 #legs{font-size:12px;color:var(--ink);margin-top:4px}
+
+/* Анімації (Олекса 08.11): вогонь мерехтить, від нього розходиться хвиля; блискавки спалахують. */
+.af,.bo{background:none;border:0}
+.af svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 90%;animation:afl 1.1s ease-in-out infinite;filter:drop-shadow(0 0 4px #ff6b1a)}
+.af i{position:absolute;left:50%;top:78%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;border:2px solid #ff6b1a;animation:asp 2.6s ease-out infinite}
+@keyframes afl{0%,100%{transform:scale(1,1) rotate(-3deg)}50%{transform:scale(1.08,1.2) rotate(3deg)}}
+@keyframes asp{from{transform:scale(.35);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.bo span{display:block;width:100%;height:100%;animation:abz 3s linear infinite;filter:drop-shadow(0 0 5px #ffd43b)}
+.bo svg{width:100%;height:100%}
+@keyframes abz{0%,62%,100%{opacity:.18}64%,70%{opacity:1}67%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.af svg,.af i,.bo span{animation:none}.bo span{opacity:.9}.af i{display:none}}
 /* Телефон як у сайтів погоди (Олекса 08.11: «дуже все один на одному»): зверху лише пошук на всю ширину,
    під ним перемикач грозa/наживо; «Перевірити першими» й «Шари» — круглі кнопки праворуч; зум — пальцями;
    програвач — унизу над легендою. */
@@ -509,6 +520,7 @@ L.geoJSON({type:'Feature',geometry:{type:'MultiPolygon',coordinates:BASE.land}},
 L.geoJSON({type:'Feature',geometry:{type:'MultiLineString',coordinates:BASE.lines}},{pane:'base',interactive:false,
  style:{color:css('--border'),weight:.6,dashArray:'3 3'}}).addTo(map);
 const cnv=L.canvas({padding:.5});
+const FIRE_SVG=`<svg viewBox='0 0 24 24'><path fill='#ff6b1a' d='M12 2c.9 4 6 6.2 6 12a6 6 0 0 1-12 0c0-3 1.7-4.8 2.6-7.2 1.6 1.1 2.6 2.7 2.6 4.7 1.3-2.6 1.6-5.6.8-9.5z'/><path fill='#ffd43b' d='M12 12.5c.7 1.8 2.6 2.8 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.2-3.3.6.5 1 1.2 1 2 .6-1.2.7-2.3.4-3.7z'/></svg>`,BOLT_SVG=`<svg viewBox='0 0 24 24'><path fill='#ffd43b' stroke='#7a5a00' stroke-width='.8' stroke-linejoin='round' d='M13.5 1.5 4 13.5h6.5L9 22.5l10-13h-6.8z'/></svg>`;
 let cur=ST.start in DATA?ST.start:'demo',groups={};
 function inRing(x,y,r){let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];
  if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o}
@@ -566,11 +578,19 @@ function build(){TZ=[];TF=[];TP=1440;if(TT){clearInterval(TT);TT=null}Object.val
  groups.zones=L.layerGroup();LV.filter(l=>l>=ST.min).forEach(l=>{const fs=D.zones.features.filter(z=>z.properties.level===l),n0=TZ.length;
   const gj=L.geoJSON({type:'FeatureCollection',features:fs},{style:{color:COL[l],weight:1.5,opacity:.95,fillColor:COL[l],fillOpacity:l===1?.28:.42},
    onEachFeature:(z,ly)=>{TZ.push({ly:ly,g:ly,t:(D.t0||{})[z.properties.id]||0});ly.on('click',e=>{L.DomEvent.stopPropagation(e);zoneCard(z,e.latlng)})}});TZ.slice(n0).forEach(x=>x.g=gj);gj.addTo(groups.zones)});
- groups.flash=L.layerGroup();(D.flashes||[]).forEach(p=>{const m=L.circleMarker([p[0],p[1]],{renderer:cnv,radius:1.6,stroke:false,fillColor:'#3b8fd9',fillOpacity:.7,interactive:false});m._t=p[2]||0;TF.push(m);m.addTo(groups.flash)});
+ groups.flash=L.layerGroup();(D.flashes||[]).forEach(p=>{const m=L.circleMarker([p[0],p[1]],{renderer:cnv,radius:1.2,stroke:false,fillColor:'#3b8fd9',fillOpacity:.45,interactive:false});m._t=p[2]||0;TF.push(m);m.addTo(groups.flash)});
+
+ groups.active=L.layerGroup();(D.active||[]).forEach((a,i)=>{const card=()=>sheet(`<h3>🔥 ${T('a_t')}</h3><div class="sub">${ll2(a[0],a[1])}</div><p style="margin:6px 0">${T('a_s')}</p><table>${tr('a_n',a[2])}${tr('a_frp',nf(a[3],0)+' MW')}${tr('a_time',U.d(a[4]))}</table>`+acts(a[0],a[1],'f='+i));
+  if(i<70){const s=Math.round(16+Math.min(18,Math.sqrt(a[3])*0.6));L.marker([a[0],a[1]],{icon:L.divIcon({className:'af',html:`<i style="--s:${s}px;animation-delay:-${(i%7)*.37}s"></i>${FIRE_SVG}`,iconSize:[s,s],iconAnchor:[s/2,s*.8]}),keyboard:false}).on('click',card).addTo(groups.active)}
+  else L.circleMarker([a[0],a[1]],{renderer:cnv,radius:1.8,stroke:false,fillColor:'#ff6b1a',fillOpacity:.7}).on('click',card).addTo(groups.active)});
+ groups.storm=L.layerGroup();{const g={};(D.flashes||[]).forEach(p=>{const k=Math.floor(p[0])+','+Math.floor(p[1]);const c=g[k]||(g[k]=[0,0,0]);c[0]++;c[1]+=p[0];c[2]+=p[1]});
+  Object.values(g).filter(c=>c[0]>=12).sort((a,b)=>b[0]-a[0]).slice(0,24).forEach((c,i)=>{const s=Math.round(18+Math.min(16,Math.sqrt(c[0])));
+   L.marker([c[1]/c[0],c[2]/c[0]],{icon:L.divIcon({className:'bo',html:`<span style="animation-delay:-${(i*.53)%3}s">${BOLT_SVG}</span>`,iconSize:[s,s],iconAnchor:[s/2,s/2]}),keyboard:false})
+   .on('click',e=>{L.DomEvent.stopPropagation(e);sheet(`<h3>⚡ ${T('st_t2')}</h3><div class="sub">${ll2(c[1]/c[0],c[2]/c[0])}</div><p>${T('st_s')}</p>`)}).addTo(groups.storm)})}
  ['quick','no_strike','sleeping'].forEach(k=>{groups[k]=L.layerGroup();(D.fires||[]).filter(f=>f.kind===k).forEach(f=>
   L.circleMarker([f.lat,f.lon],{renderer:cnv,radius:FK[k].r,color:FK[k].ring,weight:1.5,fillColor:FK[k].c,fillOpacity:1})
    .on('click',e=>{L.DomEvent.stopPropagation(e);fireCard(f)}).addTo(groups[k]))});
- ['zones','flash','quick','no_strike','sleeping'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});
+ ['zones','flash','quick','no_strike','sleeping','active','storm'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});
  document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(i.name!=='zones'&&i.name!=='flash'&&!(D.fires||[]).length)?'none':''});
  {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length):''}
  const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
@@ -645,7 +665,7 @@ def land_flashes():
 def mapp(st):
     data = {"demo": dict(zones=load("zones_demo.json"), cells=load("cells_demo.json"), fires=[f for f in load("fires_demo.json", []) if f["this_storm"] or (f["kind"] == "no_strike" and f["zone"])],
                          flashes=load("flashes_demo.json", []), t0=load("zones_t0.json", {}), t_start=str(__import__("datetime").datetime.fromisoformat(load("zones_demo.json")["properties"]["window_end"][:19]) - __import__("datetime").timedelta(hours=24))[:13].replace(" ","T"), stats=st["demo"]),
-            "live": dict(zones=load("zones_live.json"), cells=load("cells_live.json"), fires=[],
+            "live": dict(zones=load("zones_live.json"), cells=load("cells_live.json"), fires=[], active=load("active_live.json", [])[:3000],
                          flashes=land_flashes(),
                          stats=st["live"])}
     body = """<div id="map"></div>
@@ -659,6 +679,8 @@ def mapp(st):
 <label><input type="checkbox" name="sleeping"><span class="dot" style="background:#5c0000;border:2px solid #ff922b"></span><span data-t="l_sleep"></span></label>
 <label><input type="checkbox" name="quick"><span class="dot" style="background:#6c6c6c"></span><span data-t="l_quick"></span></label>
 <label><input type="checkbox" name="no_strike"><span class="dot" style="background:#fff;border:1.5px solid #444"></span><span data-t="l_none"></span></label>
+<label><input type="checkbox" name="active"><span class="dot" style="background:#ff6b1a;box-shadow:0 0 0 3px #ff6b1a55"></span><span data-t="l_active"></span></label>
+<label><input type="checkbox" name="storm"><span class="dot" style="background:#ffd43b;border-radius:2px"></span><span data-t="l_storm"></span></label>
 <label><input type="checkbox" name="flash"><span class="dot" style="background:#3b8fd9"></span><span data-t="l_flash"></span></label><div id="fcap" style="font-size:12px;color:var(--mute);padding:4px 0 2px;max-width:230px"></div></div>
 <div id="leg" class="ctl"><div class="lh"><span data-t="leg_t"></span><span><button id="legq" aria-label="help">?</button><button id="legx" aria-label="toggle legend">▾</button></span></div><div class="bar"></div><div id="legs" data-t="leg_s"></div><div id="note"></div></div>
 <div id="sheet" class="ctl"></div>

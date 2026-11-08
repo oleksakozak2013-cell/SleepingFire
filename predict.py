@@ -348,7 +348,15 @@ def main():
     if not archive and len(fl):   # окремі спалахи для шару «блискавки» (до 20 тис.)
         fl = fl.sample(min(200000, len(fl)), random_state=1)
         fl = fl[land.on_land(fl.lon.values, fl.lat.values)]   # над морем пожеж не буває — на мапі лише суходіл
-        json.dump(fl[["lat", "lon"]].round(3).sample(min(20000, len(fl)), random_state=1).values.tolist(), open(os.path.join("site", "flashes.json"), "w"))
+        # 08.11 (Олекса: «ризик є, а блискавки не було»): у вибірку спершу йдуть спалахи з найризиковіших
+        # клітинок — щоб у кожній зоні було видно удар, що її породив; решту місця добирає випадкова вибірка.
+        risky = {(round(f["lon"] / CELL), round(f["lat"] / CELL)) for f in sorted(feats, key=lambda f: -f["holdover"])[:3000]}
+        key = list(zip(fl.cx, fl.cy)) if "cx" in fl else list(zip(np.floor(fl.lon / CELL).astype(int), np.floor(fl.lat / CELL).astype(int)))
+        hot = fl[[k in risky for k in key]]
+        hot = hot.sample(min(12000, len(hot)), random_state=1)
+        rest = fl.drop(hot.index)
+        pick = pd.concat([hot, rest.sample(min(20000 - len(hot), len(rest)), random_state=1)])
+        json.dump(pick[["lat", "lon"]].round(3).values.tolist(), open(os.path.join("site", "flashes.json"), "w"))
     name = OUT if not archive else os.path.join("site", "demo.json")
     json.dump(gj, open(name, "w"), separators=(",", ":"))
     print("клітинок:", len(feats), "→", name)
