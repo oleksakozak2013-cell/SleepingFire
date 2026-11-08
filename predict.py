@@ -300,7 +300,7 @@ def main():
             g = we.get(wkey(r.lat, r.lon))
             if g is None and not LIVE:
                 continue
-            x = dict(log_flashes=math.log1p(r.n), log_energy=math.log1p(r.energy), elev_m=r.elev_m, relief_m=r.relief_m)
+            x = dict(log_flashes=math.log1p(r.n), log_energy=math.log1p(max(0.0, r.energy)), elev_m=r.elev_m, relief_m=r.relief_m)
             if g is not None:
                 t0 = r.t_mid
                 storm = g[(g.time >= t0 - pd.Timedelta(hours=3)) & (g.time <= t0 + pd.Timedelta(hours=3))]
