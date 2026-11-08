@@ -437,6 +437,8 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .row b.n{width:22px;color:var(--mute)}.row .m{flex:1;font-size:13px;color:var(--mute)}.row .m b{color:var(--ink);font-size:15px}
 .ok{color:#2b8a3e}.warn{color:#e8590c}
 #lyp{top:104px;right:12px;padding:6px 12px;display:none;min-width:220px}
+#lyp .lyh{display:flex;justify-content:space-between;align-items:center;padding:4px 0 2px}#lypx{border:0;background:var(--line);color:var(--ink);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+@media (max-width:640px){#lyp{top:60px;left:12px;right:12px;max-height:calc(100dvh - 190px);overflow:auto}}
 #lyp label{display:flex;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%}
 #leg{left:12px;right:12px;bottom:14px;padding:8px 12px;max-width:430px;margin:0 auto}
@@ -604,7 +606,7 @@ function build(){TZ=[];TF=[];TP=1440;if(TT){clearInterval(TT);TT=null}Object.val
   L.circleMarker([f.lat,f.lon],{renderer:cnv,radius:FK[k].r,color:FK[k].ring,weight:1.5,fillColor:FK[k].c,fillOpacity:1})
    .on('click',e=>{L.DomEvent.stopPropagation(e);fireCard(f)}).addTo(groups[k]))});
  ['zones','flash','quick','no_strike','sleeping','active','storm'].forEach(k=>{if(ST[k]||(k==='flash'&&cur==='live'))groups[k].addTo(map)});animLayout();
- document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(i.name!=='zones'&&i.name!=='flash'&&!(D.fires||[]).length)?'none':''});
+ document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(['quick','sleeping','no_strike'].includes(i.name)&&!(D.fires||[]).length)||(i.name==='active'&&!(D.active||[]).length)?'none':''});
  {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length):''}
  const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
  document.getElementById('note').innerHTML=(nz?`<b>${T('no_z')}</b><br>`:'')+(cur==='demo'?T('demo_note'):T('live_note')).replace('{n}',(p.flashes||0).toLocaleString(loc)).replace('{t}',U.d(p.generated.slice(0,16)));
@@ -629,6 +631,7 @@ document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.
  history.replaceState(null,'','#ds='+cur)});
 document.getElementById('tpb').onclick=topCard;
 document.getElementById('lyb').onclick=()=>{const p=document.getElementById('lyp');p.style.display=p.style.display==='block'?'none':'block'};
+{const lp=document.getElementById('lyp');document.getElementById('lypx').onclick=()=>lp.style.display='none';map.on('click movestart',()=>lp.style.display='none')}
 document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);i.checked?groups[i.name].addTo(map):map.removeLayer(groups[i.name]);animLayout()});
 (function(){const q=document.getElementById('sq'),mk=[];q.placeholder=T('s_ph');document.getElementById('me').title=T('s_me');document.getElementById('sg').title=T('s_go');
 let pin=null;function fly(lat,lon,z){if(pin)map.removeLayer(pin);pin=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#1c7ed6',fillOpacity:1,interactive:false}).addTo(map);map.flyTo([lat,lon],z||9)}
@@ -687,7 +690,7 @@ def mapp(st):
 <div id="srch" class="ctl"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="search"><button id="sg" aria-label="go">🔍</button><button id="me" aria-label="my location">📍</button></div>
 <div id="lyb" class="ctl">☰ <span data-t="layers"></span></div>
 <div id="tpb" class="ctl">🎯 <span data-t="top"></span></div>
-<div id="lyp" class="ctl">
+<div id="lyp" class="ctl"><div class="lyh"><b data-t="layers"></b><button id="lypx" aria-label="close">✕</button></div>
 <label><input type="checkbox" name="zones"><span class="dot" style="background:#e03131;border-radius:3px"></span><span data-t="l_zones"></span></label>
 <label><input type="checkbox" name="sleeping"><span class="dot" style="background:#5c0000;border:2px solid #ff922b"></span><span data-t="l_sleep"></span></label>
 <label><input type="checkbox" name="quick"><span class="dot" style="background:#6c6c6c"></span><span data-t="l_quick"></span></label>
