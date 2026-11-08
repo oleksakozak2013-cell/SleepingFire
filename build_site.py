@@ -281,7 +281,7 @@ img.fig{width:100%;border-radius:12px;border:1px solid var(--line);background:#f
 label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;
+.toast{position:fixed;z-index:3000;left:50%;top:170px;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;
  border-radius:10px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
 """
 
@@ -600,7 +600,8 @@ document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.
 (function(){const q=document.getElementById('sq'),mk=[];q.placeholder=T('s_ph');document.getElementById('me').title=T('s_me');document.getElementById('sg').title=T('s_go');
 let pin=null;function fly(lat,lon,z){if(pin)map.removeLayer(pin);pin=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#1c7ed6',fillOpacity:1,interactive:false}).addTo(map);map.flyTo([lat,lon],z||9)}
 function coords(t){const m=t.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const a=+m[1].replace(',','.'),b=+m[2].replace(',','.');return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
-async function go(){const t=q.value.trim();if(!t)return;const c=coords(t);if(c){fly(c[0],c[1]);return}
+const nm=x=>x.toLowerCase().replace(/[\s\-'’`.()]/g,'').replace(/ё/g,'е');function local(t){const k=nm(t);if(!k)return null;let best=null;for(const c of CITIES)for(const n of [c[0],c[1]]){const v=nm(n);const sc=v===k?3:v.startsWith(k)?2:v.includes(k)?1:0;if(sc&&(!best||sc>best[0]))best=[sc,c]}return best&&best[1]}
+async function go(){const t=q.value.trim();if(!t)return;const c=coords(t);if(c){fly(c[0],c[1]);return}const lc=local(t);if(lc){fly(lc[2],lc[3]);return}
 try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language='+ST.lang+'&q='+encodeURIComponent(t));const j=await r.json();
 if(j&&j[0])fly(+j[0].lat,+j[0].lon);else toast(T('s_nf'))}catch(e){toast(T('s_nf'))}}
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});document.getElementById('sg').onclick=go;
@@ -664,7 +665,7 @@ def mapp(st):
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{leaflet_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{LEAFLET}leaflet.js"></script>'
-               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};"
+               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
                f"const DATA={json.dumps(data, separators=(',', ':'))};{MAP_JS}</script>")
     return page("map", "Map · Sleeping Fire", body, head, scripts)
 
