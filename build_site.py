@@ -272,7 +272,8 @@ h2{font-size:24px;margin:40px 0 10px}
 .nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .nums b{display:block;font-size:28px;letter-spacing:-.01em}.nums span{color:var(--mute);font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.steps .card{margin:0}.steps i{font-style:normal;font-size:26px}
+.steps .card{margin:0}.steps i{font-style:normal;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}.steps i .si{width:26px;height:26px}
+.si{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.ctl .si{color:var(--accent)}#sg .si{color:#fff}
 .steps h3{margin:6px 0 4px;font-size:18px}.steps p{margin:0;color:var(--mute);font-size:15px}
 footer{color:var(--mute);font-size:13px;padding:40px 16px;text-align:center}
 ul{padding-left:20px}li{margin:4px 0}
@@ -284,8 +285,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
  border-radius:10px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
 """
 
-FLAME = ('<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8590c" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0'
-         'c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z"/><path fill="#ffd43b" d="M12 12c1 2 2.5 3 2.5 5a2.5 2.5 0 0 1-5 0c0-1.5 1-2 1-3.5.8.6 1.5 1.5 1.5 2.5 0-1.5.3-2.8 0-4z"/></svg>')
+FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">'
+         '<defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c92a2a"/>'
+         '<stop offset=".55" stop-color="#e8590c"/><stop offset="1" stop-color="#ffa94d"/></linearGradient></defs>'
+         '<path fill="url(#lg)" d="M14 3c1.2 4.6 7.5 7.4 7.5 14.5a7.5 7.5 0 0 1-15 0c0-3.8 2.2-6 3.3-9 2 1.3 3.3 3.4 3.3 5.8 1.6-3.3 1.9-7.1.9-11.3z"/>'
+         '<path d="M10.6 19.6q1.3 1.2 2.6 0M15.4 19.6q1.3 1.2 2.6 0" fill="none" stroke="#fff4e6" stroke-width="1.5" stroke-linecap="round"/>'
+         '<path d="M22.5 5.5h4l-4 4.5h4" fill="none" stroke="#e8590c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+         '<path d="M26.5 11.8h2.6l-2.6 2.9h2.6" fill="none" stroke="#e8590c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg>')
 
 COMMON_JS = r"""
 const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'demo',
@@ -300,7 +306,44 @@ document.addEventListener('DOMContentLoaded',applyT);
 """
 
 
+# Власні значки замість емодзі (Олекса 08.11: «малюнки замість емодзі»). Лапки в атрибутах — одинарні:
+# значки підставляються в готовий HTML, зокрема всередину JSON-рядків текстів і JS-шаблонів.
+def _ic(paths, fill=False):
+    a = "fill='currentColor' stroke='none'" if fill else "fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'"
+    return f"<svg class='si' viewBox='0 0 24 24' aria-hidden='true' {a}>{paths}</svg>"
+
+ICONS = {
+    "bolt": _ic("<path d='M13 2 4.5 13.5H11L10 22l8.5-11.5H12z'/>"),
+    "rain": _ic("<path d='M7 15a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 9 3.5 3.5 0 0 1 18 15.8'/><path d='M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5'/>"),
+    "storm": _ic("<path d='M7 15a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 9 3.5 3.5 0 0 1 17 15.9'/><path d='M13 12.5 10.5 17h3L11 21.5'/>"),
+    "flame": _ic("<path d='M12 2.5c.8 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.4 2.4-6.6 1.5 1 2.4 2.5 2.4 4.3 1.2-2.4 1.4-5.2.7-8.7z'/>"),
+    "target": _ic("<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.2' fill='currentColor'/>"),
+    "layers": _ic("<path d='M12 3 2.5 8 12 13l9.5-5z'/><path d='M2.5 12.5 12 17.5l9.5-5'/><path d='M2.5 16.5 12 21.5l9.5-5' opacity='.55'/>"),
+    "search": _ic("<circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/>"),
+    "pin": _ic("<path d='M12 21.5s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z'/><circle cx='12' cy='9.5' r='2.5'/>"),
+    "copy": _ic("<rect x='8' y='8' width='12' height='12' rx='2.5'/><path d='M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8'/>"),
+    "link": _ic("<path d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1'/><path d='M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1'/>"),
+    "warn": _ic("<path d='M12 3.5 2.5 20h19z'/><path d='M12 10v4.5'/><circle cx='12' cy='17.2' r='.6' fill='currentColor'/>"),
+    "down": _ic("<path d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/>"),
+    "palette": _ic("<rect x='3' y='9' width='4' height='6' rx='1.2'/><rect x='8' y='9' width='4' height='6' rx='1.2'/><rect x='13' y='9' width='4' height='6' rx='1.2'/><rect x='18' y='9' width='3' height='6' rx='1.2' fill='currentColor'/>"),
+    "tap": _ic("<path d='M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11'/><path d='M12.6 10.5V9.2a1.8 1.8 0 0 1 3.6 0v2'/><path d='M16.2 11a1.8 1.8 0 0 1 3.6 0v3.5a7 7 0 0 1-7 7h-.8a6.5 6.5 0 0 1-5.3-2.8L4 15.2a1.8 1.8 0 0 1 2.9-2.1L9 15.5'/>"),
+}
+EMOJI = [("🌩️", "storm"), ("🌩", "storm"), ("🌧️", "rain"), ("🌧", "rain"), ("⚡", "bolt"), ("🔥", "flame"),
+         ("🎯", "target"), ("☰", "layers"), ("🔍", "search"), ("📍", "pin"), ("📋", "copy"), ("🔗", "link"),
+         ("⚠", "warn"), ("⬇", "down"), ("🎨", "palette"), ("👆", "tap")]
+
+
+def icons(html):
+    for e, k in EMOJI:
+        html = html.replace(e, ICONS[k])
+    return html
+
+
 def page(name, title, body, extra_head="", scripts=""):
+    return icons(_page(name, title, body, extra_head, scripts))
+
+
+def _page(name, title, body, extra_head="", scripts=""):
     I = json.dumps(TX, ensure_ascii=False)
     links = "".join(f'<a class="l{" on" if p == name else ""}" href="{p}.html" data-t="nav_{k}"></a>'
                     for p, k in [("index", "home"), ("map", "map"), ("about", "about"), ("settings", "settings")])
@@ -419,7 +462,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #intro{position:fixed;inset:0;z-index:1200;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}
 #intro.on{display:flex}
 .ic{background:var(--card);color:var(--ink);border-radius:18px;max-width:380px;width:100%;padding:20px 20px 16px;box-shadow:0 8px 30px #0005}
-.ic .ie{font-size:34px;line-height:1}.ic h3{margin:10px 0 8px;font-size:20px}.ic p{margin:0 0 6px;font-size:15px;line-height:1.45}
+.ic .ie{line-height:1;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}.ic .ie .si{width:32px;height:32px}.ic h3{margin:10px 0 8px;font-size:20px}.ic p{margin:0 0 6px;font-size:15px;line-height:1.45}
 .idots{margin-top:12px}.idots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}
 .idots span.on{background:var(--accent)}
 .ia{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
@@ -480,7 +523,7 @@ function exportCSV(){const z=topZones();dl('sleeping-fire-'+cur+'.csv','rank,zon
 function topCard(){const z=topZones();let h=`<h3>🎯 ${T('top')}</h3><div class="sub">${T('top_s')}</div>`;
  if(!z.length)h+=`<p>${T('none_top')}</p>`;
  z.forEach((f,i)=>{const p=f.properties;h+=`<div class="row" onclick="goZone(${p.id})"><b class="n">${i+1}</b><span class="pill" style="background:${COL[p.level]}">×${nf(p.risk_max,1)}</span>
-  <div class="m"><b>${T('zone')} #${p.id}</b>${p.trained===false||p.weather===false?' ⚠':''} · ${U.a(p.area_km2)}<br>${ll2(p.peak[0],p.peak[1])} · ${U.d(p.last)}</div></div>`});
+  <div class="m"><b>${T('zone')} #${p.id}</b>${p.trained===false||p.weather===false?` ⚠`:''} · ${U.a(p.area_km2)}<br>${ll2(p.peak[0],p.peak[1])} · ${U.d(p.last)}</div></div>`});
  if(z.length)h+=`<div class="acts"><button onclick="exportGPX()">⬇ ${T('gpx')}</button><button onclick="exportCSV()">⬇ ${T('csv')}</button></div>`;sheet(h)}
 function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===id);if(!z)return;
  map.fitBounds(L.geoJSON(z).getBounds(),{maxZoom:9,paddingBottomRight:[0,innerHeight*.45]});zoneCard(z,{lat:z.properties.peak[0],lng:z.properties.peak[1]})}
@@ -525,9 +568,9 @@ function tpShow(m){TP=m;
  document.getElementById('tps').value=m}
 function tpInit(){TMIN=TF.length?Math.floor(Math.min(...TF.map(x=>x._t).filter((v,i,a)=>true).sort((a,b)=>a-b).slice(0,1))/60)*60:0;TMIN=Math.max(0,Math.min(TMIN,1380));document.getElementById('tps').min=TMIN;const e=document.getElementById('tp');e.classList.toggle('on',cur==='demo'&&TF.length>0);if(cur==='demo')tpShow(1440);document.getElementById('tpp').textContent='▶'}
 (function(){const b=document.getElementById('tpp'),r=document.getElementById('tps');
- const stop=()=>{if(TT){clearInterval(TT);TT=null}b.textContent='▶'};
+ const stop=()=>{if(TT){clearInterval(TT);TT=null}b.textContent='▶FE0E'};
  r.oninput=()=>{stop();tpShow(+r.value)};
- b.onclick=()=>{if(TT){stop();return}if(TP>=1440)tpShow(TMIN);b.textContent='⏸';TT=setInterval(()=>{if(TP>=1440){stop();return}tpShow(Math.min(1440,TP+15))},120)}})();
+ b.onclick=()=>{if(TT){stop();return}if(TP>=1440)tpShow(TMIN);b.textContent='⏸FE0E';TT=setInterval(()=>{if(TP>=1440){stop();return}tpShow(Math.min(1440,TP+15))},120)}})();
 map.on('click',e=>{const c=cellRows(e.latlng.lat,e.latlng.lng);sheet(`<h3>${T('spot')}</h3><div class="sub">${ll2(e.latlng.lat,e.latlng.lng)}</div>`+(c?`<table>${c}</table>`:`<p>${T('nothing')}</p>`))});
 document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;build();
  if(cur==='live')map.setView([15,-85],3);
@@ -555,7 +598,7 @@ applyT();build();
 if(cur==='live')map.setView([15,-85],3);
 if(HS.get('z'))goZone(+HS.get('z'));
 (function(){const o=document.getElementById('intro'),b=o.querySelector('.ib'),d=o.querySelector('.idots'),nx=document.getElementById('inx');let i=0;
- const ic=['🌩️','🎨','👆'],bar='<div class="bar">'+LV.map(l=>`<span style="--c:${COL[l]}">${T('lv'+l)}</span>`).join('')+'</div>';
+ const ic=[`🌩️`,`🎨`,`👆`],bar='<div class="bar">'+LV.map(l=>`<span style="--c:${COL[l]}">${T('lv'+l)}</span>`).join('')+'</div>';
  const draw=()=>{b.innerHTML=`<div class="ie">${ic[i]}</div><h3>${T('in'+(i+1)+'t')}</h3><p>${T('in'+(i+1))}</p>`+(i===1?bar:'');
   d.innerHTML=ic.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('');nx.textContent=T(i<2?'in_next':'in_go')};
  const close=()=>{o.classList.remove('on');try{localStorage.setItem('sf_intro','1')}catch(e){}};
@@ -588,7 +631,7 @@ def mapp(st):
                          stats=st["live"])}
     body = """<div id="map"></div>
 <div id="ds" class="ctl"><button data-k="demo" data-t="ds_demo"></button><button data-k="live" data-t="ds_live"></button></div>
-<div id="tp" class="ctl"><button id="tpp" aria-label="play">▶</button><input id="tps" type="range" min="0" max="1440" step="15" value="1440" aria-label="time"><span id="tpl"></span></div>
+<div id="tp" class="ctl"><button id="tpp" aria-label="play">▶&#xFE0E;</button><input id="tps" type="range" min="0" max="1440" step="15" value="1440" aria-label="time"><span id="tpl"></span></div>
 <div id="srch" class="ctl"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="search"><button id="sg" aria-label="go">🔍</button><button id="me" aria-label="my location">📍</button></div>
 <div id="lyb" class="ctl">☰ <span data-t="layers"></span></div>
 <div id="tpb" class="ctl">🎯 <span data-t="top"></span></div>
