@@ -668,6 +668,9 @@ const HS=new URLSearchParams(location.hash.slice(1));if(HS.get('ds')in DATA)cur=
 applyT();build();
 if(cur==='live')map.setView([15,-85],3);
 if(HS.get('z'))goZone(+HS.get('z'));
+// Пожежі NASA наживо з сервера Picardo (оновлює щогодини; Олекса 09.11: «у прямому часі»). На claude.ai запит заблоковано — лишаються вбудовані.
+fetch('https://mellow-vibrancy-production-991c.up.railway.app/sf/fires').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cells||!j.cells.length)return;
+ DATA.live.active=j.cells;if(cur==='live'){const c=map.getCenter(),z=map.getZoom();build();map.setView(c,z)}}).catch(()=>{});
 (function(){const o=document.getElementById('intro'),b=o.querySelector('.ib'),d=o.querySelector('.idots'),nx=document.getElementById('inx');let i=0;
  const ic=[`🌩️`,`🎨`,`👆`],bar='<div class="bar">'+LV.map(l=>`<span style="--c:${COL[l]}">${T('lv'+l)}</span>`).join('')+'</div>';
  const draw=()=>{b.innerHTML=`<div class="ie">${ic[i]}</div><h3>${T('in'+(i+1)+'t')}</h3><p>${T('in'+(i+1))}</p>`+(i===1?bar:'');
