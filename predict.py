@@ -350,7 +350,8 @@ def main():
         fl = fl[land.on_land(fl.lon.values, fl.lat.values)]   # над морем пожеж не буває — на мапі лише суходіл
         # 08.11 (Олекса: «ризик є, а блискавки не було»): у вибірку спершу йдуть спалахи з найризиковіших
         # клітинок — щоб у кожній зоні було видно удар, що її породив; решту місця добирає випадкова вибірка.
-        risky = {(round(f["lon"] / CELL), round(f["lat"] / CELL)) for f in sorted(feats, key=lambda f: -f["holdover"])[:3000]}
+        intr = lambda f: any(b[0] <= f["lon"] <= b[2] and b[1] <= f["lat"] <= b[3] for b in TRAINS)
+        risky = {(round(f["lon"] / CELL), round(f["lat"] / CELL)) for f in sorted(feats, key=lambda f: (not intr(f), -f["holdover"]))[:3000]}
         key = list(zip(fl.cx, fl.cy)) if "cx" in fl else list(zip(np.floor(fl.lon / CELL).astype(int), np.floor(fl.lat / CELL).astype(int)))
         hot = fl[[k in risky for k in key]]
         hot = hot.sample(min(12000, len(hot)), random_state=1)
