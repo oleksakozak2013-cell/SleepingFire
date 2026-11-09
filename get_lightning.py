@@ -16,6 +16,17 @@ import requests
 
 from config import BBOX, STORM_START, STORM_END, DATA, BUCKET
 W, S, E, N = BBOX
+# Схід США (09.11): рамка зачіпає південь Онтаріо/Квебеку й Нью-Брансвік. Пожежі там у базі Канади, не WFIGS,
+# тож удари звідти стали б «без пожежі» й навчили б модель неправди. Груба межа (кордон по Великих озерах).
+CANADA = None
+if os.environ.get("SF_REGION") == "east_us":
+    from matplotlib.path import Path
+    CANADA = Path([(-102, 49.0), (-95.15, 49.0), (-95.15, 49.38), (-94.8, 48.7), (-93.2, 48.6), (-90.8, 48.2),
+                   (-89.6, 48.0), (-88.4, 48.3), (-84.8, 46.9), (-84.1, 46.5), (-83.6, 46.1), (-82.4, 45.3),
+                   (-82.4, 43.0), (-82.55, 42.55), (-82.95, 42.35), (-83.1, 41.95), (-81.3, 42.6), (-79.0, 42.85), (-79.0, 43.3),
+                   (-76.4, 43.6), (-76.3, 44.2), (-75.3, 44.8), (-74.7, 45.0), (-71.5, 45.0), (-71.1, 45.3),
+                   (-70.3, 45.9), (-70.0, 46.7), (-69.2, 47.45), (-68.3, 47.35), (-67.8, 47.05), (-67.8, 45.7),
+                   (-67.4, 45.6), (-67.0, 44.8), (-66.0, 44.6), (-60, 44.6), (-60, 52), (-102, 52)])
 session = requests.Session()
 COLS = ["time", "lat", "lon", "energy_fj", "area_km2"]
 
@@ -45,6 +56,8 @@ def flashes(key, bucket=None, box=None):
                 lat = np.asarray(f.variables["flash_lat"][:], dtype=float)
                 lon = np.asarray(f.variables["flash_lon"][:], dtype=float)
                 m = (lon >= w) & (lon <= e) & (lat >= s) & (lat <= n)
+                if CANADA is not None and box is None and m.any():   # схід США: канадські удари геть (там база пожеж не наша)
+                    m &= ~CANADA.contains_points(np.c_[lon, lat])
                 if not m.any():
                     return None
                 energy = np.asarray(f.variables["flash_energy"][:], dtype=float)
@@ -54,8 +67,8 @@ def flashes(key, bucket=None, box=None):
             t0 = pd.to_datetime(start, format="%Y%j%H%M%S", utc=True)
             return pd.DataFrame({"time": t0, "lat": lat[m], "lon": lon[m],
                                  "energy_fj": energy[m] * 1e15, "area_km2": area[m] / 1e6})
-        except Exception as e:  # мережа інколи рветься — пробуємо ще
-            err = e
+        except Exception as ex:  # мережа інколи рветься — пробуємо ще
+            err = ex   # не «as e»: Python після except стирає e — і межу рамки «e» (схід) теж (баг до 09.11)
     print("  пропущено", key, err, file=sys.stderr)
     return None
 
