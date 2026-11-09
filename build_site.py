@@ -78,7 +78,18 @@ def texts(st):
     lift2, lift4 = d["lift"]["2"], d["lift"]["4"]
     ua = lambda x: f"{x:,}".replace(",", " ").replace(".", ",")
     ts = d["this_storm"]
+    c = st.get("caught") or dict(n=0, zones=0, since="", days=0, fast=0)
+    sd = c["since"][8:10] + "." + c["since"][5:7] if c["since"] else ""
+    en_n = "1 fire" if c["n"] == 1 else f"{c['n']} fires"
+    uk_n = f"{c['n']} " + ("вогонь" if c["n"] % 10 == 1 and c["n"] % 100 != 11 else "вогні" if 2 <= c["n"] % 10 <= 4 and not 12 <= c["n"] % 100 <= 14 else "вогнів")
+    en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
+             f"1–12 days after the lightning (fastest: {c['fast']} h). "
+             f"{c['days']} day{'s' if c['days'] != 1 else ''} of zones collected — too early for a verdict; we'll compare with chance after two weeks.")
+    uk_lv = (f"З {sd} ми щодня зберігаємо зони ризику. Супутники NASA помітили <b>{uk_n}</b> у наших зонах ризику "
+             f"через 1–12 діб після блискавки (найшвидше — за {c['fast']} год). "
+             f"Зібрано зон за {c['days']} дн. — для висновку ще рано; через два тижні порівняємо з випадковістю.")
     en = dict(
+        lv_t="Caught live", lv=en_lv,
         nav_home="Home", nav_map="Map", nav_about="About", nav_settings="Settings",
         hero_t="Find the wildfires that are <em>still asleep</em>",
         hero_s="Lightning can smoulder inside a root or peat for days before a wildfire breaks out. "
@@ -166,6 +177,7 @@ def texts(st):
         hero_s="Блискавка може днями тліти в корені чи торфі, перш ніж спалахне пожежа. "
                "«Сплячий вогонь» поєднує супутникові блискавки, погоду й рельєф і показує, <b>які ділянки перевірити першими</b> після грози.",
         cta_map="Відкрити мапу", cta_how="Як це працює",
+        lv_t="Спіймані наживо", lv=uk_lv,
         proof_t="Перевірено на справжній грозі",
         proof=f"16–17 липня 2024 блискавки влучили в {ua(d['cells'])} квадратів суходолу на заході США. "
               f"Наші помаранчеві й червоні зони вкрили лише <b>{ua(lift2['area'])}%</b> цієї землі — і впіймали "
@@ -361,6 +373,7 @@ def home(st):
 <h1 data-t="hero_t"></h1><p class="lead" data-t="hero_s"></p>
 <a class="btn" href="map.html" data-t="cta_map"></a><a class="btn ghost" href="about.html" data-t="cta_how"></a>
 <div class="card proof"><h3 style="margin:0 0 6px" data-t="proof_t"></h3><div data-t="proof"></div></div>
+<a class="card proof" href="map.html#ds=live" style="display:block;color:inherit;text-decoration:none;border-left:4px solid #ffd43b"><h3 style="margin:0 0 6px" data-t="lv_t"></h3><div data-t="lv"></div></a>
 <div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
 <div><b>326</b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div>
 <h2 data-t="how_t"></h2><div class="steps">
@@ -715,15 +728,28 @@ def caught_live():
                     k = (a[0], a[1])
                     if k not in best or p["level"] > best[k][5]:
                         best[k] = [a[0], a[1], a[3], a[4], p["id"], p["level"], p["last"][:16], round(h)]
-    out = list(best.values())
-    print("caught live:", len(out))
-    return out
+    # FIRMS дає лише останню добу — тож спійманих накопичуємо в журналі, інакше вчорашні зникають (09.11)
+    logf = os.path.join(D, "caught_log.json")
+    log = load("caught_log.json", [])
+    seen = {(c[0], c[1], c[4]) for c in log}
+    log += [c for c in best.values() if (c[0], c[1], c[4]) not in seen]
+    json.dump(log, open(logf, "w"), separators=(",", ":"))
+    print("caught live: сьогодні", len(best), "| у журналі", len(log))
+    return log
+
+
+def caught_stats(log):
+    """Для головної: скільки вогнів спіймано, у скількох зонах, з якого дня, і скільки днів зон зібрано."""
+    import glob
+    days = sorted(os.path.basename(f)[6:16] for f in glob.glob(os.path.join(D, "history", "zones_*.json")))
+    return dict(n=len(log), zones=len({c[4] for c in log}), since=days[0] if days else "", days=len(days),
+                fast=min((c[7] for c in log), default=0))
 
 
 def mapp(st):
     data = {"demo": dict(zones=load("zones_demo.json"), cells=load("cells_demo.json"), fires=[f for f in load("fires_demo.json", []) if f["this_storm"] or (f["kind"] == "no_strike" and f["zone"])],
                          flashes=load("flashes_demo.json", []), t0=load("zones_t0.json", {}), t_start=str(__import__("datetime").datetime.fromisoformat(load("zones_demo.json")["properties"]["window_end"][:19]) - __import__("datetime").timedelta(hours=24))[:13].replace(" ","T"), stats=st["demo"]),
-            "live": dict(zones=load("zones_live.json"), cells=load("cells_live.json"), fires=[], active=load("active_live.json", [])[:3000], caught=caught_live(),
+            "live": dict(zones=load("zones_live.json"), cells=load("cells_live.json"), fires=[], active=load("active_live.json", [])[:3000], caught=st["caught_log"],
                          flashes=land_flashes(),
                          stats=st["live"])}
     body = """<div id="map"></div>
@@ -754,6 +780,8 @@ def mapp(st):
 def main():
     global TX
     st = load("stats.json")
+    st["caught_log"] = caught_live()
+    st["caught"] = caught_stats(st["caught_log"])
     TX = texts(st)
     os.makedirs(OUT, exist_ok=True)
     for name, html in [("index", home(st)), ("map", mapp(st)), ("about", about()), ("settings", settings())]:
