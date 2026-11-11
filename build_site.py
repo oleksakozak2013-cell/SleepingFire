@@ -429,6 +429,11 @@ document.getElementById('reset').onclick=e=>{e.preventDefault();try{localStorage
 MAP_CSS = """
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #map{flex:1;background:var(--sea)}
+#veil{position:fixed;inset:0;z-index:5000;background:var(--bg);display:grid;place-items:center;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
+#veil.off{opacity:0;pointer-events:none}
+#veil svg{width:72px;height:72px;animation:vp 1.6s ease-in-out infinite}
+@keyframes vp{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+@media (prefers-reduced-motion:reduce){#veil{transition:opacity .3s}#veil svg{animation:none}}
 .leaflet-container{font:inherit;background:var(--sea)}
 #tp{top:182px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 10px;width:min(92vw,420px)}
 #tp.on{display:flex}#tp button{border:0;background:var(--accent);color:#fff;border-radius:9px;width:34px;height:30px;font-size:14px;cursor:pointer}
@@ -530,11 +535,16 @@ map.createPane('base');map.getPane('base').style.zIndex=200;
 map.createPane('frames');map.getPane('frames').style.zIndex=350;map.getPane('frames').style.pointerEvents='none';
 TRAINS.forEach(b=>L.rectangle([[b[1],b[0]],[b[3],b[2]]],{pane:'frames',interactive:false,fill:false,color:'#c2410c',weight:1.5,dashArray:'6 5',opacity:.7}).addTo(map));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-L.geoJSON({type:'Feature',geometry:{type:'MultiPolygon',coordinates:BASE.land}},{pane:'base',interactive:false,
+// Олекса 11.11: «коли збільшуєш чи зменшуєш — довго вантажиться». Суходіл і зони — на canvas, а не SVG:
+// після зуму canvas перемальовується за мілісекунди, SVG перебудовує тисячі вузлів сторінки.
+const baseR=L.canvas({padding:.6,pane:'base'});
+L.geoJSON({type:'Feature',geometry:{type:'MultiPolygon',coordinates:BASE.land}},{pane:'base',interactive:false,renderer:baseR,smoothFactor:1.6,
  style:{color:css('--border'),weight:1,fillColor:css('--land'),fillOpacity:1}}).addTo(map);
-L.geoJSON({type:'Feature',geometry:{type:'MultiLineString',coordinates:BASE.lines}},{pane:'base',interactive:false,
+L.geoJSON({type:'Feature',geometry:{type:'MultiLineString',coordinates:BASE.lines}},{pane:'base',interactive:false,renderer:baseR,
  style:{color:css('--border'),weight:.6,dashArray:'3 3'}}).addTo(map);
-const cnv=L.canvas({padding:.5});
+const cnv=L.canvas({padding:.6});
+const zoneR=L.canvas({padding:.6});
+
 const FIRE_SVG=`<svg viewBox='0 0 24 24'><path fill='#ff6b1a' d='M12 2c.9 4 6 6.2 6 12a6 6 0 0 1-12 0c0-3 1.7-4.8 2.6-7.2 1.6 1.1 2.6 2.7 2.6 4.7 1.3-2.6 1.6-5.6.8-9.5z'/><path fill='#ffd43b' d='M12 12.5c.7 1.8 2.6 2.8 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.2-3.3.6.5 1 1.2 1 2 .6-1.2.7-2.3.4-3.7z'/></svg>`,BOLT_SVG=`<svg viewBox='0 0 24 24'><path fill='#ffd43b' stroke='#7a5a00' stroke-width='.8' stroke-linejoin='round' d='M13.5 1.5 4 13.5h6.5L9 22.5l10-13h-6.8z'/></svg>`;
 let cur=ST.start in DATA?ST.start:'demo',groups={};
 function inRing(x,y,r){let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];
@@ -600,7 +610,7 @@ function animLayout(){if(ANL)ANL.forEach(m=>m.remove());ANL=[];const z=map.getZo
 map.on('zoomend',animLayout);
 function build(){TZ=[];TF=[];TP=1440;if(TT){clearInterval(TT);TT=null}Object.values(groups).forEach(g=>map.removeLayer(g));groups={};const D=DATA[cur];
  groups.zones=L.layerGroup();LV.filter(l=>l>=ST.min).forEach(l=>{const fs=D.zones.features.filter(z=>z.properties.level===l),n0=TZ.length;
-  const gj=L.geoJSON({type:'FeatureCollection',features:fs},{style:{color:COL[l],weight:1.5,opacity:.95,fillColor:COL[l],fillOpacity:l===1?.28:.42},
+  const gj=L.geoJSON({type:'FeatureCollection',features:fs},{renderer:zoneR,smoothFactor:1.2,style:{color:COL[l],weight:1.5,opacity:.95,fillColor:COL[l],fillOpacity:l===1?.28:.42},
    onEachFeature:(z,ly)=>{TZ.push({ly:ly,g:ly,t:(D.t0||{})[z.properties.id]||0});ly.on('click',e=>{L.DomEvent.stopPropagation(e);zoneCard(z,e.latlng)})}});TZ.slice(n0).forEach(x=>x.g=gj);gj.addTo(groups.zones)});
  groups.flash=L.layerGroup();(D.flashes||[]).forEach(p=>{const m=L.circleMarker([p[0],p[1]],{renderer:cnv,radius:1.2,stroke:false,fillColor:'#3b8fd9',fillOpacity:.45,interactive:false});m._t=p[2]||0;TF.push(m);m.addTo(groups.flash)});
 
@@ -668,6 +678,12 @@ const HS=new URLSearchParams(location.hash.slice(1));if(HS.get('ds')in DATA)cur=
 applyT();build();
 if(cur==='live')map.setView([15,-85],3);
 if(HS.get('z'))goZone(+HS.get('z'));
+// Олекса 11.11: «щоб чорний колір переливався у карту і нічого не лагало». Завіса кольору теми
+// тримає екран, поки мапа вантажиться й малюється; знімаємо, лише коли браузер вільний, і повільно.
+(function(){const v=document.getElementById('veil');if(!v)return;const t0=performance.now();
+ const off=()=>{v.classList.add('off');setTimeout(()=>v.remove(),1800)};
+ const go=()=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(off)),Math.max(0,700-(performance.now()-t0)));
+ if('requestIdleCallback'in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,300)})();
 // Пожежі NASA наживо з сервера Picardo (оновлює щогодини; Олекса 09.11: «у прямому часі»). На claude.ai запит заблоковано — лишаються вбудовані.
 fetch('https://mellow-vibrancy-production-991c.up.railway.app/sf/fires').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cells||!j.cells.length)return;
  DATA.live.active=j.cells;if(cur==='live'){const c=map.getCenter(),z=map.getZoom();build();map.setView(c,z)}}).catch(()=>{});
@@ -755,7 +771,7 @@ def mapp(st):
             "live": dict(zones=load("zones_live.json"), cells=load("cells_live.json"), fires=[], active=load("active_live.json", [])[:3000], caught=st["caught_log"],
                          flashes=land_flashes(),
                          stats=st["live"])}
-    body = """<div id="map"></div>
+    body = """<div id="veil" aria-hidden="true">""" + FLAME + """</div><div id="map"></div>
 <div id="ds" class="ctl"><button data-k="demo" data-t="ds_demo"></button><button data-k="live" data-t="ds_live"></button></div>
 <div id="tp" class="ctl"><button id="tpp" aria-label="play">▶&#xFE0E;</button><input id="tps" type="range" min="0" max="1440" step="15" value="1440" aria-label="time"><span id="tpl"></span></div>
 <div id="srch" class="ctl"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="search"><button id="sg" aria-label="go">🔍</button><button id="me" aria-label="my location">📍</button></div>
