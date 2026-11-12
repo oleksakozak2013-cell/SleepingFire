@@ -27,7 +27,7 @@ from get_weather_extra import add_extra
 
 def logit(m, df):
     # Same maths as predict.py: standardise, weighted sum -> z (before the sigmoid).
-    z = (df[FEATS].values - np.array(m["mean"])) / np.array(m["scale"])
+    z = (df[m["features"]].values - np.array(m["mean"])) / np.array(m["scale"])
     return z @ np.array(m["coef"]) + m["intercept"]
 
 

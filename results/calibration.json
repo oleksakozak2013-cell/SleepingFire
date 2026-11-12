@@ -3,85 +3,85 @@
   "brier_lazy": 0.00928,
   "cells": 122656,
   "calib_a_b": [
-   0.9147,
-   -0.8451
+   0.9084,
+   -0.7193
   ],
   "raw": {
-   "brier": 0.00927,
-   "skill": 0.0009,
-   "auc": 0.7339,
+   "brier": 0.00921,
+   "skill": 0.0074,
+   "auc": 0.7429,
    "auc_by_region": {
-    "results_west": 0.7213,
-    "results_canada": 0.7339,
-    "results_canada_east": 0.6427
+    "results_west": 0.7211,
+    "results_canada": 0.7354,
+    "results_canada_east": 0.6418
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.704,
+     0.705,
      0.739
     ],
     "results_canada": [
-     0.704,
-     0.767
+     0.705,
+     0.769
     ],
     "results_canada_east": [
-     0.522,
-     0.768
+     0.518,
+     0.764
     ]
    },
-   "auc_region_mean": 0.6993,
+   "auc_region_mean": 0.6994,
    "bins": [
     [
-     0.0148,
+     0.0127,
      0.009,
-     121826
+     121984
     ],
     [
-     0.1235,
-     0.0576,
-     816
+     0.124,
+     0.0641,
+     655
     ],
     [
-     0.2239,
-     0.0714,
-     14
+     0.2233,
+     0.0588,
+     17
     ]
    ]
   },
   "calibrated": {
-   "brier": 0.00919,
-   "skill": 0.0097,
-   "auc": 0.7202,
+   "brier": 0.00917,
+   "skill": 0.0117,
+   "auc": 0.7312,
    "auc_by_region": {
-    "results_west": 0.7213,
-    "results_canada": 0.7339,
-    "results_canada_east": 0.6427
+    "results_west": 0.7211,
+    "results_canada": 0.7354,
+    "results_canada_east": 0.6418
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.704,
+     0.705,
      0.739
     ],
     "results_canada": [
-     0.704,
-     0.767
+     0.705,
+     0.769
     ],
     "results_canada_east": [
-     0.522,
-     0.768
+     0.518,
+     0.764
     ]
    },
-   "auc_region_mean": 0.6993,
+   "auc_region_mean": 0.6994,
    "bins": [
     [
-     0.0097,
+     0.0095,
      0.0093,
-     122477
+     122481
     ],
     [
-     0.1203,
-     0.0452,
-     177
+     0.1252,
+     0.0581,
+     172
     ]
    ]
   }
@@ -90,68 +90,68 @@
   "brier_lazy": 0.00332,
   "cells": 122656,
   "calib_a_b": [
-   0.5924,
-   -2.7441
+   0.9922,
+   -0.1696
   ],
   "raw": {
-   "brier": 0.00336,
-   "skill": -0.0105,
-   "auc": 0.6438,
+   "brier": 0.00331,
+   "skill": 0.0035,
+   "auc": 0.6828,
    "auc_by_region": {
-    "results_west": 0.6528,
-    "results_canada": 0.6629,
-    "results_canada_east": 0.6102
+    "results_west": 0.6887,
+    "results_canada": 0.6719,
+    "results_canada_east": 0.6155
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.624,
-     0.681
+     0.655,
+     0.723
     ],
     "results_canada": [
-     0.614,
-     0.711
+     0.62,
+     0.72
     ],
     "results_canada_east": [
-     0.474,
-     0.746
+     0.486,
+     0.747
     ]
    },
-   "auc_region_mean": 0.642,
+   "auc_region_mean": 0.6587,
    "bins": [
     [
-     0.0076,
+     0.0038,
      0.0033,
      122656
     ]
    ]
   },
   "calibrated": {
-   "brier": 0.00332,
-   "skill": 0.0001,
-   "auc": 0.6157,
+   "brier": 0.00331,
+   "skill": 0.0034,
+   "auc": 0.6715,
    "auc_by_region": {
-    "results_west": 0.6548,
-    "results_canada": 0.6629,
-    "results_canada_east": 0.6102
+    "results_west": 0.6911,
+    "results_canada": 0.6719,
+    "results_canada_east": 0.6155
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.626,
-     0.683
+     0.657,
+     0.726
     ],
     "results_canada": [
-     0.614,
-     0.711
+     0.62,
+     0.72
     ],
     "results_canada_east": [
-     0.474,
-     0.746
+     0.486,
+     0.747
     ]
    },
-   "auc_region_mean": 0.6426,
+   "auc_region_mean": 0.6595,
    "bins": [
     [
-     0.0043,
+     0.0035,
      0.0033,
      122656
     ]
@@ -159,33 +159,33 @@
   },
   "simple": {
    "brier": 0.00333,
-   "skill": -0.0024,
-   "auc": 0.656,
+   "skill": -0.0019,
+   "auc": 0.6674,
    "auc_by_region": {
-    "results_west": 0.6824,
-    "results_canada": 0.6681,
-    "results_canada_east": 0.6031
+    "results_west": 0.678,
+    "results_canada": 0.6698,
+    "results_canada_east": 0.6018
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.653,
-     0.715
+     0.648,
+     0.71
     ],
     "results_canada": [
-     0.619,
-     0.717
+     0.62,
+     0.718
     ],
     "results_canada_east": [
-     0.479,
-     0.739
+     0.478,
+     0.735
     ]
    },
-   "auc_region_mean": 0.6512,
+   "auc_region_mean": 0.6499,
    "bins": [
     [
-     0.0044,
+     0.0043,
      0.0033,
-     122656
+     122653
     ]
    ]
   }

@@ -30,11 +30,11 @@ print("cells", len(df), "fires", int(df.fire.sum()), "holdover", int(df.holdover
 
 rows = []
 for target in ("fire", "holdover"):
-    full = fit(df, target)["coef"]
+    full = fit(df, target, FEATS)["coef"]   # all features: this script compares every weight
     draws = []
     for _ in range(N_BOOT):
         idx = rng.integers(0, len(df), len(df))
-        draws.append(fit(df.iloc[idx], target)["coef"])
+        draws.append(fit(df.iloc[idx], target, FEATS)["coef"])
     draws = np.array(draws)
     lo, hi = np.percentile(draws, [2.5, 97.5], axis=0)
     for i, f in enumerate(FEATS):

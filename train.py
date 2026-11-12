@@ -24,16 +24,25 @@ from sklearn.preprocessing import StandardScaler
 from analyze import FEATS as BASE   # ті самі ознаки, що в аналізі
 # + сухі дні до грози й вітер після (get_weather_extra.py, дослід compare.py 07.11: AUC між регіонами вище на всіх 4 мірках)
 from get_weather_extra import add_extra, EXTRA
-FEATS = BASE + EXTRA
+FEATS = BASE + EXTRA   # all features we collect (the clamp range lo/hi covers all of them)
+
+# Each model keeps only the features that help it on UNSEEN regions (simple_check.py 12.11):
+# any fire: without elevation the same (0.6994 vs 0.6993) -> drop it, simpler is better;
+# sleeping fire: without elevation, max heat and air dryness AFTER the strike it is better
+# (0.6586 vs 0.6420) - those three only added noise for this rarer target.
+DROP = {"fire": ["elev_m"], "holdover": ["elev_m", "tmax_after", "vpd_after"]}
+FEATS_FOR = {t: [f for f in FEATS if f not in d] for t, d in DROP.items()}
+FEATS_FIRE, FEATS_HOLD = FEATS_FOR["fire"], FEATS_FOR["holdover"]
 
 
-def fit(df, target):
+def fit(df, target, feats=None):
     # 1) StandardScaler: put every feature on the same scale (mean 0, spread 1).
     # 2) LogisticRegression: one weight per feature; weighted sum -> probability.
     #    Positive weight = this feature raises the fire chance.
-    sc = StandardScaler().fit(df[FEATS])
-    lr = LogisticRegression(max_iter=2000).fit(sc.transform(df[FEATS]), df[target])
-    return {"mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(),
+    feats = feats or FEATS_FOR[target]
+    sc = StandardScaler().fit(df[feats])
+    lr = LogisticRegression(max_iter=2000).fit(sc.transform(df[feats]), df[target])
+    return {"features": list(feats), "mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(),
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
             "base_rate": float(df[target].mean())}
 
@@ -47,7 +56,7 @@ def auc(m, df, target):
     from sklearn.metrics import roc_auc_score
     import numpy as np
     # Apply the trained model to the unseen region by hand (same maths as prob() in predict.py).
-    z = (df[FEATS].values - np.array(m["mean"])) / np.array(m["scale"])
+    z = (df[m["features"]].values - np.array(m["mean"])) / np.array(m["scale"])
     return round(float(roc_auc_score(df[target], z @ np.array(m["coef"]) + m["intercept"])), 3)
 
 
@@ -70,7 +79,7 @@ def main():
              "fire": fit(df, "fire"), "holdover": fit(df, "holdover")}
     json.dump(model, open("model.json", "w"), indent=1)
     for k in ("fire", "holdover"):
-        print(k, "база", round(model[k]["base_rate"] * 100, 1), "%", dict(zip(FEATS, [round(c, 2) for c in model[k]["coef"]])))
+        print(k, "база", round(model[k]["base_rate"] * 100, 1), "%", dict(zip(model[k]["features"], [round(c, 2) for c in model[k]["coef"]])))
 
 
 if __name__ == "__main__":

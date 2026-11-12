@@ -261,7 +261,9 @@ def wkey(lat, lon):
 def prob(m, x):
     # Logistic regression by hand: scale each feature like in training,
     # multiply by its weight, add them up (z), then squash z into 0..1 with the sigmoid.
-    z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], x, m["mean"], m["scale"]))
+    # x is a dict {feature: value}; each model reads only its own feature list.
+    xs = [x[f] for f in m["features"]]
+    z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], xs, m["mean"], m["scale"]))
     if "calib" in m:   # honest-percent fix from calib.py (Platt): same order, truer %
         a, b = m["calib"]
         z = a * z + b
@@ -306,6 +308,11 @@ def main():
             if any(f in EXTRA for f in model["features"]) else {}
         print("Рельєф для", len(c), "клітинок…")
         cl = list(zip(c.cx, c.cy))
+        # training average of every feature (fire model first, holdover fills the rest; old
+        # model.json without per-model "features" falls back to the shared list)
+        mean_of = {}
+        for k in ("holdover", "fire"):
+            mean_of.update(zip(model[k].get("features", model["features"]), model[k]["mean"]))
         ter = gt.cells_terrain(cl)
         c = c.merge(ter, on=["cx", "cy"], how="left")
         for r in c.itertuples():
@@ -323,19 +330,19 @@ def main():
             else:
                 # погоди ще немає (ліміт API) — погодні ознаки «як у середньому» на навчанні:
                 # ризик тоді рахується лише з блискавок і рельєфу, а сайт пише «без погоди»
-                x.update({f: mu for f, mu in zip(model["features"], model["fire"]["mean"]) if f not in x})
-            ge = wx.get(xkey(r.lat, r.lon))
+                x.update({f: mu for f, mu in mean_of.items() if f not in x})
+            ge =wx.get(xkey(r.lat, r.lon))
             if ge is not None:
                 x.update(zip(EXTRA, feats_at(ge, pd.Timestamp(r.t_mid).floor("D"))))
             # немає денної погоди — сухість і вітер «як у середньому» на навчанні
-            x.update({f: mu for f, mu in zip(model["features"], model["fire"]["mean"]) if f not in x})
+            x.update({f: mu for f, mu in mean_of.items() if f not in x})
             x = {f: x[f] for f in model["features"]}
             if any(pd.isna(v) for v in x.values()):
                 continue
             if not LIVE and not land.is_land(r.cx * CELL, r.cy * CELL, CELL):   # море не горить
                 continue
             # поза межами того, що модель бачила на навчанні, не екстраполюємо — притискаємо до меж
-            v = [min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])]
+            v = {f: min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])}
             feats.append(dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n),
                               fire=prob(model["fire"], v),
                               # спляча — частина всіх пожеж: її шанс не може бути більшим
