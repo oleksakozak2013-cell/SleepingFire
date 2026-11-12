@@ -1,0 +1,82 @@
+{
+ "groups": {
+  "dry<=10": {
+   "cells": 87477,
+   "fires": 494,
+   "pred_pct": 0.535,
+   "burned_pct": 0.565,
+   "ratio": 0.95
+  },
+  "dry>10": {
+   "cells": 35179,
+   "fires": 652,
+   "pred_pct": 2.034,
+   "burned_pct": 1.853,
+   "ratio": 1.1,
+   "in_10pct_plus": [
+    175,
+    12.69,
+    5.71
+   ]
+  },
+  "strikes<=20": {
+   "cells": 100381,
+   "fires": 851,
+   "pred_pct": 0.855,
+   "burned_pct": 0.848,
+   "ratio": 1.01,
+   "in_10pct_plus": [
+    56,
+    12.09,
+    5.36
+   ]
+  },
+  "strikes>20": {
+   "cells": 22275,
+   "fires": 295,
+   "pred_pct": 1.462,
+   "burned_pct": 1.324,
+   "ratio": 1.1,
+   "in_10pct_plus": [
+    119,
+    12.97,
+    5.88
+   ]
+  },
+  "dry>10 & strikes>20": {
+   "cells": 5393,
+   "fires": 135,
+   "pred_pct": 3.418,
+   "burned_pct": 2.503,
+   "ratio": 1.37,
+   "in_10pct_plus": [
+    119,
+    12.97,
+    5.88
+   ]
+  }
+ },
+ "auc_by_region": {
+  "cap_None": {
+   "results_west": 0.7211,
+   "results_canada": 0.7354,
+   "results_canada_east": 0.6418,
+   "mean": 0.6994,
+   "brier": 0.009168
+  },
+  "cap_15": {
+   "results_west": 0.7204,
+   "results_canada": 0.734,
+   "results_canada_east": 0.6389,
+   "mean": 0.6978,
+   "brier": 0.009148
+  },
+  "cap_10": {
+   "results_west": 0.7184,
+   "results_canada": 0.7317,
+   "results_canada_east": 0.6366,
+   "mean": 0.6956,
+   "brier": 0.009149
+  }
+ }
+}
