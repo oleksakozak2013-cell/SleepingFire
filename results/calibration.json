@@ -1,121 +1,121 @@
 {
  "fire": {
-  "brier_lazy": 0.00879,
-  "cells": 129639,
+  "brier_lazy": 0.00928,
+  "cells": 122656,
   "calib_a_b": [
-   0.912,
-   -0.9098
+   0.9147,
+   -0.8451
   ],
   "raw": {
-   "brier": 0.0088,
-   "skill": -0.0016,
-   "auc": 0.7361,
+   "brier": 0.00927,
+   "skill": 0.0009,
+   "auc": 0.7339,
    "auc_by_region": {
-    "results_west": 0.7196,
-    "results_canada": 0.7357,
-    "results_canada_east": 0.6389
+    "results_west": 0.7213,
+    "results_canada": 0.7339,
+    "results_canada_east": 0.6427
    },
-   "auc_region_mean": 0.6981,
+   "auc_region_mean": 0.6993,
    "bins": [
     [
      0.0148,
-     0.0085,
-     128696
+     0.009,
+     121826
     ],
     [
-     0.1238,
-     0.0553,
-     923
+     0.1235,
+     0.0576,
+     816
     ],
     [
-     0.2251,
-     0.0,
-     20
+     0.2239,
+     0.0714,
+     14
     ]
    ]
   },
   "calibrated": {
-   "brier": 0.00871,
-   "skill": 0.0095,
-   "auc": 0.7136,
+   "brier": 0.00919,
+   "skill": 0.0097,
+   "auc": 0.7202,
    "auc_by_region": {
-    "results_west": 0.7196,
-    "results_canada": 0.7357,
-    "results_canada_east": 0.6389
+    "results_west": 0.7213,
+    "results_canada": 0.7339,
+    "results_canada_east": 0.6427
    },
-   "auc_region_mean": 0.6981,
+   "auc_region_mean": 0.6993,
    "bins": [
     [
-     0.0092,
-     0.0088,
-     129455
+     0.0097,
+     0.0093,
+     122477
     ],
     [
-     0.1215,
-     0.033,
-     182
+     0.1203,
+     0.0452,
+     177
     ]
    ]
   }
  },
  "holdover": {
-  "brier_lazy": 0.00315,
-  "cells": 129639,
+  "brier_lazy": 0.00332,
+  "cells": 122656,
   "calib_a_b": [
-   0.6239,
-   -2.6411
+   0.5924,
+   -2.7441
   ],
   "raw": {
-   "brier": 0.00318,
-   "skill": -0.0116,
-   "auc": 0.6564,
+   "brier": 0.00336,
+   "skill": -0.0105,
+   "auc": 0.6438,
    "auc_by_region": {
-    "results_west": 0.6659,
-    "results_canada": 0.6625,
-    "results_canada_east": 0.6098
+    "results_west": 0.6528,
+    "results_canada": 0.6629,
+    "results_canada_east": 0.6102
    },
-   "auc_region_mean": 0.6461,
+   "auc_region_mean": 0.642,
    "bins": [
     [
-     0.0075,
-     0.0032,
-     129639
+     0.0076,
+     0.0033,
+     122656
     ]
    ]
   },
   "calibrated": {
-   "brier": 0.00314,
-   "skill": 0.0011,
-   "auc": 0.6261,
+   "brier": 0.00332,
+   "skill": 0.0001,
+   "auc": 0.6157,
    "auc_by_region": {
-    "results_west": 0.6666,
-    "results_canada": 0.6625,
-    "results_canada_east": 0.6098
+    "results_west": 0.6548,
+    "results_canada": 0.6629,
+    "results_canada_east": 0.6102
    },
-   "auc_region_mean": 0.6463,
+   "auc_region_mean": 0.6426,
    "bins": [
     [
-     0.0037,
-     0.0032,
-     129639
+     0.0043,
+     0.0033,
+     122656
     ]
    ]
   },
   "simple": {
-   "brier": 0.00315,
-   "skill": -0.0023,
-   "auc": 0.6543,
+   "brier": 0.00333,
+   "skill": -0.0024,
+   "auc": 0.656,
    "auc_by_region": {
-    "results_west": 0.6844,
-    "results_canada": 0.6705,
-    "results_canada_east": 0.5991
+    "results_west": 0.6824,
+    "results_canada": 0.6681,
+    "results_canada_east": 0.6031
    },
-   "auc_region_mean": 0.6513,
+   "auc_region_mean": 0.6512,
    "bins": [
     [
-     0.0041,
-     0.0032,
-     129639
+     0.0044,
+     0.0033,
+     122656
     ]
    ]
   }

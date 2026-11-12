@@ -38,7 +38,7 @@ def fit(df, target):
             "base_rate": float(df[target].mean())}
 
 
-from config import REGIONS as _R, DIRS
+from config import REGIONS as _R, DIRS, keep_own_country
 REGIONS = {DIRS[k][1] if k != "west" else "results_west": v[4] for k, v in _R.items()}
 
 
@@ -52,7 +52,7 @@ def auc(m, df, target):
 
 
 def main():
-    parts = {d: add_extra(pd.read_csv(os.path.join(d, "cells.csv")), "data" + d[7:]).dropna(subset=FEATS)
+    parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
     check = {}
     if len(parts) > 1:   # чесна перевірка: вчимо на одному регіоні, міряємо на іншому

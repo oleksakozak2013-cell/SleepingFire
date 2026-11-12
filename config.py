@@ -41,3 +41,30 @@ if REGION_NAME != "west":
     BBOX, BUCKET, FIRES, STATES, _ = REGIONS[REGION_NAME]
     DATA, RESULTS = DIRS[REGION_NAME]
 
+
+
+# Canada mask (12.11). The canada_east box (-100..-57, 45..62) also covers US land south of the
+# Great Lakes, but its fire base (NFDB) is Canadian only -> US cells would always be "no fire"
+# and teach the model wrong. Rough border polygon (same as get_lightning.py uses for east_us):
+# south of 52N and west of 60W it is the polygon, north of 52N or east of 60W is all Canada.
+_CANADA_SOUTH = [(-102, 49.0), (-95.15, 49.0), (-95.15, 49.38), (-94.8, 48.7), (-93.2, 48.6), (-90.8, 48.2),
+                 (-89.6, 48.0), (-88.4, 48.3), (-84.8, 46.9), (-84.1, 46.5), (-83.6, 46.1), (-82.4, 45.3),
+                 (-82.4, 43.0), (-82.55, 42.55), (-82.95, 42.35), (-83.1, 41.95), (-81.3, 42.6), (-79.0, 42.85),
+                 (-79.0, 43.3), (-76.4, 43.6), (-76.3, 44.2), (-75.3, 44.8), (-74.7, 45.0), (-71.5, 45.0),
+                 (-71.1, 45.3), (-70.3, 45.9), (-70.0, 46.7), (-69.2, 47.45), (-68.3, 47.35), (-67.8, 47.05),
+                 (-67.8, 45.7), (-67.4, 45.6), (-67.0, 44.8), (-66.0, 44.6), (-60, 44.6), (-60, 52), (-102, 52)]
+
+
+def in_canada(lon, lat):
+    """True where (lon, lat) is in Canada (rough border). Works on numpy arrays."""
+    import numpy as np
+    from matplotlib.path import Path
+    lon, lat = np.asarray(lon, float), np.asarray(lat, float)
+    return (lat >= 52) | (lon >= -60) | Path(_CANADA_SOUTH).contains_points(np.c_[lon, lat])
+
+
+def keep_own_country(d, df):
+    """Drop cells outside the country whose fire base the region uses (only canada_east needs it)."""
+    if d.endswith("canada_east"):
+        df = df[in_canada(df["lon"].values, df["lat"].values)]
+    return df

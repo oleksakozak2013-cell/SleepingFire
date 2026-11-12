@@ -18,6 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from train import FEATS, REGIONS, fit
+from config import keep_own_country
 import os
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -43,7 +44,7 @@ def platt(z, y):
 
 
 def main():
-    parts = {d: add_extra(pd.read_csv(os.path.join(d, "cells.csv")), "data" + d[7:]).dropna(subset=FEATS)
+    parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
     print("live model trained on:", json.load(open("model.json"))["trained_on"])
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.6))
