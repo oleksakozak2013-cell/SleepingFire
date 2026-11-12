@@ -14,6 +14,8 @@ Checks:
 import json
 import math
 import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 from predict import prob
 

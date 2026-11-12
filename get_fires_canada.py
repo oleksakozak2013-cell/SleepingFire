@@ -6,6 +6,8 @@
 import io, os, sys, zipfile
 import pandas as pd
 import requests
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 URL = "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_pnt/current_version/NFDB_point_txt.zip"
 from config import DATA as OUT, BBOX, FIRES_FROM, FIRES_TO

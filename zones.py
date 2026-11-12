@@ -20,6 +20,9 @@ Zone levels: x1, x2, x4, x8 = how many times the risk is above average.
 Запуск: python zones.py  →  site/data/zones_demo.json, zones_live.json, fires_demo.json, flashes_demo.json, stats.json
 """
 import json, math, os
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 import numpy as np
 import pandas as pd

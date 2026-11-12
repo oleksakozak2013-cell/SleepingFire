@@ -6,6 +6,9 @@ GOES-18 бачить блискавки й над океаном, а модел�
 Запуск: python land.py  →  прибирає морські клітинки з уже готових site/risk.json і site/demo.json
 """
 import json, os
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 import numpy as np
 from matplotlib.path import Path

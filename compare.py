@@ -9,6 +9,9 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 from analyze import FEATS
 from get_weather_extra import add_extra, EXTRA

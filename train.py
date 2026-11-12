@@ -19,6 +19,9 @@ from config import RESULTS
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 # Одна мірка сухості повітря (VPD) замість двох майже однакових.
 from analyze import FEATS as BASE   # ті самі ознаки, що в аналізі

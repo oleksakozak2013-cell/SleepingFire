@@ -6,6 +6,9 @@
 import os
 import pandas as pd
 import requests
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 from config import STATES, FIRES_FROM, FIRES_TO, DATA, FIRES, BBOX
 

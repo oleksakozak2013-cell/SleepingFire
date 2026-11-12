@@ -7,6 +7,9 @@
 Запуск: python zones.py && python build_site.py  →  site/web/index.html, map.html, about.html, settings.html
 """
 import base64, json, os, re
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def trains():
