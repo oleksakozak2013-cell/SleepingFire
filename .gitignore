@@ -4,3 +4,4 @@ dl/
 *.log
 __pycache__/
 results*/*.parquet
+.pilot-lock
