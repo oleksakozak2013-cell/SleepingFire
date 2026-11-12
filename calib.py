@@ -167,6 +167,22 @@ def main():
             report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
                                     "auc_by_region": per, "auc_ci95_by_region": ci, "auc_region_mean": round(float(np.mean(list(per.values()))), 4) if per else None,
                                     "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
+            if target == "fire" and name == "calibrated":
+                # WHO IS IN THE 10-20% BIN? It is over-confident, so check whether these rare
+                # high-% cells come from one region or one stormy day (then the bin is noise).
+                allc = pd.concat([parts[d].assign(region=d) for d in parts], ignore_index=True)
+                sel = (p >= 0.1) & (p < 0.2)
+                b = allc[sel]
+                dry = [c for c in ("dry_days", "dry_days_before") if c in b.columns]
+                report[target]["bin_10_20"] = {
+                    "cells": int(sel.sum()), "burned": int(y[sel].sum()),
+                    "by_region": {r: [int(n), int(b[b.region == r]["fire"].sum())] for r, n in b.region.value_counts().items()},
+                    "days": int(b["day"].nunique()),
+                    "top_days": {str(k)[:10]: int(v) for k, v in b["day"].value_counts().head(5).items()},
+                    "mean_flashes": round(float(np.expm1(b["log_flashes"]).mean()), 1),
+                    "mean_flashes_all": round(float(np.expm1(allc["log_flashes"]).mean()), 1),
+                    "mean_dry_days": round(float(b[dry[0]].mean()), 1) if dry else None,
+                    "mean_dry_days_all": round(float(allc[dry[0]].mean()), 1) if dry else None}
             if rows and colour:   # alternatives are only reported, not drawn
                 xs, yv, ns = zip(*rows)
                 ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}, AUC {auc:.2f}")
