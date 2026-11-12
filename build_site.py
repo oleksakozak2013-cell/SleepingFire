@@ -84,6 +84,13 @@ def texts(st):
     # AUC numbers come from calib.py (results/calibration.json), never typed by hand.
     cal = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "calibration.json")))
     regs = ["results_west", "results_canada", "results_canada_east"]
+    # Headline numbers (western US, July 2024) come from analyze.py (results_west/stats.json).
+    here = os.path.dirname(os.path.abspath(__file__))
+    ws = json.load(open(os.path.join(here, "results_west", "stats.json")))
+    fires_all = sum(sum(1 for _ in open(os.path.join(here, r, "fires_matched.csv"), encoding="utf-8")) - 1 for r in regs)
+    num = lambda x, sep: f"{x:,}".replace(",", sep)
+    sd_en, sd_uk = num(cal["fire"]["cells"], ","), num(cal["fire"]["cells"], " ")
+    med = round(ws["sleep_median_h"])
     def aucs(m, sep):
         f = lambda x: f"{x:.2f}".replace(".", sep)
         return [f"{f(m['auc_by_region'][r])} ({f(m['auc_ci95_by_region'][r][0])}–{f(m['auc_ci95_by_region'][r][1])})" for r in regs], f(m["auc_region_mean"])
@@ -117,11 +124,11 @@ def texts(st):
               f"<b>{lift2['sleeping']:.0f}%</b> of the sleeping fires that broke out in the next 12 days "
               f"({round(lift2['sleeping'] * ts['sleeping'] / 100)} of {ts['sleeping']}). "
               f"Red zones alone: {lift4['area']}% of the land, {lift4['sleeping']:.0f}% of sleeping fires.",
-        n1v="1,224,427", n2v="1,233", n4v="67 h", n1="lightning flashes analysed", n2="lightning fires", n3="were sleeping fires", n4="median time asleep",
+        n1v=num(ws["flashes"], ","), n2v=num(ws["fires"], ","), n3v=num(ws["sleeping"], ","), n4v=f"{med} h", n1="lightning flashes analysed", n2="lightning fires", n3="were sleeping fires", n4="median time asleep",
         how_t="How it works",
         s1t="Lightning", s1="Satellites GOES-18 and GOES-19 record every flash over North and South America, every 20 seconds.",
         s2t="Conditions", s2="For each 10 km square: rain during the storm, soil moisture, heat and dry air for the next 3 days, elevation and relief.",
-        s3t="Risk zones", s3="A model trained on 1,233 real lightning fires turns this into zones where a strike is most likely still smouldering.",
+        s3t="Risk zones", s3=f"A model trained on {num(fires_all, ',')} real lightning fires turns this into zones where a strike is most likely still smouldering.",
         why_t="Why it matters",
         why="About a third of lightning fires in our data were found more than a day after the storm — on average almost 3 days later. "
             "By then crews have moved on. Knowing where to look turns days of searching into one drone flight.",
@@ -170,7 +177,7 @@ def texts(st):
         ab_m_t="Method",
         ab_m="<li>Every fire is linked to the last lightning strike within 5 km in the 12 days before it was found.</li>"
              "<li>Found more than 24 h after that strike → <b>sleeping</b>.</li>"
-             "<li>Logistic regression on 80,472 square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
+             "<li>Logistic regression on " + sd_en + " square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
              "<li>Honest check: trained on the other regions, tested on one it never saw (leave-one-region-out). AUC inside each region, any fire: " + en_auc + ". In brackets: 95% bootstrap range, so differences of 0.01 between model versions are noise. 0.5 = guessing. Days without rain before the storm is the strongest sign. Eastern Canada is weaker because it is wet and flat (2 dry days before a storm vs 9 in the west, relief 90 m vs 390 m), so the two strongest signs say little there, and only 22 storm cells there led to a fire, so its number is noisy. US land inside the eastern Canada box is left out: its fires are not in the Canadian fire base.</li>"
              "<li>Can you trust the percentages? The raw model overstated them about 2× on regions it never saw. So calib.py adds a small correction (Platt scaling: two numbers learned on held-out regions) that keeps the order of cells and only fixes the %. Tested honestly on each unseen region, cells now marked 0–10% average 0.9% and really burned 0.9% of the time, and the Brier score (0.00871) beats always saying the average (0.00879) — a small win, not a big one. High percentages are still rare and still too high, so read the colours as “where risk is higher”, not as an exact chance. The 10–20% group was checked on only 172 cells: 169 of them are from the western US in mid-July 2024 (11 days, 5 days give 70%), with 3.5× more strikes and 20 dry days before the storm instead of 7; 10 of them burned (5.8%).</li>"
              "<li>Risk squares are smoothed into zones and cut by the coastline — the sea does not burn.</li>",
@@ -201,11 +208,11 @@ def texts(st):
               f"<b>{lift2['sleeping']:.0f}%</b> сплячих пожеж, що спалахнули за наступні 12 днів "
               f"({round(lift2['sleeping'] * ts['sleeping'] / 100)} з {ts['sleeping']}). "
               f"Лише червоні: {ua(lift4['area'])}% землі, {lift4['sleeping']:.0f}% сплячих пожеж.",
-        n1v="1 224 427", n2v="1 233", n4v="67 год", n1="спалахів блискавки проаналізовано", n2="пожеж від блискавок", n3="з них — сплячі", n4="медіана «сну»",
+        n1v=num(ws["flashes"], " "), n2v=num(ws["fires"], " "), n3v=num(ws["sleeping"], " "), n4v=f"{med} год", n1="спалахів блискавки проаналізовано", n2="пожеж від блискавок", n3="з них — сплячі", n4="медіана «сну»",
         how_t="Як це працює",
         s1t="Блискавки", s1="Супутники GOES-18 і GOES-19 фіксують кожен спалах над Північною й Південною Америкою кожні 20 секунд.",
         s2t="Умови", s2="Для кожного квадрата 10 км: дощ під час грози, вологість ґрунту, спека й сухе повітря на 3 доби, висота й рельєф.",
-        s3t="Зони ризику", s3="Модель, навчена на 1 233 справжніх пожежах від блискавок, перетворює це на зони, де удар найімовірніше ще тліє.",
+        s3t="Зони ризику", s3=f"Модель, навчена на {num(fires_all, ' ')} справжніх пожежах від блискавок, перетворює це на зони, де удар найімовірніше ще тліє.",
         why_t="Навіщо це",
         why="Третину пожеж від блискавок у наших даних знайшли пізніше ніж за добу після грози — в середньому майже через 3 дні. "
             "Пожежники вже поїхали. Знаючи, де шукати, замість днів пошуку досить одного польоту дрона.",
@@ -252,7 +259,7 @@ def texts(st):
         ab_m_t="Метод",
         ab_m="<li>Кожну пожежу пов'язуємо з останнім ударом блискавки в радіусі 5 км за 12 днів до того, як її знайшли.</li>"
              "<li>Знайдена пізніше ніж за 24 год після удару → <b>спляча</b>.</li>"
-             "<li>Логістична регресія на 80 472 «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
+             "<li>Логістична регресія на " + sd_uk + " «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
              "<li>Чесна перевірка: вчимо на інших регіонах, міряємо на тому, якого модель не бачила. AUC усередині кожного регіону, будь-яка пожежа: " + uk_auc + ". У дужках — 95% межі бутстрепу, тож різниці 0,01 між версіями моделі — шум. 0,5 — вгадування. Найсильніша ознака — скільки днів не було дощу до грози. Схід Канади слабший, бо там волого й рівно (2 сухі дні до грози проти 9 на заході, перепад висот 90 м проти 390 м) — дві найсильніші ознаки там майже нічого не кажуть, а клітинок з пожежею лише 22, тож цифра шумна. Землю США в рамці сходу Канади відкинуто: її пожеж нема в канадській базі.</li>"
              "<li>Чи вірити відсоткам? Сира модель на регіонах, яких не бачила, завищувала їх приблизно вдвічі. Тому calib.py додає малу поправку (Platt: два числа, підібрані на відкладених регіонах) — порядок клітинок той самий, змінюються лише відсотки. Чесна перевірка на кожному небаченому регіоні: клітинки «0–10%» тепер у середньому 0,9% і справді горіли в 0,9% випадків, а оцінка Браєра (0,00871) трохи краща, ніж завжди казати середнє (0,00879) — малий виграш, не великий. Високі відсотки досі рідкі й досі завищені, тож кольори — це «де ризик вищий», а не точний шанс. Групу «10–20%» перевірено лише на 172 клітинках: 169 із них — захід США в середині липня 2024 (11 днів, 5 днів дають 70%), там у 3,5 раза більше ударів і 20 сухих днів до грози замість 7; згоріло 10 з них (5,8%).</li>"
              "<li>Квадрати ризику згладжуємо в зони й обрізаємо берегом — море не горить.</li>",
@@ -393,7 +400,7 @@ def home(st):
 <div class="card proof"><h3 style="margin:0 0 6px" data-t="proof_t"></h3><div data-t="proof"></div></div>
 <a class="card proof" href="map.html#ds=live" style="display:block;color:inherit;text-decoration:none;border-left:4px solid #ffd43b"><h3 style="margin:0 0 6px" data-t="lv_t"></h3><div data-t="lv"></div></a>
 <div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
-<div><b>326</b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div>
+<div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div>
 <h2 data-t="how_t"></h2><div class="steps">
 <div class="card"><i>⚡</i><h3 data-t="s1t"></h3><p data-t="s1"></p></div>
 <div class="card"><i>🌧️</i><h3 data-t="s2t"></h3><p data-t="s2"></p></div>

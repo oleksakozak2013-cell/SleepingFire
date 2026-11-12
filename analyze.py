@@ -9,6 +9,7 @@
 4. Логістична регресія: які чинники підвищують ризик. Перевірка — крос-валідація (AUC).
 Запуск: python analyze.py  →  results/*.png, results/summary.txt
 """
+import json
 import os
 import numpy as np
 import pandas as pd
@@ -195,6 +196,11 @@ def main():
 
     txt = "\n".join(lines)
     open(os.path.join(OUT, "summary.txt"), "w", encoding="utf-8").write(txt)
+    # Numbers for the website: build_site.py reads them, never types them by hand.
+    json.dump(dict(flashes=int(len(fl)), fires=int(len(fires)), sleeping=int(len(hold)),
+                   sleep_median_h=round(float(hold.delay_h.median()), 1) if len(hold) else None,
+                   square_days=int(len(df))),
+              open(os.path.join(OUT, "stats.json"), "w"), indent=1)
     print(txt)
 
 
