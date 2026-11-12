@@ -1,0 +1,119 @@
+# Sleeping Fire
+
+*Українська версія — [README.md](README.md).*
+
+**Question:** why do some lightning-caused wildfires flare up not right away but days
+after the storm, and can we tell in advance which lightning strikes have "fallen asleep"
+in the ground?
+
+These are called *holdover fires*: lightning ignites a root, peat or thick litter, the
+fire smoulders unseen, and when heat and dry air arrive it breaks out. By then the
+firefighters have left, because the storm was several days ago.
+
+## Data (all open, no registration)
+
+| What | Source |
+|---|---|
+| Lightning: time, place and energy of every flash | GOES-16/18 satellites, GLM instrument (NOAA, AWS Open Data) |
+| Lightning-caused fires: where and when found | WFIGS (National Interagency Fire Center, USA), NFDB (Canada) |
+| Hourly weather and soil moisture | Open-Meteo, ERA5 archive |
+| Elevation and relief | AWS Terrain Tiles |
+
+## Reproduce in 5 steps
+
+Python 3.10+, ~1 GB free disk, no keys or accounts.
+
+```
+pip install -r requirements.txt
+```
+
+**Step 1. Data for a region** (the region is chosen by the `SF_REGION` variable, default is
+the western USA; boxes and fire databases are in `config.py`, dict `REGIONS`; data →
+`data_<region>/`):
+
+| Command | What it does | Time | Internet |
+|---|---|---|---|
+| `python get_fires.py` | lightning-caused fires (WFIGS USA or NFDB Canada) | seconds | < 10 MB |
+| `python get_lightning.py` | GOES-16/18 GLM flashes, filtered by the box | hours | ~10 GB per region (raw files are not kept) |
+| `python get_terrain.py` | cell elevation and relief (AWS Terrain Tiles) | minutes | ~100 MB |
+| `python get_weather.py` | hourly weather (Open-Meteo, ERA5) | minutes to days | **Open-Meteo limit**: ~10k points per day; a large region takes several days, the script resumes where it stopped |
+| `python get_weather_extra.py` | dry days before the storm, wind after (0.5° grid) | minutes | **same limit** |
+
+Example for eastern Canada: `SF_REGION=canada_east python get_fires.py` (same for every
+command). A ready night script for all five commands is `night_canada_east.sh`.
+
+**Step 2. Analyse the region** — `python analyze.py` (same `SF_REGION`): links fires to
+lightning, splits the grid into cells ~10 km × 1 day → `results_<region>/cells.csv`,
+charts and `summary.txt`. Minutes, offline.
+
+**Step 3. Train on all regions** — `python train.py` (no `SF_REGION`) → `model.json` and
+the check "train on other regions → test on this one" (AUC in the output). Then
+**always** `python calib.py` → probability correction in `model.json`,
+`results/calibration.png`, `results/calibration.json` (Brier, AUC per region).
+`train.py` overwrites `model.json`, so `calib.py` always runs after it. Minutes.
+
+**Step 4. Forecast "now"** — `python get_firms.py` (NASA FIRMS fires for the last 24 h,
+seconds) → `python predict.py` (lightning of the last day + weather → `site/risk.json`;
+~100 MB, minutes) → `python zones.py --live` (smooth risk zones → `site/data/`).
+
+**Step 5. Website** — `python build_site.py` → `site/web/` (index, map, about, settings —
+plain files, no server needed; open `site/web/index.html` in a browser).
+`python test_site_numbers.py` checks that the numbers on the site match
+`stats.json` and `calibration.json`.
+
+Steps 4–5 are run daily by `bash daily.sh`. On GitHub, `.github/workflows/update.yml` does
+the same on a schedule and publishes the site to GitHub Pages.
+
+Extra studies (they only read finished `results*/`, train nothing):
+`holdover_feats.py` (what makes a fire a sleeping one), `region_gap.py` (why eastern
+Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `dry_check.py`.
+
+## Method
+
+1. Each fire is linked to lightning within 5 km during the previous 12 days.
+   Delay = from the **last** nearby strike to the moment the fire was found.
+2. A delay over 24 h means the fire was "sleeping" (holdover).
+3. The area is split into ~10 km cells; for every cell and day we compute the
+   number and energy of flashes, rain during the storm, soil moisture before it,
+   heat and air dryness over the next 3 days, dry days before the storm, wind,
+   elevation and relief.
+4. Logistic regression: which factors raise the risk of any fire and of a sleeping fire.
+   Quality is measured between regions: train on the others, test on a region the
+   model has never seen (AUC); `calib.py` then corrects the percentages (Platt scaling).
+
+## Current numbers (12.11.2026) — and where each comes from
+
+These are the same numbers as on the website (the "About" page reads them from
+`results/calibration.json`, nothing is typed in by hand).
+
+| What | Number | Source (script → file) |
+|---|---|---|
+| Training regions | western USA, western Canada, eastern Canada | `config.py` (REGIONS) |
+| Cells "10 km square × day with strikes" | **122,656** (80,472 + 18,277 + 23,907) | `analyze.py` → `results_*/cells.csv`; eastern Canada without US land (`config.in_canada`) |
+| Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
+| Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `analyze.py` → `results_*/summary.txt` |
+| Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
+| AUC for any fire, region the model never saw | western USA **0.721** (0.705–0.739), western Canada **0.735** (0.705–0.769), eastern Canada **0.642** (0.518–0.764); mean **0.699** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.689 / 0.672 / 0.616; mean **0.659** | `calib.py` → `holdover.raw.auc_by_region` |
+| Brier for any fire (after Platt correction) | 0.00917 vs "always the average" 0.00928 (skill +0.012) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
+| Brier for a sleeping fire | 0.00331 vs 0.00332 (skill +0.003 — almost the average) | `calib.py` → `holdover.calibrated` |
+
+AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see
+the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,
+but its exact percentages are not reliable.
+
+## Honest limitations
+
+- "Found" time ≠ ignition time: a fire may have been noticed late. So the delay is an
+  upper bound for ignition time and a lower bound for smouldering time after the last strike.
+- GLM sees in-cloud and cloud-to-ground flashes together; some flashes never touched the ground.
+- ERA5 is a ~25 km grid, it smooths out small local downpours.
+- Eastern Canada has only 22 cells with a fire, so its AUC is noisy (wide bracket);
+  it is also wetter and flatter, so the strongest western signals (dry days, relief) barely work there.
+- Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
+
+## What next
+
+- Add fuel type (forest / grass / shrub) from an open land-cover raster.
+- Test on more regions (eastern USA is downloading) and score outside trained regions honestly.
+- Compare "caught live" fires (NASA FIRMS inside risk zones) with chance after two weeks of history.
