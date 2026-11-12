@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 from train import FEATS, REGIONS, fit
 import os
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
 from get_weather_extra import add_extra
 
 
@@ -70,13 +71,24 @@ def main():
         a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
         return sig(a * zs[t][held] + b)
 
+    def simple(held):
+        # SIMPLER SLEEPING-FIRE MODEL: chance of any fire x the share of fires that were
+        # "sleeping" (holdover) in the OTHER regions. No separate holdover model at all.
+        others = [d for d in parts if d != held]
+        share = sum(ys["holdover"][d].sum() for d in others) / max(1.0, sum(ys["fire"][d].sum() for d in others))
+        return calibrated("fire", held) * share
+
     calib = {t: platt(np.concatenate(list(zs[t].values())), np.concatenate(list(ys[t].values()))) for t in zs}
     report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
         res = {}
-        for name in ("raw", "calibrated"):
+        names = ("raw", "calibrated") + (("simple",) if target == "holdover" else ())
+        for name in names:
             p_all = []
             for held in parts:
+                if name == "simple":
+                    p_all.append(simple(held))
+                    continue
                 p = sig(zs[target][held]) if name == "raw" else calibrated(target, held)
                 if target == "holdover":   # a sleeping fire can never be more likely than any fire
                     pf = sig(zs["fire"][held]) if name == "raw" else calibrated("fire", held)
@@ -90,20 +102,24 @@ def main():
         tops = [0.05]
         report[target] = {"brier_lazy": round(brier_lazy, 5), "cells": len(y),
                           "calib_a_b": [round(v, 4) for v in calib[target]]}
-        for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f")):
+        for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2")):
+            if name not in res:
+                continue
             p = res[name]
             brier = float(np.mean((p - y) ** 2))
+            # AUC: does the model put real fires ABOVE non-fires? 0.5 = coin toss.
+            auc = float(roc_auc_score(y, p)) if 0 < y.sum() < len(y) else float("nan")
             idx = np.clip(np.digitize(p, bins) - 1, 0, 9)
             rows = []
             for b in range(10):
                 sel = idx == b
                 if sel.sum() >= 5:   # tiny bins are pure noise, skip them
                     rows.append((p[sel].mean(), y[sel].mean(), int(sel.sum())))
-            report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4),
+            report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
                                     "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
             if rows:
                 xs, yv, ns = zip(*rows)
-                ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}")
+                ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}, AUC {auc:.2f}")
                 tops.append(max(max(xs), max(yv)) * 1.15)
                 if name == "calibrated":
                     for x_, y_, n in rows:
@@ -126,8 +142,9 @@ def main():
     json.dump(model, open("model.json", "w"), indent=1)
     for t, r in report.items():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
-        for name in ("raw", "calibrated"):
-            print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "bins", r[name]["bins"])
+        for name in ("raw", "calibrated", "simple"):
+            if name in r:
+                print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "bins", r[name]["bins"])
 
 
 if __name__ == "__main__":
