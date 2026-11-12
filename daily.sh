@@ -9,6 +9,7 @@ python get_firms.py > daily_firms.log 2>&1 || echo "FIRMS не вдалося (�
 python predict.py > daily_predict.log 2>&1 || { echo "ПОМИЛКА predict"; tail -5 daily_predict.log; exit 2; }
 python zones.py --live > daily_zones.log 2>&1 || { echo "ПОМИЛКА zones"; tail -5 daily_zones.log; exit 3; }
 python build_site.py > daily_build.log 2>&1 || { echo "ПОМИЛКА build_site"; tail -5 daily_build.log; exit 4; }
+python test_site_numbers.py || { echo "ПОМИЛКА: числа сайту не збігаються з stats.json/calibration.json"; exit 5; }
 tail -4 daily_zones.log | head -1
 grep -m1 "caught live" daily_build.log
 git add -A site predict.py model.json build_site.py get_firms.py cities.py daily.sh >/dev/null 2>&1
