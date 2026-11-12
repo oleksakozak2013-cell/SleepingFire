@@ -93,10 +93,10 @@ These are the same numbers as on the website (the "About" page reads them from
 | Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
 | Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `analyze.py` → `results_*/summary.txt` |
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
-| AUC for any fire, region the model never saw | western USA **0.721** (0.705–0.739), western Canada **0.735** (0.705–0.769), eastern Canada **0.642** (0.518–0.764); mean **0.699** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
-| AUC for a sleeping fire, same way | 0.689 / 0.672 / 0.616; mean **0.659** | `calib.py` → `holdover.raw.auc_by_region` |
-| Brier for any fire (after Platt correction) | 0.00917 vs "always the average" 0.00928 (skill +0.012) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
-| Brier for a sleeping fire | 0.00331 vs 0.00332 (skill +0.003 — almost the average) | `calib.py` → `holdover.calibrated` |
+| AUC for any fire, region the model never saw | western USA **0.737** (0.720–0.755), western Canada **0.766** (0.736–0.794), eastern Canada **0.672** (0.557–0.778); mean **0.725** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.698 / 0.705 / 0.643; mean **0.682** | `calib.py` → `holdover.raw.auc_by_region` |
+| Brier for any fire (after Platt correction) | 0.00916 vs "always the average" 0.00928 (skill +0.013) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
+| Brier for a sleeping fire | 0.00334 vs 0.00332 (skill −0.003 — the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
 
 AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,

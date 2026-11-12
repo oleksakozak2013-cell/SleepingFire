@@ -121,7 +121,8 @@ def cells(fl, fires, we):
 
 
 # версія 2: одна мірка сухості повітря (VPD) замість двох майже однакових + рельєф
-FEATS = ["log_flashes", "log_energy", "rain_storm_mm", "soil_before", "tmax_after", "vpd_after", "elev_m", "relief_m"]
+# v3 (12.11): min air humidity after the strike is back - leave-one-region-out AUC +0.026 fire, +0.019 sleeping
+FEATS = ["log_flashes", "log_energy", "rain_storm_mm", "soil_before", "tmax_after", "rhmin_after", "vpd_after", "elev_m", "relief_m"]
 NAMES = {"log_flashes": "кількість блискавок", "log_energy": "енергія блискавок",
          "rain_storm_mm": "дощ під час грози", "soil_before": "вологість ґрунту до грози",
          "tmax_after": "спека 3 доби після", "rhmin_after": "вологість повітря після",

@@ -115,8 +115,9 @@ def weather(points, t0, archive):
         res, need = {}, []
         for p in points:
             f = os.path.join(WCACHE, f"{p[0]}_{p[1]}.csv")
-            if os.path.exists(f) and time.time() - os.path.getmtime(f) < 6 * 3600:
-                res[p] = pd.read_csv(f, parse_dates=["time"])
+            h = pd.read_csv(f, parse_dates=["time"]) if os.path.exists(f) and time.time() - os.path.getmtime(f) < 6 * 3600 else None
+            if h is not None and "relative_humidity_2m" in h:   # old cache without humidity -> fetch again
+                res[p] = h
             else:
                 need.append(p)
         # безплатний Open-Meteo — ~10 тис. точок на добу; щогодини беремо ≤ MAX_NEW нових точок
@@ -149,11 +150,11 @@ def weather_api(points, t0, archive):
         url = "https://archive-api.open-meteo.com/v1/archive"
         extra = dict(start_date=(t0 - timedelta(days=2)).strftime("%Y-%m-%d"),
                      end_date=(t0 + timedelta(days=4)).strftime("%Y-%m-%d"),
-                     hourly="temperature_2m,precipitation,soil_moisture_0_to_7cm,vapour_pressure_deficit")
+                     hourly="temperature_2m,relative_humidity_2m,precipitation,soil_moisture_0_to_7cm,vapour_pressure_deficit")
     else:
         url = "https://api.open-meteo.com/v1/forecast"
         extra = dict(past_days=2, forecast_days=4,
-                     hourly="temperature_2m,precipitation,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,vapour_pressure_deficit")
+                     hourly="temperature_2m,relative_humidity_2m,precipitation,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,vapour_pressure_deficit")
     res = {}
     for i in range(0, len(points), 40):
         batch = points[i:i + 40]
@@ -329,7 +330,8 @@ def main():
                 before = g[(g.time >= t0 - pd.Timedelta(hours=24)) & (g.time < t0)]
                 after = g[(g.time > t0) & (g.time <= t0 + pd.Timedelta(hours=72))]
                 x.update(rain_storm_mm=storm.precipitation.sum(), soil_before=before.soil_moisture_0_to_7cm.mean(),
-                         tmax_after=after.temperature_2m.max(), vpd_after=after.vapour_pressure_deficit.mean())
+                         tmax_after=after.temperature_2m.max(), rhmin_after=after.relative_humidity_2m.min(),
+                         vpd_after=after.vapour_pressure_deficit.mean())
             else:
                 # погоди ще немає (ліміт API) — погодні ознаки «як у середньому» на навчанні:
                 # ризик тоді рахується лише з блискавок і рельєфу, а сайт пише «без погоди»
