@@ -17,30 +17,53 @@
 
 Приклад: Орегон (США), 15–26 липня 2024 — сильні «сухі» грози, 315 пожеж від блискавок.
 
-## Як запустити
+## Як повторити за 5 кроків
+
+Python 3.10+, ~1 ГБ вільного місця, жодних ключів чи реєстрацій.
 
 ```
-pip install h5py h5netcdf numpy pandas scikit-learn matplotlib requests
-python get_fires.py       # пожежі (секунди)
-python get_weather.py     # погода (кілька хвилин)
-python get_lightning.py   # блискавки (години: ~10 ГБ качається й одразу проціджується)
-python analyze.py         # результати в теці results/
+pip install -r requirements.txt
 ```
 
-Іншу грозу чи інший штат — змінити `config.py`.
+**Крок 1. Дані для регіону** (регіон вибирає змінна `SF_REGION`, без неї — захід США;
+рамки й бази пожеж — у `config.py`, словник `REGIONS`; дані → `data_<регіон>/`):
 
-## Програма: мапа ризику «зараз»
+| Команда | Що робить | Час | Інтернет |
+|---|---|---|---|
+| `python get_fires.py` | пожежі від блискавок (WFIGS США або NFDB Канади) | секунди | < 10 МБ |
+| `python get_lightning.py` | блискавки GOES-16/18 GLM, проціджені рамкою | години | ~10 ГБ на регіон (сирі файли не зберігаються) |
+| `python get_terrain.py` | висота й перепад висот клітинки (AWS Terrain Tiles) | хвилини | ~100 МБ |
+| `python get_weather.py` | погода щогодини (Open-Meteo, ERA5) | хвилини–доби | **ліміт Open-Meteo**: ~10 тис. точок на добу; великий регіон — кілька діб, скрипт продовжує з місця обриву |
+| `python get_weather_extra.py` | дні без дощу до грози, вітер після (сітка 0,5°) | хвилини | **той самий ліміт** |
 
-```
-python train.py                        # модель → model.json
-python predict.py                      # останні 24 год → site/risk.json
-python predict.py --at 2024-07-17T06   # демо на грозі в Орегоні → site/demo.json
-python make_site.py                    # сайт (теж Python, folium) → site/index.html
-```
+Приклад для сходу Канади: `SF_REGION=canada_east python get_fires.py` (і так кожна команда).
+Готовий нічний сценарій усіх п'яти команд — `night_canada_east.sh`.
 
-На GitHub: `.github/workflows/update.yml` кожні 6 годин запускає `predict.py` і
-викладає сайт на GitHub Pages. Супутник GOES-18 бачить захід Північної Америки;
-затримка даних — кілька хвилин, тож «зараз» = до 6 год тому.
+**Крок 2. Аналіз регіону** — `python analyze.py` (з тим самим `SF_REGION`): зв'язує пожежі
+з блискавками, ділить сітку на клітинки ~10 км × доба → `results_<регіон>/cells.csv`,
+графіки й `summary.txt`. Хвилини, без інтернету.
+
+**Крок 3. Навчання на всіх регіонах** — `python train.py` (без `SF_REGION`) → `model.json`
+і перевірка «навчив на інших регіонах → перевірив на цьому» (AUC у виводі). Потім
+**обов'язково** `python calib.py` → поправка відсотків у `model.json`,
+`results/calibration.png`, `results/calibration.json` (Brier, AUC по регіонах).
+`train.py` перезаписує `model.json`, тож `calib.py` — завжди після нього. Хвилини.
+
+**Крок 4. Прогноз «зараз»** — `python get_firms.py` (вогні NASA FIRMS за 24 год,
+секунди) → `python predict.py` (блискавки за останню добу + погода → `site/risk.json`;
+~100 МБ, хвилини) → `python zones.py --live` (гладкі зони ризику → `site/data/`).
+
+**Крок 5. Сайт** — `python build_site.py` → `site/web/` (index, map, about, settings —
+звичайні файли, сервер не потрібен; відкрити `site/web/index.html` у браузері).
+`python test_site_numbers.py` перевіряє, що числа на сайті збігаються з
+`stats.json` і `calibration.json`.
+
+Кроки 4–5 щодня робить `bash daily.sh`. На GitHub `.github/workflows/update.yml` робить
+те саме за розкладом і викладає сайт на GitHub Pages.
+
+Додаткові дослідження (лише читають готові `results*/`, нічого не вчать):
+`holdover_feats.py` (що відрізняє сплячу пожежу), `region_gap.py` (чому схід Канади
+слабший), `coef_boot.py` (стійкість коефіцієнтів), `simple_check.py`, `dry_check.py`.
 
 ## Метод
 
