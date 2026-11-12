@@ -114,19 +114,42 @@ def main():
             np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
         return iso.predict(zs[t][held])
 
+    CAPS = np.round(np.arange(0.02, 0.301, 0.01), 2)
+
+    def best_cap(p, y):
+        # The ceiling c with the lowest Brier for min(p, c). c = 0.30 means "no real cap".
+        return float(CAPS[int(np.argmin([np.mean((np.minimum(p, c) - y) ** 2) for c in CAPS]))])
+
+    def capped(t, held):
+        # ALTERNATIVE FIX C: a hard ceiling on the shown %. Platt a, b AND the ceiling c are
+        # learned only on the other regions, then p_show = min(p, c) on the held-out one.
+        others = [d for d in parts if d != held]
+        z_o, y_o = np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others])
+        a, b = platt(z_o, y_o)
+        return np.minimum(sig(a * zs[t][held] + b), best_cap(sig(a * z_o + b), y_o))
+
+    def platt_sq(t, held):
+        # ALTERNATIVE FIX D: a "soft" ceiling, Platt with z and z^2 (the curve can bend down).
+        others = [d for d in parts if d != held]
+        z_o = np.concatenate([zs[t][d] for d in others])
+        lr = LogisticRegression(C=1e6, max_iter=1000).fit(np.column_stack([z_o, z_o ** 2]),
+                                                          np.concatenate([ys[t][d] for d in others]))
+        return lr.predict_proba(np.column_stack([zs[t][held], zs[t][held] ** 2]))[:, 1]
+
     calib = {t: platt(np.concatenate(list(zs[t].values())), np.concatenate(list(ys[t].values()))) for t in zs}
     report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
         res = {}
-        names = ("raw", "calibrated") + (("simple",) if target == "holdover" else ("platt_region", "isotonic"))
+        names = ("raw", "calibrated") + (("simple",) if target == "holdover" else ("platt_region", "isotonic", "capped", "platt_sq"))
+        alt = {"platt_region": platt_region, "isotonic": isotonic, "capped": capped, "platt_sq": platt_sq}
         for name in names:
             p_all = []
             for held in parts:
                 if name == "simple":
                     p_all.append(simple(held))
                     continue
-                if name in ("platt_region", "isotonic"):
-                    p_all.append((platt_region if name == "platt_region" else isotonic)(target, held))
+                if name in alt:
+                    p_all.append(alt[name](target, held))
                     continue
                 p = sig(zs[target][held]) if name == "raw" else calibrated(target, held)
                 if target == "holdover":   # a sleeping fire can never be more likely than any fire
@@ -142,7 +165,7 @@ def main():
         report[target] = {"brier_lazy": round(brier_lazy, 5), "cells": len(y),
                           "calib_a_b": [round(v, 4) for v in calib[target]]}
         for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2"),
-                             ("platt_region", None), ("isotonic", None)):
+                             ("platt_region", None), ("isotonic", None), ("capped", None), ("platt_sq", None)):
             if name not in res:
                 continue
             p = res[name]
@@ -208,7 +231,7 @@ def main():
     json.dump(model, open("model.json", "w"), indent=1)
     for t, r in report.items():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
-        for name in ("raw", "calibrated", "simple", "platt_region", "isotonic"):
+        for name in ("raw", "calibrated", "simple", "platt_region", "isotonic", "capped", "platt_sq"):
             if name in r:
                 print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "AUC by region", r[name]["auc_by_region"], "95% CI", r[name]["auc_ci95_by_region"], "mean", r[name]["auc_region_mean"], "bins", r[name]["bins"])
 
