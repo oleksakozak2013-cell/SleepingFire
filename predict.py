@@ -350,8 +350,10 @@ def main():
             v = {f: min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])}
             feats.append(dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n),
                               fire=prob(model["fire"], v),
-                              # спляча — частина всіх пожеж: її шанс не може бути більшим
-                              holdover=min(prob(model["holdover"], v), prob(model["fire"], v)),
+                              # спляча = шанс будь-якої × частка сплячих (проста модель з calib.py,
+                              # 13.11: не гірша за окрему); старий model.json — окрема модель
+                              holdover=prob(model["fire"], v) * model["holdover_share"] if "holdover_share" in model
+                              else min(prob(model["holdover"], v), prob(model["fire"], v)),
                               trained=bool(in_train(r.lat, r.lon)),
                               weather=g is not None,
                               rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),

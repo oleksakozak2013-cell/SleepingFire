@@ -228,6 +228,11 @@ def main():
     model = json.load(open("model.json"))
     for t in calib:
         model[t]["calib"] = report[t]["calib_a_b"]
+    # The map uses the SIMPLE sleeping-fire model (13.11: as good as the own model by
+    # per-region AUC, 0.684 vs 0.682, and far easier to explain): sleeping chance =
+    # chance of any fire x share of fires that were sleeping (here: all regions).
+    model["holdover_share"] = round(float(sum(ys["holdover"][d].sum() for d in parts)
+                                          / max(1.0, sum(ys["fire"][d].sum() for d in parts))), 4)
     json.dump(model, open("model.json", "w"), indent=1)
     for t, r in report.items():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
