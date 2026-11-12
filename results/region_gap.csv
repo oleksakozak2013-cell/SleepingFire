@@ -1,0 +1,4 @@
+region,cells,fires,fire_share_pct,sleeping_of_fires_pct,lat_mean,mean_log_flashes,auc_log_flashes,mean_log_energy,auc_log_energy,mean_rain_storm_mm,auc_rain_storm_mm,mean_soil_before,auc_soil_before,mean_tmax_after,auc_tmax_after,mean_vpd_after,auc_vpd_after,mean_elev_m,auc_elev_m,mean_relief_m,auc_relief_m,mean_dry_days,auc_dry_days,mean_wind_after,auc_wind_after
+results_west,80472,875,1.087,32.0,39.0,2.103,0.588,40.778,0.616,1.164,0.495,0.127,0.582,31.157,0.445,1.937,0.478,1705.949,0.462,386.056,0.685,8.88,0.625,23.121,0.404
+results_canada,18277,249,1.362,44.2,53.1,1.805,0.578,41.236,0.582,2.391,0.413,0.246,0.432,26.844,0.575,0.965,0.627,1050.082,0.576,381.182,0.67,6.237,0.659,19.842,0.338
+results_canada_east,30890,22,0.071,86.4,49.0,1.869,0.567,41.885,0.555,4.183,0.435,0.295,0.6,24.76,0.569,0.559,0.661,324.7,0.444,93.324,0.476,2.252,0.514,20.093,0.329
