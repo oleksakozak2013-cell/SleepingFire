@@ -1,0 +1,11 @@
+feature,mean_sleeping,mean_fast,auc,strength,direction,auc_region_mean
+dry_days,10.667,12.858,0.423,0.577,lower=sleeping,0.389
+tmax_after,28.988,30.241,0.425,0.575,lower=sleeping,0.438
+soil_before,0.189,0.164,0.574,0.574,higher=sleeping,0.416
+vpd_after,1.558,1.734,0.432,0.568,lower=sleeping,0.427
+log_energy,41.306,41.659,0.441,0.559,lower=sleeping,0.374
+log_flashes,2.196,2.419,0.443,0.557,lower=sleeping,0.377
+relief_m,556.296,593.491,0.466,0.534,lower=sleeping,0.466
+wind_after,19.587,20.207,0.472,0.528,lower=sleeping,0.552
+elev_m,1510.056,1464.311,0.523,0.523,higher=sleeping,0.495
+rain_storm_mm,1.258,1.018,0.515,0.515,higher=sleeping,0.579
