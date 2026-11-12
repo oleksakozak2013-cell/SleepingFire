@@ -107,6 +107,14 @@ def main():
                 continue
             p = res[name]
             brier = float(np.mean((p - y) ** 2))
+            # AUC INSIDE EACH REGION: the pooled AUC mixes regions with different base
+            # rates (Platt shifts each region's %), so it can drop even though the order
+            # inside a region never changes. Per-region AUC is the fair number.
+            per, start = {}, 0
+            for d in parts:
+                n_d = len(ys[target][d]); yd = ys[target][d]; pd_ = p[start:start + n_d]; start += n_d
+                if 0 < yd.sum() < n_d:
+                    per[d] = round(float(roc_auc_score(yd, pd_)), 4)
             # AUC: does the model put real fires ABOVE non-fires? 0.5 = coin toss.
             auc = float(roc_auc_score(y, p)) if 0 < y.sum() < len(y) else float("nan")
             idx = np.clip(np.digitize(p, bins) - 1, 0, 9)
@@ -116,6 +124,7 @@ def main():
                 if sel.sum() >= 5:   # tiny bins are pure noise, skip them
                     rows.append((p[sel].mean(), y[sel].mean(), int(sel.sum())))
             report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
+                                    "auc_by_region": per, "auc_region_mean": round(float(np.mean(list(per.values()))), 4) if per else None,
                                     "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
             if rows:
                 xs, yv, ns = zip(*rows)
@@ -144,7 +153,7 @@ def main():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
         for name in ("raw", "calibrated", "simple"):
             if name in r:
-                print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "bins", r[name]["bins"])
+                print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "AUC by region", r[name]["auc_by_region"], "mean", r[name]["auc_region_mean"], "bins", r[name]["bins"])
 
 
 if __name__ == "__main__":

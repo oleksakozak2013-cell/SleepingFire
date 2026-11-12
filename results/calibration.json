@@ -10,6 +10,12 @@
    "brier": 0.0088,
    "skill": -0.0016,
    "auc": 0.7361,
+   "auc_by_region": {
+    "results_west": 0.7196,
+    "results_canada": 0.7357,
+    "results_canada_east": 0.6389
+   },
+   "auc_region_mean": 0.6981,
    "bins": [
     [
      0.0148,
@@ -32,6 +38,12 @@
    "brier": 0.00871,
    "skill": 0.0095,
    "auc": 0.7136,
+   "auc_by_region": {
+    "results_west": 0.7196,
+    "results_canada": 0.7357,
+    "results_canada_east": 0.6389
+   },
+   "auc_region_mean": 0.6981,
    "bins": [
     [
      0.0092,
@@ -57,6 +69,12 @@
    "brier": 0.00318,
    "skill": -0.0116,
    "auc": 0.6564,
+   "auc_by_region": {
+    "results_west": 0.6659,
+    "results_canada": 0.6625,
+    "results_canada_east": 0.6098
+   },
+   "auc_region_mean": 0.6461,
    "bins": [
     [
      0.0075,
@@ -69,6 +87,12 @@
    "brier": 0.00314,
    "skill": 0.0011,
    "auc": 0.6261,
+   "auc_by_region": {
+    "results_west": 0.6666,
+    "results_canada": 0.6625,
+    "results_canada_east": 0.6098
+   },
+   "auc_region_mean": 0.6463,
    "bins": [
     [
      0.0037,
@@ -81,6 +105,12 @@
    "brier": 0.00315,
    "skill": -0.0023,
    "auc": 0.6543,
+   "auc_by_region": {
+    "results_west": 0.6844,
+    "results_canada": 0.6705,
+    "results_canada_east": 0.5991
+   },
+   "auc_region_mean": 0.6513,
    "bins": [
     [
      0.0041,
