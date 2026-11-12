@@ -1,4 +1,11 @@
-"""Крок 8. Зони ризику замість квадратів 10 км.
+"""STEP 8 - RISK ZONES (English summary for the GENIUS final)
+What it does: turns many 10 km risk squares into smooth zones a person can read
+  ("check this valley first"), like isobars on a weather map.
+Input:  cells with risk (from predict.py / the demo storm), land mask (land.py).
+Output: site/data/zones_*.json, fires_demo.json, flashes_demo.json, stats.json for the map.
+Zone levels: x1, x2, x4, x8 = how many times the risk is above average.
+
+Крок 8. Зони ризику замість квадратів 10 км.
 
 Квадрати — це те, як рахує модель (піксель супутника ~10 км). Людині ж потрібні ділянки:
 «ось ця долина — перевірити першою». Тому:
@@ -86,6 +93,8 @@ def build(cells):
         i0, j0 = int((r.lat - .05 - S) / STEP + .5), int((r.lon - .05 - W) / STEP + .5)
         val[i0:i0 + 2, j0:j0 + 2] = r.ratio
         has[i0:i0 + 2, j0:j0 + 2] = 1
+    # Normalised blur: blur the risk AND the "has a strike" mask, then divide.
+    # So empty places do not pull the risk down, and the zone edge stays near real strikes.
     sm_has = gaussian_filter(has, 1.3)
     field = gaussian_filter(val, 1.3) / np.maximum(sm_has, 1e-9)
     field[sm_has < .2] = 0                      # далеко від ударів — не зона

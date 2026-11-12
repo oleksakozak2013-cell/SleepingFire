@@ -1,4 +1,11 @@
-"""Крок 6. Прогноз «зараз»: які удари блискавки останньої доби можуть стати пожежею.
+"""STEP 6 - LIVE FORECAST (English summary for the GENIUS final)
+What it does: takes the lightning of the last day and gives each ~10 km cell a
+  chance that a strike there becomes a wildfire (and a "sleeping" holdover fire).
+Input:  model.json (from train.py), live lightning from GOES satellites,
+  weather forecast from Open-Meteo (rain during the storm, soil moisture, heat, dry air).
+Output: site/risk.json - one point per cell with its fire and holdover chance; the map draws it.
+
+Крок 6. Прогноз «зараз»: які удари блискавки останньої доби можуть стати пожежею.
 
 1. Блискавки GOES-18 за останні HOURS годин у рамці REGION.
 2. Клітинки ~10 км: кількість і енергія ударів.
@@ -252,6 +259,8 @@ def wkey(lat, lon):
 
 
 def prob(m, x):
+    # Logistic regression by hand: scale each feature like in training,
+    # multiply by its weight, add them up (z), then squash z into 0..1 with the sigmoid.
     z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], x, m["mean"], m["scale"]))
     return 1 / (1 + math.exp(-z))
 

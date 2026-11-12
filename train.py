@@ -1,4 +1,13 @@
-"""Крок 5. Навчити модель на історичній грозі й зберегти її в model.json.
+"""STEP 5 - TRAIN THE MODEL (English summary for the GENIUS final)
+What it does: learns, from one past lightning storm, which lightning cells later
+  turned into a wildfire. Two models: "any fire" and "holdover (sleeping) fire".
+Input:  results*/cells.csv for every region (made by analyze.py) + extra daily
+  weather (dry days before the storm, wind after) from get_weather_extra.py.
+Output: model.json - plain numbers (means, scales, coefficients) so the website
+  and predict.py can use the model without any ML library.
+Honest check: train on one region, test on another (AUC: 0.5 = coin flip, 1 = perfect).
+
+Крок 5. Навчити модель на історичній грозі й зберегти її в model.json.
 
 Беремо клітинки з results/cells.csv (їх робить analyze.py), вчимо дві моделі:
 «будь-яка пожежа» і «спляча пожежа». Зберігаємо як прості числа (середні,
@@ -19,6 +28,9 @@ FEATS = BASE + EXTRA
 
 
 def fit(df, target):
+    # 1) StandardScaler: put every feature on the same scale (mean 0, spread 1).
+    # 2) LogisticRegression: one weight per feature; weighted sum -> probability.
+    #    Positive weight = this feature raises the fire chance.
     sc = StandardScaler().fit(df[FEATS])
     lr = LogisticRegression(max_iter=2000).fit(sc.transform(df[FEATS]), df[target])
     return {"mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(),
@@ -34,6 +46,7 @@ def auc(m, df, target):
     """Перевірка на регіоні, якого модель не бачила: AUC (0,5 — навмання, 1 — ідеально)."""
     from sklearn.metrics import roc_auc_score
     import numpy as np
+    # Apply the trained model to the unseen region by hand (same maths as prob() in predict.py).
     z = (df[FEATS].values - np.array(m["mean"])) / np.array(m["scale"])
     return round(float(roc_auc_score(df[target], z @ np.array(m["coef"]) + m["intercept"])), 3)
 
@@ -49,6 +62,8 @@ def main():
                     check[f"{a[8:]}->{b[8:]}"] = {t: auc(fit(parts[a], t), parts[b], t) for t in ("fire", "holdover")}
         print("перевірка між регіонами (AUC):", check)
     df = pd.concat(parts.values(), ignore_index=True)
+    # Final model learns on ALL regions together. lo/hi = 1% and 99% of each feature:
+    # predict.py clamps new values to this range, so the model never guesses far outside what it saw.
     q = df[FEATS].quantile([0.01, 0.99])
     model = {"features": FEATS, "lo": q.loc[0.01].tolist(), "hi": q.loc[0.99].tolist(),
              "trained_on": " + ".join(REGIONS[d] for d in parts) + ", 15-26.07.2024", "cells": len(df), "check": check,
