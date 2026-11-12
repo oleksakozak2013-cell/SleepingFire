@@ -82,6 +82,36 @@ async function run(theme) {
   await sleep(2500);
   await shot('map');
   const m2 = JSON.parse((await c.send('Runtime.evaluate', { expression: measure })).result.result.value);
+  // Legend and buttons: every visible text in the legend must be >= 12 px and not cut off;
+  // every button a thumb uses (legend, layers, storm/live, layer panel) must be >= 44 px tall and wide.
+  const legend = `(() => {
+    const small = [], tiny = [], cut = [];
+    const leg = document.getElementById('leg');
+    const wasMin = leg.classList.contains('min');
+    if (wasMin) document.getElementById('legx').click(); // measure the open legend
+    for (const el of [leg, ...leg.querySelectorAll('*')]) {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!r.width || s.display === 'none') continue;
+      const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (own && parseFloat(s.fontSize) < 12) small.push((el.id || el.tagName.toLowerCase()) + ' ' + s.fontSize + ' "' + el.textContent.trim().slice(0, 20) + '"');
+      if (own && el.scrollWidth > el.clientWidth + 1 && s.overflow !== 'visible') cut.push(el.id || el.tagName);
+    }
+    const lr = leg.getBoundingClientRect();
+    if (lr.right > innerWidth || lr.bottom > innerHeight || lr.left < 0) cut.push('#leg off screen');
+    for (const b of document.querySelectorAll('#leg button, #lyb, #tpb, #ds button, #lypx')) {
+      const r = b.getBoundingClientRect();
+      if (r.width && (r.width < 44 || r.height < 44)) tiny.push((b.id || b.textContent.trim().slice(0, 10)) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    }
+    const legs = document.getElementById('legs');
+    return JSON.stringify({ wasMin, small, cut, tiny, legsFont: legs && getComputedStyle(legs).fontSize, legsText: legs && legs.textContent.slice(0, 60),
+      legRect: [Math.round(lr.left), Math.round(lr.top), Math.round(lr.right), Math.round(lr.bottom)] });
+  })()`;
+  m2.legend = JSON.parse((await c.send('Runtime.evaluate', { expression: legend })).result.result.value);
+  {
+    const lr = m2.legend.legRect;
+    const r = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: Math.max(0, lr[1] - 70), width: 390, height: 844 - Math.max(0, lr[1] - 70), scale: 1 } });
+    fs.writeFileSync(path.join(OUT, `map_${theme}_legend.png`), Buffer.from(r.result.data, 'base64'));
+  }
   // Tap a zone (storm view) and look at its card; then switch to Live and tap there too.
   const tap = async (x, y) => {
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });

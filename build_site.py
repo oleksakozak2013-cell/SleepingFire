@@ -519,8 +519,14 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  #tpb{top:112px}#lyb{top:166px}
  #tp{top:auto;bottom:70px;width:calc(100vw - 24px)}
  #leg{bottom:12px;padding:8px 12px}
+ /* Thumb-sized tap targets (>= 44 px) without making the legend header taller: the hit area grows,
+    negative margins keep the look. The "?" ring is drawn as a 24 px circle inside the 44 px button. */
+ #ds button{min-height:44px}
+ #legq{width:44px;height:44px;border:0;margin:-10px 0 -10px -10px;
+  background:radial-gradient(circle,transparent 11px,var(--line) 11.5px 12.5px,transparent 13px)}
+ #legx{min-width:44px;min-height:44px;margin:-12px -12px -12px 0}
 }
-.bar{display:flex;gap:4px;margin-top:5px}.bar span{flex:1;font-size:11px;padding-top:9px;position:relative;color:var(--mute)}
+.bar{display:flex;gap:4px;margin-top:5px}.bar span{flex:1;font-size:12px;padding-top:9px;position:relative;color:var(--mute)}
 .bar span:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:4px;background:var(--c)}
 #note{font-size:12px;color:var(--mute);margin-top:5px}
 #sheet{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:14px 18px 22px;max-height:62dvh;overflow:auto;display:none;
