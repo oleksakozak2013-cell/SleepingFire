@@ -61,7 +61,7 @@ pip install -r requirements.txt
 `stats.json` і `calibration.json`.
 
 **Як перевірити, що все працює** — `python check_all.py`: компілює всі `.py`, запускає
-`test_predict.py` і `test_site_numbers.py`, друкує «N of N OK» (код виходу 1, якщо щось
+`test_predict.py`, `test_site_numbers.py` і `test_readme_numbers.py` (AUC у README = calibration.json), друкує «N of N OK» (код виходу 1, якщо щось
 впало). Мережа й змінні середовища не потрібні. Для журі англійською — розділ
 «Check it in 1 minute» у [README.en.md](README.en.md).
 

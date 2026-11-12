@@ -19,8 +19,9 @@ python check_all.py
 
 `check_all.py` compiles every `.py` file, checks the saved model (`test_predict.py`)
 and checks that every number on the site matches `results/calibration.json` and
-`stats.json` (`test_site_numbers.py`). No network, no API keys. **"3 of 3 OK"** means
-all three checks passed; any failure prints `[FAIL]` and exits with code 1.
+`stats.json` (`test_site_numbers.py`), and that the AUC numbers in both READMEs match it
+(`test_readme_numbers.py`). No network, no API keys. **"4 of 4 OK"** means
+all four checks passed; any failure prints `[FAIL]` and exits with code 1.
 
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
 other regions and tested on a region the model never saw, AUC is **0.725** for any
