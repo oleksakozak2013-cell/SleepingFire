@@ -492,9 +492,9 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .row b.n{width:22px;color:var(--mute)}.row .m{flex:1;font-size:13px;color:var(--mute)}.row .m b{color:var(--ink);font-size:15px}
 .ok{color:#2b8a3e}.warn{color:#e8590c}
 #lyp{top:104px;right:12px;padding:6px 12px;display:none;min-width:220px}
-#lyp .lyh{display:flex;justify-content:space-between;align-items:center;padding:4px 0 2px}#lypx{border:0;background:var(--line);color:var(--ink);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+#lyp .lyh{display:flex;justify-content:space-between;align-items:center;padding:4px 0 2px}#lypx{border:0;background:var(--line);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
 @media (max-width:640px){#lyp{top:60px;left:12px;right:12px;max-height:calc(100dvh - 190px);overflow:auto}}
-#lyp label{display:flex;align-items:center;gap:8px;padding:6px 0}
+#lyp label{display:flex;align-items:center;gap:8px;padding:6px 0;min-height:44px;box-sizing:border-box}#lyp input{width:20px;height:20px;flex:none}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%}
 #leg{left:12px;right:12px;bottom:14px;padding:8px 12px;max-width:430px;margin:0 auto}
 #leg .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer}
@@ -534,7 +534,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #sheet h3{margin:0 0 2px;font-size:19px}#sheet .sub{color:var(--mute);font-size:13px;margin-bottom:8px}
 #sheet table{width:100%;border-collapse:collapse}#sheet td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 #sheet td:last-child{text-align:right;font-weight:600}
-#sheet .x{float:right;border:0;background:var(--line);color:var(--ink);border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+#sheet .x{float:right;border:0;background:var(--line);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
 .pill{display:inline-block;padding:2px 8px;border-radius:20px;color:#fff;font-size:12px;font-weight:700}
 .exp{background:#fff3bf;color:#5c3c00;border-radius:8px;padding:5px 8px;font-size:13px;margin:4px 0 8px;text-align:left!important;font-weight:500!important}
 .maplibregl-ctrl-group{background:var(--card);border:1px solid var(--line)}.maplibregl-ctrl-group button+button{border-top-color:var(--line)}

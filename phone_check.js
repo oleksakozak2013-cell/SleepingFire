@@ -112,6 +112,24 @@ async function run(theme) {
     const r = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: Math.max(0, lr[1] - 70), width: 390, height: 844 - Math.max(0, lr[1] - 70), scale: 1 } });
     fs.writeFileSync(path.join(OUT, `map_${theme}_legend.png`), Buffer.from(r.result.data, 'base64'));
   }
+  // Layer panel: open it, every row and the close button must be >= 44 px; it must stay on screen
+  // and not cover the legend.
+  m2.layers = JSON.parse((await c.send('Runtime.evaluate', { expression: `(() => {
+    document.getElementById('lyb').click();
+    const p = document.getElementById('lyp'), pr = p.getBoundingClientRect(), tiny = [];
+    for (const el of [...p.querySelectorAll('label'), document.getElementById('lypx')]) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height < 44 || (el.id === 'lypx' && r.width < 44)) tiny.push((el.id || el.textContent.trim().slice(0, 14)) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    }
+    const lr = document.getElementById('leg').getBoundingClientRect();
+    const off = pr.left < 0 || pr.right > innerWidth || pr.bottom > innerHeight;
+    const coversLegend = pr.bottom > lr.top && pr.top < lr.bottom && pr.right > lr.left && pr.left < lr.right;
+    const rows = [...p.querySelectorAll('label')].filter(l => l.getBoundingClientRect().width).length;
+    return JSON.stringify({ shown: getComputedStyle(p).display !== 'none', rows, tiny, off, coversLegend });
+  })()` })).result.result.value);
+  await shot('layers');
+  await c.send('Runtime.evaluate', { expression: `document.getElementById('lypx').click()` });
+  await sleep(300);
   // Tap a zone (storm view) and look at its card; then switch to Live and tap there too.
   const tap = async (x, y) => {
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -120,6 +138,7 @@ async function run(theme) {
   };
   await tap(150, 350);
   await shot('zone_card');
+  m2.sheetX = (await c.send('Runtime.evaluate', { expression: `(() => { const b = document.querySelector('#sheet .x'); if (!b) return 'no #sheet .x'; const r = b.getBoundingClientRect(); return r.width ? Math.round(r.width) + 'x' + Math.round(r.height) : 'sheet hidden' })()` })).result.result.value;
   m2.cardOverflow = JSON.parse((await c.send('Runtime.evaluate', { expression: measure })).result.result.value).over;
   await c.send('Runtime.evaluate', { expression: `[...document.querySelectorAll('button,a,[role=tab]')].find(b => /^live/i.test(b.textContent.trim()))?.click()` });
   await sleep(4000);
