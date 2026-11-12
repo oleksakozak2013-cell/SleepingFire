@@ -62,7 +62,8 @@ pip install -r requirements.txt
 
 **Як перевірити, що все працює** — `python check_all.py`: компілює всі `.py`, запускає
 `test_predict.py` і `test_site_numbers.py`, друкує «N of N OK» (код виходу 1, якщо щось
-впало). Мережа й змінні середовища не потрібні.
+впало). Мережа й змінні середовища не потрібні. Для журі англійською — розділ
+«Check it in 1 minute» у [README.en.md](README.en.md).
 
 Кроки 4–5 щодня робить `bash daily.sh`. На GitHub `.github/workflows/update.yml` робить
 те саме за розкладом і викладає сайт на GitHub Pages.
@@ -100,7 +101,7 @@ pip install -r requirements.txt
 | Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114 | `analyze.py` → `results_*/summary.txt` |
 | Сплячих серед них (удар поруч, знайдена > 24 год після) | 326 / 128 / 23 | там само |
 | AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,737** (0,720–0,755), захід Канади **0,766** (0,736–0,794), схід Канади **0,672** (0,557–0,778); середня **0,725** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
-| AUC сплячої пожежі, так само | 0,698 / 0,705 / 0,643; середня **0,682** | `calib.py` → `holdover.raw.auc_by_region` |
+| AUC сплячої пожежі, так само | 0,696 / 0,705 / 0,644; середня **0,682** | `calib.py` → `holdover.raw.auc_by_region` |
 | Brier будь-якої пожежі (з поправкою Platt) | 0,00916 проти «завжди середнє» 0,00928 (skill +0,013) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
 | Brier сплячої | 0,00334 проти 0,00332 (skill −0,003 — як середнє, відсоткам не вірити) | `calib.py` → `holdover.calibrated` |
 
