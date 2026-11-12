@@ -66,6 +66,10 @@ pip install -r requirements.txt
 Додаткові дослідження (лише читають готові `results*/`, нічого не вчать):
 `holdover_feats.py` (що відрізняє сплячу пожежу), `region_gap.py` (чому схід Канади
 слабший), `coef_boot.py` (стійкість коефіцієнтів), `simple_check.py`, `dry_check.py`.
+`east_weight.py` (чи допомагає схід Канади заходу), `test_predict.py` (перевірка
+`model.json` без мережі — після кожного train + calib), `explain_fig.py` (схема «як
+працює модель» → `results/how_it_works.png`), `timeline.py` (час ударів для програвача
+демо-грози → `site/data/flashes_demo.json`). Стара мапа на folium — у `old/`.
 
 ## Метод
 
