@@ -325,7 +325,7 @@ map.on('click',e=>{document.getElementById('lyp').style.display='none';if(!READY
  const z=map.queryRenderedFeatures(p,{layers:['zones-f']})[0];if(z){zoneCard(ZF[z.properties.zi],ll);return}
  const c=cellRows(ll.lat,ll.lng);sheet(`<h3>${T('spot')}</h3><div class="sub">${ll2(ll.lat,ll.lng)}</div>`+(c?`<table>${c}</table>`:`<p>${T('nothing')}</p>`))});
 CL.concat(['zones-f']).forEach(l=>{map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
-document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;build();
+document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;document.getElementById('sheet').style.display='none';build();
  if(cur==='live')map.flyTo({center:[-85,15],zoom:2});
  if(cur==='demo')map.flyTo({center:[-121.5,41.6],zoom:5});
  history.replaceState(null,'','#ds='+cur)});
