@@ -36,6 +36,8 @@ jobs:
       - run: python zones.py --live
         env: {MPLBACKEND: Agg}
       - run: python build_site.py
+      - name: Check everything before deploy (compile, model, site numbers)
+        run: python check_all.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
