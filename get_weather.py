@@ -36,13 +36,20 @@ def main():
     print("точок погоди:", len(pts), "лишилось:", len(todo))
     for i in range(0, len(todo), 40):
         batch = todo[i:i + 40]
+        r = None
         for attempt in range(5):
-            r = requests.get(URL, timeout=120, params=dict(
-                latitude=",".join(str(p[0]) for p in batch), longitude=",".join(str(p[1]) for p in batch),
-                start_date=START, end_date=END, hourly=VARS, timezone="UTC"))
-            if r.status_code == 200:
+            try:
+                r = requests.get(URL, timeout=120, params=dict(
+                    latitude=",".join(str(p[0]) for p in batch), longitude=",".join(str(p[1]) for p in batch),
+                    start_date=START, end_date=END, hourly=VARS, timezone="UTC"))
+            except requests.RequestException as e:   # тайм-аут чи обрив (12.11 саме так упав схід США)
+                print("  мережа:", type(e).__name__, flush=True)
+                r = None
+            if r is not None and r.status_code == 200:
                 break
             time.sleep(30 * (attempt + 1))   # ліміт безплатного API — чекаємо
+        if r is None:
+            raise SystemExit("мережа не відповідає — докачаю наступного разу (зроблене збережено)")
         r.raise_for_status()
         js = r.json()
         js = js if isinstance(js, list) else [js]

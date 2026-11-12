@@ -64,14 +64,21 @@ def main():
     print("точок:", len(pts), "лишилось:", len(todo), flush=True)
     for i in range(0, len(todo), 40):
         batch = todo[i:i + 40]
+        r = None
         for attempt in range(8):
-            r = requests.get(URL, timeout=120, params=dict(
-                latitude=",".join(str(p[0]) for p in batch), longitude=",".join(str(p[1]) for p in batch),
-                start_date=START, end_date=END, daily="precipitation_sum,wind_speed_10m_max", timezone="UTC"))
-            if r.status_code == 200:
+            try:
+                r = requests.get(URL, timeout=120, params=dict(
+                    latitude=",".join(str(p[0]) for p in batch), longitude=",".join(str(p[1]) for p in batch),
+                    start_date=START, end_date=END, daily="precipitation_sum,wind_speed_10m_max", timezone="UTC"))
+            except requests.RequestException as e:   # тайм-аут чи обрив — не падати, повторити
+                print("  мережа:", type(e).__name__, flush=True)
+                r = None
+            if r is not None and r.status_code == 200:
                 break
-            print("  чекаю, код", r.status_code, flush=True)
+            print("  чекаю, код", r.status_code if r is not None else "-", flush=True)
             time.sleep(60 * (attempt + 1))
+        if r is None:
+            raise SystemExit("мережа не відповідає — докачаю наступного разу (зроблене збережено)")
         r.raise_for_status()
         js = r.json()
         js = js if isinstance(js, list) else [js]
