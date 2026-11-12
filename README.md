@@ -60,6 +60,10 @@ pip install -r requirements.txt
 `python test_site_numbers.py` перевіряє, що числа на сайті збігаються з
 `stats.json` і `calibration.json`.
 
+**Як перевірити, що все працює** — `python check_all.py`: компілює всі `.py`, запускає
+`test_predict.py` і `test_site_numbers.py`, друкує «N of N OK» (код виходу 1, якщо щось
+впало). Мережа й змінні середовища не потрібні.
+
 Кроки 4–5 щодня робить `bash daily.sh`. На GitHub `.github/workflows/update.yml` робить
 те саме за розкладом і викладає сайт на GitHub Pages.
 

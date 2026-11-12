@@ -1,0 +1,59 @@
+"""One command to check that the project works (for the GENIUS jury).
+
+What it does:
+  1. Compiles every .py file in this folder (finds syntax errors).
+  2. Runs test_predict.py      (model.json is complete and sensible, no network).
+  3. Runs test_site_numbers.py (numbers on the website match the result files).
+Output: one line per check and a summary "N of N OK".
+Exit code: 0 if everything passed, 1 if anything failed.
+
+Usage:  python check_all.py
+"""
+import glob
+import os
+import py_compile
+import subprocess
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TESTS = ["test_predict.py", "test_site_numbers.py"]
+
+
+def check_compile():
+    """Step 1: every .py file must compile."""
+    bad = []
+    files = sorted(glob.glob(os.path.join(HERE, "*.py")))
+    for path in files:
+        try:
+            py_compile.compile(path, doraise=True)
+        except py_compile.PyCompileError as e:
+            bad.append(f"{os.path.basename(path)}: {e.msg.strip()}")
+    return not bad, f"{len(files)} .py files compile" if not bad else "; ".join(bad)
+
+
+def check_test(name):
+    """Steps 2-3: run a test script; it passes if its exit code is 0."""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    r = subprocess.run([sys.executable, name], cwd=HERE, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env)
+    out = (r.stdout + r.stderr).strip().splitlines()
+    last = out[-1] if out else ""
+    return r.returncode == 0, last
+
+
+def main():
+    checks = [("compile", check_compile)] + [(t, lambda t=t: check_test(t)) for t in TESTS]
+    passed = 0
+    for name, fn in checks:
+        ok, info = fn()
+        passed += ok
+        print(f"[{'OK' if ok else 'FAIL'}] {name}: {info}")
+    print(f"{passed} of {len(checks)} OK")
+    sys.exit(0 if passed == len(checks) else 1)
+
+
+if __name__ == "__main__":
+    main()
