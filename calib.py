@@ -21,6 +21,7 @@ from train import FEATS, REGIONS, fit
 from config import keep_own_country
 import os
 from sklearn.linear_model import LogisticRegression
+from sklearn.isotonic import IsotonicRegression
 from sklearn.metrics import roc_auc_score
 from get_weather_extra import add_extra
 
@@ -93,16 +94,39 @@ def main():
         share = sum(ys["holdover"][d].sum() for d in others) / max(1.0, sum(ys["fire"][d].sum() for d in others))
         return calibrated("fire", held) * share
 
+    def region_level(t, d):
+        # How "hot" the model thinks a whole region is: logit of its mean predicted chance.
+        # Uses NO labels of that region, so it is fair to use on a held-out region.
+        m = float(np.clip(sig(zs[t][d]).mean(), 1e-6, 1 - 1e-6))
+        return np.full(len(zs[t][d]), np.log(m / (1 - m)))
+
+    def platt_region(t, held):
+        # ALTERNATIVE FIX A: Platt with a third number c * region_level, learned on others.
+        others = [d for d in parts if d != held]
+        X = np.column_stack([np.concatenate([zs[t][d] for d in others]), np.concatenate([region_level(t, d) for d in others])])
+        lr = LogisticRegression(C=1e6, max_iter=1000).fit(X, np.concatenate([ys[t][d] for d in others]))
+        return lr.predict_proba(np.column_stack([zs[t][held], region_level(t, held)]))[:, 1]
+
+    def isotonic(t, held):
+        # ALTERNATIVE FIX B: isotonic regression (a staircase that only goes up) on others.
+        others = [d for d in parts if d != held]
+        iso = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(
+            np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
+        return iso.predict(zs[t][held])
+
     calib = {t: platt(np.concatenate(list(zs[t].values())), np.concatenate(list(ys[t].values()))) for t in zs}
     report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
         res = {}
-        names = ("raw", "calibrated") + (("simple",) if target == "holdover" else ())
+        names = ("raw", "calibrated") + (("simple",) if target == "holdover" else ("platt_region", "isotonic"))
         for name in names:
             p_all = []
             for held in parts:
                 if name == "simple":
                     p_all.append(simple(held))
+                    continue
+                if name in ("platt_region", "isotonic"):
+                    p_all.append((platt_region if name == "platt_region" else isotonic)(target, held))
                     continue
                 p = sig(zs[target][held]) if name == "raw" else calibrated(target, held)
                 if target == "holdover":   # a sleeping fire can never be more likely than any fire
@@ -117,7 +141,8 @@ def main():
         tops = [0.05]
         report[target] = {"brier_lazy": round(brier_lazy, 5), "cells": len(y),
                           "calib_a_b": [round(v, 4) for v in calib[target]]}
-        for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2")):
+        for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2"),
+                             ("platt_region", None), ("isotonic", None)):
             if name not in res:
                 continue
             p = res[name]
@@ -142,7 +167,7 @@ def main():
             report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
                                     "auc_by_region": per, "auc_ci95_by_region": ci, "auc_region_mean": round(float(np.mean(list(per.values()))), 4) if per else None,
                                     "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
-            if rows:
+            if rows and colour:   # alternatives are only reported, not drawn
                 xs, yv, ns = zip(*rows)
                 ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}, AUC {auc:.2f}")
                 tops.append(max(max(xs), max(yv)) * 1.15)
@@ -167,7 +192,7 @@ def main():
     json.dump(model, open("model.json", "w"), indent=1)
     for t, r in report.items():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
-        for name in ("raw", "calibrated", "simple"):
+        for name in ("raw", "calibrated", "simple", "platt_region", "isotonic"):
             if name in r:
                 print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "AUC by region", r[name]["auc_by_region"], "95% CI", r[name]["auc_ci95_by_region"], "mean", r[name]["auc_region_mean"], "bins", r[name]["bins"])
 
