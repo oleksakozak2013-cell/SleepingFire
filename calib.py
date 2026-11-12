@@ -3,9 +3,10 @@ What it does: for every region, trains the model on ALL OTHER regions, predicts 
   held-out region, then sorts the predictions into 10 bins (0-10%, 10-20%, ...).
   In each bin it compares the average predicted chance with the real share of fires.
   If the model is honest, "30%" cells really burn about 30% of the time.
-Input:  results*/cells.csv (same data as train.py). Reads model.json only to print
-  what the live model was trained on. Learns nothing permanent, writes no model.
-Output: results/calibration.png (reliability curve) + Brier scores printed.
+Input:  results*/cells.csv (same data as train.py). Reads model.json and adds only
+  the two calibration numbers per target; the model weights are not touched.
+Output: results/calibration.png (reliability curve, raw vs recalibrated), Brier scores,
+  and the recalibration numbers a, b saved into model.json as fire.calib / holdover.calib.
 Brier score = average of (predicted - real)^2. Lower is better. We compare it with
   a "lazy" forecast that always says the base rate (the share of fires in training).
 Run: python calib.py
@@ -18,13 +19,26 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from train import FEATS, REGIONS, fit
 import os
+from sklearn.linear_model import LogisticRegression
 from get_weather_extra import add_extra
 
 
-def prob(m, df):
-    # Same maths as predict.py: standardise, weighted sum, sigmoid.
+def logit(m, df):
+    # Same maths as predict.py: standardise, weighted sum -> z (before the sigmoid).
     z = (df[FEATS].values - np.array(m["mean"])) / np.array(m["scale"])
-    return 1 / (1 + np.exp(-(z @ np.array(m["coef"]) + m["intercept"])))
+    return z @ np.array(m["coef"]) + m["intercept"]
+
+
+def sig(z):
+    return 1 / (1 + np.exp(-z))
+
+
+def platt(z, y):
+    # RECALIBRATION (Platt scaling): one more tiny logistic regression with ONE input,
+    # the model's own z. It learns two numbers a, b so that sigmoid(a*z + b) matches
+    # how often cells really burned. It keeps the ORDER of cells, only fixes the %.
+    lr = LogisticRegression(C=1e6, max_iter=1000).fit(z.reshape(-1, 1), y)
+    return float(lr.coef_[0][0]), float(lr.intercept_[0])
 
 
 def main():
@@ -34,42 +48,69 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.6))
     bins = np.linspace(0, 1, 11)
     report = {}
+    # 1) Leave one region out: raw z for every held-out cell, fire and holdover.
+    zs = {"fire": {}, "holdover": {}}
+    lazy = {"fire": {}, "holdover": {}}
+    for held in parts:
+        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
+        # Exactly like predict.py: clamp to the 1%..99% range seen in training.
+        q = train[FEATS].quantile([0.01, 0.99])
+        test = parts[held].copy()
+        test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
+        for t in zs:
+            m = fit(train, t)
+            zs[t][held] = logit(m, test)
+            lazy[t][held] = np.full(len(test), m["base_rate"])
+    ys = {t: {d: parts[d][t].values.astype(float) for d in parts} for t in zs}
+
+    def calibrated(t, held):
+        # 2) Honest test of the fix: a, b are learned on the OTHER regions' held-out
+        # predictions, then used on this region (it never helped choose a, b).
+        others = [d for d in parts if d != held]
+        a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
+        return sig(a * zs[t][held] + b)
+
+    calib = {t: platt(np.concatenate(list(zs[t].values())), np.concatenate(list(ys[t].values()))) for t in zs}
+    report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
-        p_all, y_all, lazy_all = [], [], []
-        for held in parts:   # leave one region out
-            train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
-            m = fit(train, target)
-            # Exactly like predict.py: clamp to the 1%..99% range seen in training,
-            # and a sleeping fire can never be more likely than any fire.
-            q = train[FEATS].quantile([0.01, 0.99])
-            test = parts[held].copy()
-            test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
-            p = prob(m, test)
-            if target == "holdover":
-                p = np.minimum(p, prob(fit(train, "fire"), test))
-            p_all.append(p)
-            y_all.append(parts[held][target].values.astype(float))
-            lazy_all.append(np.full(len(parts[held]), m["base_rate"]))
-        p, y, lazy = np.concatenate(p_all), np.concatenate(y_all), np.concatenate(lazy_all)
-        brier, brier_lazy = float(np.mean((p - y) ** 2)), float(np.mean((lazy - y) ** 2))
-        idx = np.clip(np.digitize(p, bins) - 1, 0, 9)
-        rows = []
-        for b in range(10):
-            sel = idx == b
-            if sel.sum() >= 5:   # tiny bins are pure noise, skip them
-                rows.append((p[sel].mean(), y[sel].mean(), int(sel.sum())))
-        report[target] = {"brier": round(brier, 4), "brier_lazy": round(brier_lazy, 4),
-                          "skill": round(1 - brier / brier_lazy, 3), "cells": len(y),
-                          "bins": [(round(a, 3), round(b, 3), n) for a, b, n in rows]}
+        res = {}
+        for name in ("raw", "calibrated"):
+            p_all = []
+            for held in parts:
+                p = sig(zs[target][held]) if name == "raw" else calibrated(target, held)
+                if target == "holdover":   # a sleeping fire can never be more likely than any fire
+                    pf = sig(zs["fire"][held]) if name == "raw" else calibrated("fire", held)
+                    p = np.minimum(p, pf)
+                p_all.append(p)
+            res[name] = np.concatenate(p_all)
+        y = np.concatenate([ys[target][d] for d in parts])
+        lz = np.concatenate([lazy[target][d] for d in parts])
+        brier_lazy = float(np.mean((lz - y) ** 2))
         ax.plot([0, 1], [0, 1], "--", color="grey", label="perfectly honest")
-        if rows:
-            xs, ys, ns = zip(*rows)
-            ax.plot(xs, ys, "o-", color="#d9480f", label="model (unseen region)")
-            for x_, y_, n in rows:
-                ax.annotate(str(n), (x_, y_), textcoords="offset points", xytext=(4, -10), fontsize=7)
-        top = max(0.05, max(max(xs), max(ys)) * 1.15) if rows else 1
+        tops = [0.05]
+        report[target] = {"brier_lazy": round(brier_lazy, 5), "cells": len(y),
+                          "calib_a_b": [round(v, 4) for v in calib[target]]}
+        for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f")):
+            p = res[name]
+            brier = float(np.mean((p - y) ** 2))
+            idx = np.clip(np.digitize(p, bins) - 1, 0, 9)
+            rows = []
+            for b in range(10):
+                sel = idx == b
+                if sel.sum() >= 5:   # tiny bins are pure noise, skip them
+                    rows.append((p[sel].mean(), y[sel].mean(), int(sel.sum())))
+            report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4),
+                                    "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
+            if rows:
+                xs, yv, ns = zip(*rows)
+                ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}")
+                tops.append(max(max(xs), max(yv)) * 1.15)
+                if name == "calibrated":
+                    for x_, y_, n in rows:
+                        ax.annotate(str(n), (x_, y_), textcoords="offset points", xytext=(4, -10), fontsize=7)
+        top = max(tops)
         ax.set_xlim(0, top); ax.set_ylim(0, top)
-        ax.set_title(f"{target}: Brier {brier:.4f} (always-base-rate {brier_lazy:.4f})", fontsize=9)
+        ax.set_title(f"{target} (always-base-rate Brier {brier_lazy:.5f})", fontsize=9)
         ax.set_xlabel("predicted chance"); ax.set_ylabel("real share that burned")
         ax.legend(fontsize=8)
     fig.suptitle("Can we trust the percentages? Train on other regions, test on the held-out one", fontsize=10)
@@ -77,8 +118,16 @@ def main():
     os.makedirs("results", exist_ok=True)
     fig.savefig("results/calibration.png", dpi=120)
     json.dump(report, open("results/calibration.json", "w"), indent=1)
+    # 3) Save a, b (learned on ALL held-out predictions) into model.json; predict.py
+    # applies them. train.py rewrites model.json, so run calib.py again after training.
+    model = json.load(open("model.json"))
+    for t in calib:
+        model[t]["calib"] = report[t]["calib_a_b"]
+    json.dump(model, open("model.json", "w"), indent=1)
     for t, r in report.items():
-        print(t, "Brier", r["brier"], "lazy", r["brier_lazy"], "skill", r["skill"], "bins", r["bins"])
+        print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
+        for name in ("raw", "calibrated"):
+            print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "bins", r[name]["bins"])
 
 
 if __name__ == "__main__":

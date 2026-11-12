@@ -262,6 +262,9 @@ def prob(m, x):
     # Logistic regression by hand: scale each feature like in training,
     # multiply by its weight, add them up (z), then squash z into 0..1 with the sigmoid.
     z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], x, m["mean"], m["scale"]))
+    if "calib" in m:   # honest-percent fix from calib.py (Platt): same order, truer %
+        a, b = m["calib"]
+        z = a * z + b
     return 1 / (1 + math.exp(-z))
 
 

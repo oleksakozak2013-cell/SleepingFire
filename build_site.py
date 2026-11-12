@@ -156,7 +156,7 @@ def texts(st):
              "<li>Found more than 24 h after that strike → <b>sleeping</b>.</li>"
              "<li>Logistic regression on 80,472 square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
              "<li>Honest check: trained on one region, tested on another it never saw (western US ↔ western Canada). AUC 0.70–0.73 for any fire, 0.60–0.65 for sleeping fires (0.5 = guessing). Days without rain before the storm is the strongest sign.</li>"
-             "<li>Can you trust the percentages? Not as exact numbers: on regions it never saw, cells the model calls 10–20% burned 5.5% of the time, and its Brier score (0.0088) is no better than always saying the average. But the order is right: those cells burned 6× more often than the 0–10% ones. So the colours show where risk is higher, not an exact chance (calib.py).</li>"
+             "<li>Can you trust the percentages? The raw model overstated them about 2× on regions it never saw. So calib.py adds a small correction (Platt scaling: two numbers learned on held-out regions) that keeps the order of cells and only fixes the %. Tested honestly on each unseen region, cells now marked 0–10% average 0.9% and really burned 0.9% of the time, and the Brier score (0.00871) beats always saying the average (0.00879) — a small win, not a big one. High percentages are still rare and still too high, so read the colours as “where risk is higher”, not as an exact chance.</li>"
              "<li>Risk squares are smoothed into zones and cut by the coastline — the sea does not burn.</li>",
         ab_f_t="What makes a strike fall asleep",
         ab_f="<li>Rain during the storm → <b>lower</b> risk</li><li>Rough mountain terrain (forest) → <b>higher</b></li>"
@@ -238,7 +238,7 @@ def texts(st):
              "<li>Знайдена пізніше ніж за 24 год після удару → <b>спляча</b>.</li>"
              "<li>Логістична регресія на 80 472 «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
              "<li>Чесна перевірка: вчимо на одному регіоні, міряємо на іншому, якого модель не бачила (захід США ↔ захід Канади). AUC 0,70–0,73 для будь-якої пожежі, 0,60–0,65 для сплячої (0,5 — вгадування). Найсильніша ознака — скільки днів не було дощу до грози.</li>"
-             "<li>Чи вірити відсоткам? Як точним числам — ні: на регіонах, яких модель не бачила, клітинки з її «10–20%» горіли в 5,5% випадків, а оцінка Браєра (0,0088) не краща, ніж завжди казати середнє. Але порядок правильний: ці клітинки горіли в 6 разів частіше за «0–10%». Тож кольори показують, де ризик вищий, а не точний шанс (calib.py).</li>"
+             "<li>Чи вірити відсоткам? Сира модель на регіонах, яких не бачила, завищувала їх приблизно вдвічі. Тому calib.py додає малу поправку (Platt: два числа, підібрані на відкладених регіонах) — порядок клітинок той самий, змінюються лише відсотки. Чесна перевірка на кожному небаченому регіоні: клітинки «0–10%» тепер у середньому 0,9% і справді горіли в 0,9% випадків, а оцінка Браєра (0,00871) трохи краща, ніж завжди казати середнє (0,00879) — малий виграш, не великий. Високі відсотки досі рідкі й досі завищені, тож кольори — це «де ризик вищий», а не точний шанс.</li>"
              "<li>Квадрати ризику згладжуємо в зони й обрізаємо берегом — море не горить.</li>",
         ab_f_t="Що змушує удар «заснути»",
         ab_f="<li>Дощ під час грози → ризик <b>нижчий</b></li><li>Гори з лісом → <b>вищий</b></li>"
