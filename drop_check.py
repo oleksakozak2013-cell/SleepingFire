@@ -19,10 +19,10 @@ from get_weather_extra import add_extra
 from calib import logit, sig, platt
 
 VARIANTS = {
-    "fire": {"now": [], "-log_flashes": ["log_flashes"], "-vpd_after": ["vpd_after"],
-             "-both": ["log_flashes", "vpd_after"]},
-    "holdover": {"now": [], "-log_flashes": ["log_flashes"], "-wind_after": ["wind_after"],
-                 "-both": ["log_flashes", "wind_after"]},
+    # log_flashes is already gone from both models (13.11), so the list is about what is left.
+    "fire": {"now": [], "-vpd_after": ["vpd_after"]},
+    "holdover": {"now": [], "-wind_after": ["wind_after"], "-log_energy": ["log_energy"],
+                 "-both": ["wind_after", "log_energy"]},
 }
 
 
