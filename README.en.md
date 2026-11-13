@@ -48,6 +48,9 @@ lightning fire and **0.694** for a sleeping (holdover) fire. 0.5 = guessing, 1.0
 What AUC means in one picture: `results/auc_explained.png` (`python explain_auc.py`) —
 take a pair of cells, one burned and one did not; the model picks the more dangerous one
 correctly in about 7 of 10 pairs.
+What zone lift means in one picture: `results/lift_explained.png` (`python explain_lift.py`) —
+the western US as 100 cells: x2 zones cover about a tenth of the land, yet hold roughly
+four times more lightning fires than random zones would (numbers from `results/lift_boot.csv`).
 
 ## Data (all open, no registration)
 
