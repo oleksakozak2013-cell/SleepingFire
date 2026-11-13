@@ -39,6 +39,39 @@ def thin():
             out.append([list(REGIONS[r][0]), None, True])   # no check yet: other warnings cover it
     return out
 
+IMP_NAMES = {  # feature -> (English, Ukrainian) in plain words
+    "rhmin_after": ("dry air after the strike", "сухе повітря після удару"),
+    "dry_days": ("dry days before the storm", "сухі дні перед грозою"),
+    "relief_m": ("hilly ground", "горбиста місцевість"),
+    "rain_storm_mm": ("rain during the storm", "дощ під час грози"),
+    "log_energy": ("lightning energy", "енергія блискавок"),
+    "wind_after": ("wind after the strike", "вітер після удару"),
+    "soil_before": ("soil moisture before the storm", "вологість ґрунту перед грозою"),
+    "tmax_after": ("heat after the strike", "спека після удару"),
+    "vpd_after": ("air thirst (VPD) after the strike", "спрага повітря (VPD) після удару"),
+}
+
+
+def imp_text():
+    """One sentence per language from results/feat_importance.csv (feat_importance.py):
+    the 3 features whose shuffling hurts the sleeping-fire AUC most. Never typed by hand."""
+    f = os.path.join("results", "feat_importance.csv")
+    if not os.path.exists(f):
+        return {"en": "", "uk": ""}
+    import csv
+    rows = sorted((r for r in csv.DictReader(open(f, encoding="utf-8")) if r["target"] == "holdover"),
+                  key=lambda r: -float(r["auc_drop_mean"]))[:3]
+    if not rows:
+        return {"en": "", "uk": ""}
+    nm = lambda r, i: IMP_NAMES.get(r["feature"], (r["feature"], r["feature"]))[i]
+    d = lambda r, sep: f"{float(r['auc_drop_mean']):.3f}".replace(".", sep)
+    top = rows[0]
+    return {
+        "en": "What matters most? Shuffle one factor inside a region the model never saw and see how much the AUC drops (feat_importance.py): for sleeping fires the biggest drop is " + nm(top, 0) + " (−" + d(top, ".") + "), then " + ", ".join(nm(r, 0) + " (−" + d(r, ".") + ")" for r in rows[1:]) + ".",
+        "uk": "Що найважливіше? Перемішуємо один чинник у регіоні, якого модель не бачила, і дивимось, наскільки падає AUC (feat_importance.py): для сплячих пожеж найбільше падіння дає " + nm(top, 1) + " (−" + d(top, ",") + "), далі " + ", ".join(nm(r, 1) + " (−" + d(r, ",") + ")" for r in rows[1:]) + ".",
+    }
+
+
 import requests
 
 OUT = os.path.join("site", "web")
@@ -201,6 +234,7 @@ def texts(st):
     # Day-by-day AUC (western US) comes from day_auc.py (results/day_auc.csv), never typed by hand.
     day_txt = day_auc_text()
     strict_txt = strict_text()
+    imp_txt = imp_text()
     uk_n = f"{c['n']} " + ("вогонь" if c["n"] % 10 == 1 and c["n"] % 100 != 11 else "вогні" if 2 <= c["n"] % 10 <= 4 and not 12 <= c["n"] % 100 <= 14 else "вогнів")
     en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
              f"1–12 days after the lightning (fastest: {c['fast']} h). "
@@ -278,6 +312,7 @@ def texts(st):
              "<li>Logistic regression on " + sd_en + " square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
              "<li>Honest check: trained on the other regions, tested on one it never saw (leave-one-region-out). AUC inside each region, any fire: " + en_auc + ". In brackets: 95% bootstrap range, so differences of 0.01 between model versions are noise. 0.5 = guessing. Days without rain before the storm is the strongest sign. Eastern Canada is weaker because it is wet and flat (2 dry days before a storm vs 9 in the west, relief 90 m vs 390 m), so the two strongest signs say little there, and only 22 storm cells there led to a fire, so its number is noisy. US land inside the eastern Canada box is left out: its fires are not in the Canadian fire base.</li>"
              "<li>" + day_txt["en"] + "</li>"
+             + ("<li>" + imp_txt["en"] + "</li>" if imp_txt["en"] else "")
              + ("<li>" + strict_txt["en"] + "</li>" if strict_txt["en"] else "") +
              "<li>Can you trust the percentages? The raw model overstated them about 2× on regions it never saw. So calib.py adds a small correction (Platt scaling: two numbers learned on held-out regions) that keeps the order of cells and only fixes the %. Tested honestly on each unseen region, cells now marked 0–10% average " + pc(cal_vals['lo_f'], '.') + "% and really burned " + pc(cal_vals['lo_b'], '.') + "% of the time, and the Brier score (" + br(cal_vals['brier'], '.') + ") beats always saying the average (" + br(cal_vals['lazy'], '.') + ") — a small win, not a big one. High percentages are still rare and still too high, so read the colours as “where risk is higher”, not as an exact chance. The 10–20% group was checked on only " + str(cal_vals['n']) + " cells: " + str(cal_vals['west']) + " of them are from the western US in mid-July 2024 (" + str(cal_vals['days']) + " days, 5 days give " + str(cal_vals['top5']) + "%), with " + f"{cal_vals['strikes']:.1f}" + "× more strikes and " + str(cal_vals['dry']) + " dry days before the storm instead of " + str(cal_vals['dry_all']) + "; " + str(cal_vals['burned']) + " of them burned (" + pc(cal_vals['share'], '.') + "%). It is not one or two odd days: dropping any one of the 5 busiest days still leaves " + pc(cal_vals['drop_lo'], '.') + "–" + pc(cal_vals['drop_hi'], '.') + "% burned against a forecast of about " + pc(cal_vals['fc_bin'], '.') + "%. But all these cells come from " + ("one month of one season" if cal_vals['months'] == 1 else str(cal_vals['months']) + " months") + ", so the high percentages are tested on a single season only.</li>"
              "<li>Risk squares are smoothed into zones and cut by the coastline — the sea does not burn. Levels count from the average of the same region (×2 = twice as risky as a usual struck square there), because with one average for all regions almost the whole western US turned yellow; now ×2 covers about 12% of struck land in the West and Canada and holds about 3–4× more sleeping fires than its share of area (own_base.py, zone_threshold_blur.py). Not luck: resampling storm days 1000 times keeps that lift between 2.5× and 4.3× in the West and 2.3× and 4.8× in Canada (95% interval, lift_boot.py); in eastern Canada (19 sleeping fires) it is not proven — the interval goes below 1×; the eastern US (3 sleeping fires) is too small to judge.</li>",
@@ -363,6 +398,7 @@ def texts(st):
              "<li>Логістична регресія на " + sd_uk + " «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
              "<li>Чесна перевірка: вчимо на інших регіонах, міряємо на тому, якого модель не бачила. AUC усередині кожного регіону, будь-яка пожежа: " + uk_auc + ". У дужках — 95% межі бутстрепу, тож різниці 0,01 між версіями моделі — шум. 0,5 — вгадування. Найсильніша ознака — скільки днів не було дощу до грози. Схід Канади слабший, бо там волого й рівно (2 сухі дні до грози проти 9 на заході, перепад висот 90 м проти 390 м) — дві найсильніші ознаки там майже нічого не кажуть, а клітинок з пожежею лише 22, тож цифра шумна. Землю США в рамці сходу Канади відкинуто: її пожеж нема в канадській базі.</li>"
              "<li>" + day_txt["uk"] + "</li>"
+             + ("<li>" + imp_txt["uk"] + "</li>" if imp_txt["uk"] else "")
              + ("<li>" + strict_txt["uk"] + "</li>" if strict_txt["uk"] else "") +
              "<li>Чи вірити відсоткам? Сира модель на регіонах, яких не бачила, завищувала їх приблизно вдвічі. Тому calib.py додає малу поправку (Platt: два числа, підібрані на відкладених регіонах) — порядок клітинок той самий, змінюються лише відсотки. Чесна перевірка на кожному небаченому регіоні: клітинки «0–10%» тепер у середньому " + pc(cal_vals['lo_f'], ',') + "% і справді горіли в " + pc(cal_vals['lo_b'], ',') + "% випадків, а оцінка Браєра (" + br(cal_vals['brier'], ',') + ") трохи краща, ніж завжди казати середнє (" + br(cal_vals['lazy'], ',') + ") — малий виграш, не великий. Високі відсотки досі рідкі й досі завищені, тож кольори — це «де ризик вищий», а не точний шанс. Групу «10–20%» перевірено лише на " + str(cal_vals['n']) + " клітинках: " + str(cal_vals['west']) + " із них — захід США в середині липня 2024 (" + str(cal_vals['days']) + " днів, 5 днів дають " + str(cal_vals['top5']) + "%), там у " + f"{cal_vals['strikes']:.1f}".replace('.', ',') + " раза більше ударів і " + str(cal_vals['dry']) + " сухих днів до грози замість " + str(cal_vals['dry_all']) + "; згоріло " + str(cal_vals['burned']) + " з них (" + pc(cal_vals['share'], ',') + "%). Це не один-два дивні дні: якщо прибрати будь-який із 5 найбільших днів, горить " + pc(cal_vals['drop_lo'], ',') + "–" + pc(cal_vals['drop_hi'], ',') + "% проти прогнозу близько " + pc(cal_vals['fc_bin'], ',') + "%. Але всі ці клітинки — " + ("один місяць одного сезону" if cal_vals['months'] == 1 else str(cal_vals['months']) + " міс.") + ", тож високі відсотки перевірені лише на одному сезоні.</li>"
              "<li>Квадрати ризику згладжуємо в зони й обрізаємо берегом — море не горить. Рівні рахуємо від середнього того самого регіону (×2 — удвічі ризикованіше за звичайний квадрат з ударом там), бо з одним середнім на всіх майже весь захід США ставав жовтим; тепер ×2 займає близько 12% землі з ударами на заході й у Канаді й має приблизно в 3–4 рази більше сплячих пожеж, ніж його частка площі (own_base.py, zone_threshold_blur.py). Це не випадковість: якщо 1000 разів перевибрати дні гроз, підсилення лишається від 2,5× до 4,3× на заході й від 2,3× до 4,8× у Канаді (95% інтервал, lift_boot.py); на сході Канади (19 сплячих пожеж) не доведено — інтервал опускається нижче 1×; схід США (3 сплячі пожежі) замалий, щоб судити.</li>",
@@ -519,10 +555,14 @@ def about():
     f = os.path.join("results_west", "delays.png")
     if os.path.exists(f):
         img = f'<img class="fig" alt="" src="data:image/png;base64,{base64.b64encode(open(f, "rb").read()).decode()}">'
+    imp_img = ""
+    f = os.path.join("results", "feat_importance.png")
+    if os.path.exists(f):
+        imp_img = f'<img class="fig" alt="Feature importance" src="data:image/png;base64,{base64.b64encode(open(f, "rb").read()).decode()}">'
     body = f"""<main class="wrap"><h1 data-t="ab_t" style="font-size:36px"></h1>
 <h2 data-t="ab_what_t"></h2><p data-t="ab_what"></p>{img}
 <h2 data-t="ab_data_t"></h2><ul data-t="ab_data"></ul>
-<h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul>
+<h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul>{imp_img}
 <h2 data-t="ab_f_t"></h2><ul data-t="ab_f"></ul>
 <h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
 <h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>"""

@@ -116,6 +116,12 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
 4. Logistic regression: which factors raise the risk of any fire and of a sleeping fire.
    Quality is measured between regions: train on the others, test on a region the
    model has never seen (AUC); `calib.py` then corrects the percentages (Platt scaling).
+5. What matters most (`feat_importance.py`): in a region the model never saw, shuffle
+   one feature and see how much the AUC drops. For sleeping fires the most important is
+   **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)
+   and hilly ground (−0.021).
+
+![Feature importance](results/feat_importance.png)
 
 ## Current numbers (12.11.2026) — and where each comes from
 
