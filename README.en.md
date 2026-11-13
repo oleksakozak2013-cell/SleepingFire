@@ -2,6 +2,8 @@
 
 *Українська версія — [README.md](README.md).*
 
+![Summary](results/summary.png)
+
 **Question:** why do some lightning-caused wildfires flare up not right away but days
 after the storm, and can we tell in advance which lightning strikes have "fallen asleep"
 in the ground?
