@@ -44,7 +44,7 @@ region's base chance), `model.json` (the trained model itself).
 
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
 other regions and tested on a region the model never saw, AUC is **0.715** for any
-lightning fire and **0.685** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
+lightning fire and **0.694** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
 
 ## Data (all open, no registration)
 
@@ -129,10 +129,10 @@ These are the same numbers as on the website (the "About" page reads them from
 | Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
 | Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `analyze.py` → `results_*/summary.txt` |
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
-| AUC for any fire, region the model never saw | western USA **0.741** (0.723–0.760), western Canada **0.764** (0.734–0.791), eastern Canada **0.653** (0.551–0.747), eastern USA **0.702** (0.563–0.822) — only 12 fires, noisy; mean **0.715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
-| AUC for a sleeping fire, same way | 0.707 / 0.711 / 0.639 / 0.684; mean **0.685** | `calib.py` → `holdover.raw.auc_by_region` |
-| Brier for any fire (after Platt correction) | 0.00916 vs "always the average" 0.00928 (skill +0.013) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
-| Brier for a sleeping fire | 0.00334 vs 0.00332 (skill −0.003 — the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
+| AUC for any fire, region the model never saw | western USA **0.743** (0.725–0.761), western Canada **0.764** (0.734–0.791), eastern Canada **0.651** (0.553–0.748), eastern USA **0.701** (0.562–0.820) — only 12 fires, noisy; mean **0.715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.714 / 0.713 / 0.644 / 0.704; mean **0.694** | `calib.py` → `holdover.raw.auc_by_region` |
+| Brier for any fire (after Platt correction) | 0.00381 vs "always the average" 0.00391 (skill +0.027) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
+| Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
 
 AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,

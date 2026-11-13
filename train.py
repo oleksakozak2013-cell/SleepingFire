@@ -33,7 +33,10 @@ FEATS = BASE + EXTRA   # all features we collect (the clamp range lo/hi covers a
 # any fire: without elevation the same (0.6994 vs 0.6993) -> drop it, simpler is better;
 # sleeping fire: without elevation, max heat and air dryness AFTER the strike it is better
 # (0.6586 vs 0.6420) - those three only added noise for this rarer target.
-DROP = {"fire": ["elev_m"], "holdover": ["elev_m", "tmax_after", "vpd_after"]}
+# drop_check.py 13.11: the flash COUNT adds nothing once lightning energy is known
+# (AUC changes <= 0.003 in the west and Canada, Brier skill same or better) -> dropped from both.
+# vpd_after (fire) and wind_after (holdover) stay: without them Canada / east Canada get worse.
+DROP = {"fire": ["elev_m", "log_flashes"], "holdover": ["elev_m", "tmax_after", "vpd_after", "log_flashes"]}
 FEATS_FOR = {t: [f for f in FEATS if f not in d] for t, d in DROP.items()}
 FEATS_FIRE, FEATS_HOLD = FEATS_FOR["fire"], FEATS_FOR["holdover"]
 
