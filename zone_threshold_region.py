@@ -34,6 +34,9 @@ def main():
         # x4 rule, but with area matched: per region, same area as x4 -> fair comparison
         a4 = (p >= 4 * BASE).mean()
         rules += [("period_area_as_x4", round(a4 * 100, 1), share_all <= a4)]
+        # own-region base: mean predicted chance of THIS region (predictions only, no answers)
+        own = p.mean()
+        rules += [("x_own_base", L, p >= L * own) for L in (2, 4)]
         for kind, v, inz in rules:
             for target in ("holdover", "fire"):
                 y = ys[target][held]
