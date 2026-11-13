@@ -8,6 +8,7 @@ What it does: takes the same leave-one-region-out predictions as zone_threshold.
     caught = share of real sleeping fires inside the zone
     lift   = caught / area   (> 1 means the zone is better than chance)
   "cells" = the direct cut, "blur" = what the map really shows.
+  Levels are counted from the region's own average chance (own_base.json), as on the map.
 Input:  results*/cells.csv, model.json. Nothing is written to model.json.
 Output: results/zone_threshold_blur.csv
 Run: python zone_threshold_blur.py
@@ -20,10 +21,10 @@ import zones
 from zone_threshold import loo, BASE
 
 
-def map_levels(df, hold, min_km2=zones.MIN_ZONE_KM2, sigma=zones.SIGMA):
+def map_levels(df, hold, min_km2=zones.MIN_ZONE_KM2, sigma=zones.SIGMA, base=BASE):
     """Zone level of every cell, as the map would draw it (one build per storm day)."""
     cells = pd.DataFrame(dict(cx=df.cx.values, cy=df.cy.values, lon=df.cx.values / 10 + .05, lat=df.cy.values / 10 + .05,
-                              ratio=hold / BASE, hold=hold, fire=hold, n=df.n.values,
+                              ratio=hold / base, hold=hold, fire=hold, n=df.n.values,
                               rain=df.rain_storm_mm.values, tmax=df.tmax_after.values, elev=0,
                               last=df.t_mid.astype(str).values, trained=True, weather=True))
     level = np.zeros(len(cells))
@@ -51,12 +52,14 @@ def main():
       y = ys["holdover"][held]
       for model in ("simple", "holdover"):  # simple = what the map draws; holdover = own model
         hold = P[held][model]
+        # the map counts levels from the region's own average (own_base.json, simple model)
+        base = zones.OWN.get(held[len("results_"):], BASE)
         for sg in sigmas:
           for mk in sizes:
-            lv, zpd = map_levels(df, hold, mk, sg)
+            lv, zpd = map_levels(df, hold, mk, sg, base)
             first = mk == sizes[0] and sg == sigmas[0]
             for L in zones.LEVELS:
-                ways = (("cells", hold >= L * BASE), ("blur", lv >= L)) if first else (("blur", lv >= L),)
+                ways = (("cells", hold >= L * base), ("blur", lv >= L)) if first else (("blur", lv >= L),)
                 for how, inz in ways:
                     area = inz.mean()
                     caught = y[inz].sum() / y.sum() if y.sum() else np.nan

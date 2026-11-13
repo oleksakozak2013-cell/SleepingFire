@@ -3,7 +3,8 @@ What it does: turns many 10 km risk squares into smooth zones a person can read
   ("check this valley first"), like isobars on a weather map.
 Input:  cells with risk (from predict.py / the demo storm), land mask (land.py).
 Output: site/data/zones_*.json, fires_demo.json, flashes_demo.json, stats.json for the map.
-Zone levels: x1, x2, x4, x8 = how many times the risk is above average.
+Zone levels: x2, x4, x8 = how many times the risk is above the average of the SAME region
+  (own_base.json from own_base.py; x1 was dropped 13.11: it covered 69% of the western US).
 
 Крок 8. Зони ризику замість квадратів 10 км.
 
@@ -13,7 +14,7 @@ Zone levels: x1, x2, x4, x8 = how many times the risk is above average.
 2. Згладжуємо «нормованою згорткою»: порожні місця не тягнуть ризик донизу, а межа зони
    проходить там, де справді були удари.
 3. Обрізаємо морем (маска суходолу) — море не горить.
-4. Ізолінії ×1, ×2, ×4, ×8 (як на мапах погоди) → багатокутники.
+4. Ізолінії ×2, ×4, ×8 (від середнього СВОГО регіону, own_base.json) (як на мапах погоди) → багатокутники.
 5. Для кожної зони рахуємо точні дані: площа, удари, дощ, спека, висота, останній удар,
    скільки справжніх пожеж потім у ній спалахнуло (для демо).
 
@@ -35,7 +36,24 @@ from config import DATA, HOLDOVER_HOURS
 
 BASE = json.load(open("model.json"))["holdover"]["base_rate"]
 FIRE_BASE = json.load(open("model.json"))["fire"]["base_rate"]
-LEVELS = [1, 2, 4, 8]
+LEVELS = [2, 4, 8]
+# Own-region base: x2 = twice the average chance of a struck cell in THIS region (own_base.py).
+OWN = json.load(open("own_base.json")) if os.path.exists("own_base.json") else {}
+ORDER = ["west", "canada", "canada_east", "east_us", "alaska"]  # first matching box wins
+
+
+def own_base(lon, lat):
+    """Base rate for every cell: the average of its own region, else the global one."""
+    from config import REGIONS
+    b = np.full(len(lon), OWN.get("_global", BASE))
+    done = np.zeros(len(lon), bool)
+    for r in ORDER:
+        if r not in OWN or r not in REGIONS:
+            continue
+        W, S, E, N = REGIONS[r][0]
+        m = ~done & (lon >= W) & (lon < E) & (lat >= S) & (lat < N)
+        b[m], done[m] = OWN[r], True
+    return b
 NAMES = {1: "elevated", 2: "high", 4: "very high", 8: "extreme"}
 STEP = 0.05          # сітка зон (половина клітинки моделі): плавніші межі
 OUT = os.path.join("site", "data")
@@ -51,7 +69,10 @@ def load_cells(path):
                          ratio=q["holdover"] / BASE, hold=q["holdover"], fire=q["fire"], n=q["n"],
                          rain=q["rain"], tmax=q["tmax"], elev=q["elev"], last=q["last"], trained=q.get("trained", True),
                          weather=q.get("weather", True)))
-    return pd.DataFrame(rows), gj["properties"]
+    df = pd.DataFrame(rows)
+    if len(df):
+        df["ratio"] = df.hold / own_base(df.lon.values, df.lat.values)
+    return df, gj["properties"]
 
 
 def rings_to_polys(rings):
