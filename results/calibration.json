@@ -7,6 +7,10 @@
    0.789
   ],
   "raw": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00377,
    "skill": 0.035,
    "auc": 0.8831,
@@ -54,6 +58,10 @@
    ]
   },
   "calibrated": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00381,
    "skill": 0.0265,
    "auc": 0.8425,
@@ -221,6 +229,10 @@
    }
   },
   "platt_region": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00378,
    "skill": 0.0327,
    "auc": 0.8845,
@@ -273,6 +285,10 @@
    ]
   },
   "isotonic": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00378,
    "skill": 0.0328,
    "auc": 0.8285,
@@ -320,6 +336,10 @@
    ]
   },
   "capped": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00379,
    "skill": 0.0309,
    "auc": 0.8425,
@@ -362,6 +382,10 @@
    ]
   },
   "platt_sq": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00378,
    "skill": 0.0327,
    "auc": 0.8477,
@@ -417,6 +441,10 @@
    -0.1459
   ],
   "raw": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00137,
    "skill": 0.0095,
    "auc": 0.8386,
@@ -459,6 +487,10 @@
    ]
   },
   "calibrated": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00137,
    "skill": 0.0089,
    "auc": 0.8067,
@@ -496,6 +528,10 @@
    ]
   },
   "simple": {
+   "auc_few_fires": [
+    "results_canada_east",
+    "results_east_us"
+   ],
    "brier": 0.00137,
    "skill": 0.0101,
    "auc": 0.8178,

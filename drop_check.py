@@ -18,6 +18,10 @@ from config import keep_own_country
 from get_weather_extra import add_extra
 from calib import logit, sig, platt
 
+# A region's AUC with only a handful of fires is noise (east US had 3 holdover fires):
+# below this many fires we write "n<30" instead of a number that looks precise.
+MIN_FIRES = 30
+
 VARIANTS = {
     # log_flashes is already gone from both models (13.11), so the list is about what is left.
     "fire": {"now": [], "-vpd_after": ["vpd_after"]},
@@ -44,8 +48,11 @@ def main():
                 m = fit(train, t, feats)
                 a, b = platt(logit(m, train), train[t].values)
                 z = logit(m, test)
-                if 0 < y.sum() < len(y):
-                    row["auc_" + held.replace("results_", "")] = round(float(roc_auc_score(y, z)), 4)
+                key = "auc_" + held.replace("results_", "")
+                if MIN_FIRES <= y.sum() < len(y):
+                    row[key] = round(float(roc_auc_score(y, z)), 4)
+                else:
+                    row[key] = f"n<{MIN_FIRES}"
                 ys.append(y)
                 ps.append(sig(a * z + b))
             y, p = np.concatenate(ys), np.concatenate(ps)

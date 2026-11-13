@@ -222,7 +222,10 @@ def main():
                 sel = idx == b
                 if sel.sum() >= 5:   # tiny bins are pure noise, skip them
                     rows.append((p[sel].mean(), y[sel].mean(), int(sel.sum())))
-            report[target][name] = {"brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
+            # Regions with < 30 fires: the AUC is still stored (README cites it with a warning),
+            # but listed in "auc_few_fires" so nobody reads it as a solid number.
+            few = [d for d in parts if 0 < ys[target][d].sum() < 30]
+            report[target][name] = {"auc_few_fires": few, "brier": round(brier, 5), "skill": round(1 - brier / brier_lazy, 4), "auc": round(auc, 4),
                                     "auc_by_region": per, "auc_ci95_by_region": ci, "auc_region_mean": round(float(np.mean(list(per.values()))), 4) if per else None,
                                     "bins": [(round(a, 4), round(b, 4), n) for a, b, n in rows]}
             if target == "fire" and name == "calibrated":
@@ -294,7 +297,7 @@ def main():
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
         for name in ("raw", "calibrated", "simple", "platt_region", "isotonic", "capped", "platt_sq"):
             if name in r:
-                print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "AUC by region", r[name]["auc_by_region"], "95% CI", r[name]["auc_ci95_by_region"], "mean", r[name]["auc_region_mean"], "bins", r[name]["bins"])
+                print("  ", name, "Brier", r[name]["brier"], "skill", r[name]["skill"], "AUC", r[name]["auc"], "AUC by region", r[name]["auc_by_region"], "n<30 (noise):", r[name].get("auc_few_fires"), "95% CI", r[name]["auc_ci95_by_region"], "mean", r[name]["auc_region_mean"], "bins", r[name]["bins"])
 
 
 if __name__ == "__main__":
