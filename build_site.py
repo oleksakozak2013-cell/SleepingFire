@@ -350,7 +350,7 @@ FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidd
 
 COMMON_JS = r"""
 const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'demo',
-  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:false,storm:true,caught:true,min:1};
+  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:false,storm:true,caught:true,min:2};
 function S(){let s={};try{s=JSON.parse(localStorage.getItem('sf_settings')||'{}')}catch(e){}return Object.assign({},DEF,s)}
 function save(s){try{localStorage.setItem('sf_settings',JSON.stringify(s))}catch(e){}}
 const ST=S();

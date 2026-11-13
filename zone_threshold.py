@@ -6,7 +6,7 @@ What it does: leave-one-region-out, exactly like calib.py (train on the other re
     caught = share of real fires that were inside the zone
   A zone is useful only if caught > area (lift = caught / area > 1).
   Thresholds checked:
-    - zones.py levels: sleeping-fire chance >= 1x, 2x, 4x, 8x the base rate
+    - zones.py levels: sleeping-fire chance >= 1x, 2x, 4x, 8x, 16x the base rate
     - plain percents: sleeping-fire and any-fire chance >= 1, 2, 5, 10 %
 Note: zones.py also blurs the field a little; this check uses cells directly.
 Input:  results*/cells.csv, model.json (base rate only). Nothing is written to model.json.
@@ -43,7 +43,7 @@ def main():
         a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
         return sig(a * zs[t][held] + b)
 
-    tests = [("holdover", "x_base", L, L * BASE) for L in (1, 2, 4, 8)]
+    tests = [("holdover", "x_base", L, L * BASE) for L in (1, 2, 4, 8, 16)]
     tests += [(t, "percent", v, v / 100) for t in ("holdover", "fire") for v in (1, 2, 5, 10)]
     rows = []
     for held in parts:
