@@ -121,6 +121,10 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)
    and hilly ground (−0.021).
 
+6. Map zones (`zones.py`): levels ×2, ×4, ×8 of the average risk of the region **itself**
+   (`own_base.json`), smoothly blurred. How much more often a zone catches fires than its
+   share of the area (lift), with a 95 % interval — `lift_boot.py` → `results/lift_boot.csv`.
+
 ![Feature importance](results/feat_importance.png)
 
 ## Current numbers (12.11.2026) — and where each comes from
@@ -152,10 +156,14 @@ but its exact percentages are not reliable.
 - ERA5 is a ~25 km grid, it smooths out small local downpours.
 - Eastern Canada has only 22 cells with a fire, so its AUC is noisy (wide bracket);
   it is also wetter and flatter, so the strongest western signals (dry days, relief) barely work there.
+- Data covers only one storm season (15–25 July 2024): whether the percentages hold in
+  another season is not tested yet.
 - Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
 
 ## What next
 
 - Add fuel type (forest / grass / shrub) from an open land-cover raster.
-- Test on more regions (eastern USA is downloading) and score outside trained regions honestly.
-- Compare "caught live" fires (NASA FIRMS inside risk zones) with chance after two weeks of history.
+- Download a second month (August 2024) and check that the percentages hold in another season.
+- Score outside trained regions honestly (a separate layer: "the model is not tested here").
+- After two weeks of history, compare "caught live" fires (NASA FIRMS inside risk zones)
+  with chance.
