@@ -87,9 +87,10 @@ def in_poly(pts, outer, holes):
 
 
 MIN_ZONE_KM2 = 30                               # zones smaller than this are dropped as noise
+SIGMA = 0.6                                     # blur width in grid nodes (0.05 deg); 0.6 keeps the lift of small sleeping-fire spots (zone_threshold_blur.py 13.11), 1.3 washed them out
 
 
-def build(cells, min_km2=MIN_ZONE_KM2):
+def build(cells, min_km2=MIN_ZONE_KM2, sigma=SIGMA):
     """Зони з клітинок. Повертає список зон (GeoJSON-ознаки) і рівень зони для кожної клітинки."""
     W, S = cells.lon.min() - .5, cells.lat.min() - .5
     E, N = cells.lon.max() + .5, cells.lat.max() + .5
@@ -101,8 +102,8 @@ def build(cells, min_km2=MIN_ZONE_KM2):
         has[i0:i0 + 2, j0:j0 + 2] = 1
     # Normalised blur: blur the risk AND the "has a strike" mask, then divide.
     # So empty places do not pull the risk down, and the zone edge stays near real strikes.
-    sm_has = gaussian_filter(has, 1.3)
-    field = gaussian_filter(val, 1.3) / np.maximum(sm_has, 1e-9)
+    sm_has = gaussian_filter(has, sigma)
+    field = gaussian_filter(val, sigma) / np.maximum(sm_has, 1e-9)
     field[sm_has < .2] = 0                      # далеко від ударів — не зона
     iy, ix = np.nonzero(field)                  # море не горить; перевіряємо лише вузли біля ударів (швидко й для всієї Америки)
     pts = np.c_[xs[ix], ys[iy]]
