@@ -2,6 +2,7 @@
 
 Input:  results_west/stats.json   (analyze.py: flashes, fires, sleeping, median hours asleep)
         results/calibration.json  (calib.py: square-days checked, AUC per region with 95% range)
+        results/day_auc.csv       (day_auc.py: AUC for each storm day, western US; about.html only)
         site/web/index.html, site/web/about.html (built by build_site.py)
 Output: "OK" and exit 0, or a list of missing numbers and exit 1.
 
@@ -51,6 +52,13 @@ def main():
             for f in forms:
                 if f not in text:
                     bad.append(f"{page}: {name} — '{f}' not found")
+    # The day-by-day sentence lives only on about.html; it must be rebuilt from day_auc.csv.
+    sys.path.insert(0, HERE)
+    from build_site import day_auc_text
+    about = open(os.path.join(folder, "about.html"), encoding="utf-8").read()
+    for lang, sent in day_auc_text().items():
+        if sent not in about:
+            bad.append(f"about.html: day-by-day AUC sentence ({lang}) differs from results/day_auc.csv")
     if bad:
         print("FAIL: site numbers differ from result files")
         print("\n".join(bad))
