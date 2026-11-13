@@ -5,7 +5,8 @@ What it does:
   2. Runs test_predict.py      (model.json is complete and sensible, no network).
   3. Runs test_site_numbers.py (numbers on the website match the result files).
   4. Runs test_readme_numbers.py (AUC in README.md / README.en.md match calibration.json).
-  5. Runs summary_png.py       (redraws results/summary.png from the json files;
+  5. Runs test_zones.py       (zone x2 lift > 1 and top-15 % area in western US, ~4 min).
+  6. Runs summary_png.py       (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Output: one line per check and a summary "N of N OK".
 Exit code: 0 if everything passed, 1 if anything failed.
@@ -22,7 +23,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
     sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py",
+TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
          "summary_png.py"]
 
 
@@ -39,7 +40,7 @@ def check_compile():
 
 
 def check_test(name):
-    """Steps 2-5: run a script; it passes if its exit code is 0."""
+    """Steps 2-6: run a script; it passes if its exit code is 0."""
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     r = subprocess.run([sys.executable, name], cwd=HERE, capture_output=True,
                        text=True, encoding="utf-8", errors="replace", env=env)
