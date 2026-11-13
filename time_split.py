@@ -7,6 +7,11 @@ Our storms are only 15-25 July 2024. Here the days are split in two halves:
 If the AUC (how well burned cells are ranked above unburned ones; 0.5 = coin toss)
 stays similar both ways, the model did not just memorise particular storm days.
 
+STRICT mode (the hardest test): the training set has NEITHER the test region
+NOR the test days. E.g. train on 15-20 July in all OTHER regions -> test on
+21-25 July in the held region, and the other way round. Every region with
+data is held out in turn.
+
 Input:  results*/cells.csv (+ data*/ weather extras), same as calib.py
 Output: results/time_split.json and a short print-out. model.json is NOT touched.
 """
@@ -42,6 +47,20 @@ def main():
             row[t] = {"train_fires": int(tr[t].sum()), "test_fires": int(y.sum()), "auc": round(float(auc), 4)}
         out[name] = row
         print(name, row)
+    out["strict"] = {}
+    for held in parts:
+        for name, tr_mask in (("train_15-20_test_21-25", early), ("train_21-25_test_15-20", ~early)):
+            tr = allc[tr_mask & (allc["region"] != held)]
+            te = allc[~tr_mask & (allc["region"] == held)].copy()
+            q = tr[FEATS].quantile([0.01, 0.99])
+            te[FEATS] = te[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
+            row = {"train_cells": int(len(tr)), "test_cells": int(len(te))}
+            for t in ("fire", "holdover"):
+                y = te[t].values
+                auc = roc_auc_score(y, logit(fit(tr, t), te)) if 0 < y.sum() < len(y) and tr[t].sum() > 0 else float("nan")
+                row[t] = {"test_fires": int(y.sum()), "auc": round(float(auc), 4)}
+            out["strict"].setdefault(held, {})[name] = row
+            print("strict", held, name, row["fire"], row["holdover"])
     os.makedirs("results", exist_ok=True)
     json.dump(out, open("results/time_split.json", "w"), indent=1)
 

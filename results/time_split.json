@@ -26,5 +26,111 @@
    "test_fires": 112,
    "auc": 0.7156
   }
+ },
+ "strict": {
+  "results_west": {
+   "train_15-20_test_21-25": {
+    "train_cells": 125247,
+    "test_cells": 34789,
+    "fire": {
+     "test_fires": 489,
+     "auc": 0.7025
+    },
+    "holdover": {
+     "test_fires": 168,
+     "auc": 0.6734
+    }
+   },
+   "train_21-25_test_15-20": {
+    "train_cells": 92635,
+    "test_cells": 45683,
+    "fire": {
+     "test_fires": 386,
+     "auc": 0.7302
+    },
+    "holdover": {
+     "test_fires": 112,
+     "auc": 0.6526
+    }
+   }
+  },
+  "results_canada": {
+   "train_15-20_test_21-25": {
+    "train_cells": 161185,
+    "test_cells": 8532,
+    "fire": {
+     "test_fires": 100,
+     "auc": 0.8015
+    },
+    "holdover": {
+     "test_fires": 32,
+     "auc": 0.6952
+    }
+   },
+   "train_21-25_test_15-20": {
+    "train_cells": 118892,
+    "test_cells": 9745,
+    "fire": {
+     "test_fires": 149,
+     "auc": 0.733
+    },
+    "holdover": {
+     "test_fires": 78,
+     "auc": 0.699
+    }
+   }
+  },
+  "results_canada_east": {
+   "train_15-20_test_21-25": {
+    "train_cells": 152291,
+    "test_cells": 5268,
+    "fire": {
+     "test_fires": 4,
+     "auc": 0.8502
+    },
+    "holdover": {
+     "test_fires": 3,
+     "auc": 0.6906
+    }
+   },
+   "train_21-25_test_15-20": {
+    "train_cells": 122156,
+    "test_cells": 18639,
+    "fire": {
+     "test_fires": 18,
+     "auc": 0.6474
+    },
+    "holdover": {
+     "test_fires": 16,
+     "auc": 0.5968
+    }
+   }
+  },
+  "results_east_us": {
+   "train_15-20_test_21-25": {
+    "train_cells": 74067,
+    "test_cells": 78835,
+    "fire": {
+     "test_fires": 2,
+     "auc": 0.8266
+    },
+    "holdover": {
+     "test_fires": 0,
+     "auc": NaN
+    }
+   },
+   "train_21-25_test_15-20": {
+    "train_cells": 48589,
+    "test_cells": 96863,
+    "fire": {
+     "test_fires": 7,
+     "auc": 0.657
+    },
+    "holdover": {
+     "test_fires": 3,
+     "auc": 0.6611
+    }
+   }
+  }
  }
 }
