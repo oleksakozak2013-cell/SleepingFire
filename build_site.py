@@ -96,6 +96,39 @@ def basemap():
     return {"land": land, "lines": lines}
 
 
+def strict_text():
+    """One sentence per language: the strictest check from results/time_split.json["strict"] (time_split.py).
+    Trained without the region AND without the test days; western US range plus the weakest sleeping-fire AUC
+    among regions with at least 10 test sleeping fires. Numbers are read from the file, never typed by hand."""
+    f = os.path.join("results", "time_split.json")
+    if not os.path.exists(f):
+        return {"en": "", "uk": ""}
+    strict = json.load(open(f, encoding="utf-8")).get("strict", {})
+    west = strict.get("results_west")
+    if not west:
+        return {"en": "", "uk": ""}
+    fa = [v["fire"]["auc"] for v in west.values()]
+    ha = [v["holdover"]["auc"] for v in west.values()]
+    weak = None  # (auc, test sleeping fires, region)
+    for reg, splits in strict.items():
+        for v in splits.values():
+            h = v["holdover"]
+            if h["test_fires"] >= 10 and h["auc"] == h["auc"] and (weak is None or h["auc"] < weak[0]):
+                weak = (h["auc"], h["test_fires"], reg)
+    rng = lambda xs, sep: f"{min(xs):.2f}–{max(xs):.2f}".replace(".", sep)
+    names = {"results_west": ("the western US", "на заході США"), "results_canada": ("western Canada", "на заході Канади"),
+             "results_canada_east": ("eastern Canada", "на сході Канади"), "results_east_us": ("the eastern US", "на сході США")}
+    en = (f"Strictest check (time_split.py): the model never saw the western US <i>and</i> never saw the test days — "
+          f"it still reaches AUC {rng(fa, '.')} for any fire and {rng(ha, '.')} for sleeping fires there.")
+    uk = (f"Найсуворіша перевірка (time_split.py): модель не бачила ні заходу США, ні днів, на яких її перевіряють, — "
+          f"і все одно має там AUC {rng(fa, ',')} для будь-якої пожежі та {rng(ha, ',')} для сплячої.")
+    if weak and weak[2] != "results_west":
+        n_en, n_uk = names.get(weak[2], (weak[2], weak[2]))
+        en += f" Weakest: sleeping fires in {n_en}, AUC {weak[0]:.2f} ({weak[1]} fires) — only a little better than chance (0.5)."
+        uk += (f" Найслабше: сплячі {n_uk}, AUC {weak[0]:.2f} ({weak[1]} пожеж) — лише трохи краще за випадок (0,5).").replace("AUC 0.", "AUC 0,")
+    return {"en": en, "uk": uk}
+
+
 def day_auc_text():
     """One sentence per language: AUC range for each storm day in the western US (results/day_auc.csv)."""
     import csv
@@ -167,6 +200,7 @@ def texts(st):
         fc_bin=b1020["forecast"], months=len(b1020["months"]))
     # Day-by-day AUC (western US) comes from day_auc.py (results/day_auc.csv), never typed by hand.
     day_txt = day_auc_text()
+    strict_txt = strict_text()
     uk_n = f"{c['n']} " + ("вогонь" if c["n"] % 10 == 1 and c["n"] % 100 != 11 else "вогні" if 2 <= c["n"] % 10 <= 4 and not 12 <= c["n"] % 100 <= 14 else "вогнів")
     en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
              f"1–12 days after the lightning (fastest: {c['fast']} h). "
@@ -244,6 +278,7 @@ def texts(st):
              "<li>Logistic regression on " + sd_en + " square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
              "<li>Honest check: trained on the other regions, tested on one it never saw (leave-one-region-out). AUC inside each region, any fire: " + en_auc + ". In brackets: 95% bootstrap range, so differences of 0.01 between model versions are noise. 0.5 = guessing. Days without rain before the storm is the strongest sign. Eastern Canada is weaker because it is wet and flat (2 dry days before a storm vs 9 in the west, relief 90 m vs 390 m), so the two strongest signs say little there, and only 22 storm cells there led to a fire, so its number is noisy. US land inside the eastern Canada box is left out: its fires are not in the Canadian fire base.</li>"
              "<li>" + day_txt["en"] + "</li>"
+             + ("<li>" + strict_txt["en"] + "</li>" if strict_txt["en"] else "") +
              "<li>Can you trust the percentages? The raw model overstated them about 2× on regions it never saw. So calib.py adds a small correction (Platt scaling: two numbers learned on held-out regions) that keeps the order of cells and only fixes the %. Tested honestly on each unseen region, cells now marked 0–10% average " + pc(cal_vals['lo_f'], '.') + "% and really burned " + pc(cal_vals['lo_b'], '.') + "% of the time, and the Brier score (" + br(cal_vals['brier'], '.') + ") beats always saying the average (" + br(cal_vals['lazy'], '.') + ") — a small win, not a big one. High percentages are still rare and still too high, so read the colours as “where risk is higher”, not as an exact chance. The 10–20% group was checked on only " + str(cal_vals['n']) + " cells: " + str(cal_vals['west']) + " of them are from the western US in mid-July 2024 (" + str(cal_vals['days']) + " days, 5 days give " + str(cal_vals['top5']) + "%), with " + f"{cal_vals['strikes']:.1f}" + "× more strikes and " + str(cal_vals['dry']) + " dry days before the storm instead of " + str(cal_vals['dry_all']) + "; " + str(cal_vals['burned']) + " of them burned (" + pc(cal_vals['share'], '.') + "%). It is not one or two odd days: dropping any one of the 5 busiest days still leaves " + pc(cal_vals['drop_lo'], '.') + "–" + pc(cal_vals['drop_hi'], '.') + "% burned against a forecast of about " + pc(cal_vals['fc_bin'], '.') + "%. But all these cells come from " + ("one month of one season" if cal_vals['months'] == 1 else str(cal_vals['months']) + " months") + ", so the high percentages are tested on a single season only.</li>"
              "<li>Risk squares are smoothed into zones and cut by the coastline — the sea does not burn. Levels count from the average of the same region (×2 = twice as risky as a usual struck square there), because with one average for all regions almost the whole western US turned yellow; now ×2 covers about 12% of struck land in the West and Canada and holds about 3–4× more sleeping fires than its share of area (own_base.py, zone_threshold_blur.py). Not luck: resampling storm days 1000 times keeps that lift between 2.5× and 4.3× in the West and 2.3× and 4.8× in Canada (95% interval, lift_boot.py); in eastern Canada (19 sleeping fires) it is not proven — the interval goes below 1×; the eastern US (3 sleeping fires) is too small to judge.</li>",
         ab_f_t="What makes a strike fall asleep",
@@ -328,6 +363,7 @@ def texts(st):
              "<li>Логістична регресія на " + sd_uk + " «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
              "<li>Чесна перевірка: вчимо на інших регіонах, міряємо на тому, якого модель не бачила. AUC усередині кожного регіону, будь-яка пожежа: " + uk_auc + ". У дужках — 95% межі бутстрепу, тож різниці 0,01 між версіями моделі — шум. 0,5 — вгадування. Найсильніша ознака — скільки днів не було дощу до грози. Схід Канади слабший, бо там волого й рівно (2 сухі дні до грози проти 9 на заході, перепад висот 90 м проти 390 м) — дві найсильніші ознаки там майже нічого не кажуть, а клітинок з пожежею лише 22, тож цифра шумна. Землю США в рамці сходу Канади відкинуто: її пожеж нема в канадській базі.</li>"
              "<li>" + day_txt["uk"] + "</li>"
+             + ("<li>" + strict_txt["uk"] + "</li>" if strict_txt["uk"] else "") +
              "<li>Чи вірити відсоткам? Сира модель на регіонах, яких не бачила, завищувала їх приблизно вдвічі. Тому calib.py додає малу поправку (Platt: два числа, підібрані на відкладених регіонах) — порядок клітинок той самий, змінюються лише відсотки. Чесна перевірка на кожному небаченому регіоні: клітинки «0–10%» тепер у середньому " + pc(cal_vals['lo_f'], ',') + "% і справді горіли в " + pc(cal_vals['lo_b'], ',') + "% випадків, а оцінка Браєра (" + br(cal_vals['brier'], ',') + ") трохи краща, ніж завжди казати середнє (" + br(cal_vals['lazy'], ',') + ") — малий виграш, не великий. Високі відсотки досі рідкі й досі завищені, тож кольори — це «де ризик вищий», а не точний шанс. Групу «10–20%» перевірено лише на " + str(cal_vals['n']) + " клітинках: " + str(cal_vals['west']) + " із них — захід США в середині липня 2024 (" + str(cal_vals['days']) + " днів, 5 днів дають " + str(cal_vals['top5']) + "%), там у " + f"{cal_vals['strikes']:.1f}".replace('.', ',') + " раза більше ударів і " + str(cal_vals['dry']) + " сухих днів до грози замість " + str(cal_vals['dry_all']) + "; згоріло " + str(cal_vals['burned']) + " з них (" + pc(cal_vals['share'], ',') + "%). Це не один-два дивні дні: якщо прибрати будь-який із 5 найбільших днів, горить " + pc(cal_vals['drop_lo'], ',') + "–" + pc(cal_vals['drop_hi'], ',') + "% проти прогнозу близько " + pc(cal_vals['fc_bin'], ',') + "%. Але всі ці клітинки — " + ("один місяць одного сезону" if cal_vals['months'] == 1 else str(cal_vals['months']) + " міс.") + ", тож високі відсотки перевірені лише на одному сезоні.</li>"
              "<li>Квадрати ризику згладжуємо в зони й обрізаємо берегом — море не горить. Рівні рахуємо від середнього того самого регіону (×2 — удвічі ризикованіше за звичайний квадрат з ударом там), бо з одним середнім на всіх майже весь захід США ставав жовтим; тепер ×2 займає близько 12% землі з ударами на заході й у Канаді й має приблизно в 3–4 рази більше сплячих пожеж, ніж його частка площі (own_base.py, zone_threshold_blur.py). Це не випадковість: якщо 1000 разів перевибрати дні гроз, підсилення лишається від 2,5× до 4,3× на заході й від 2,3× до 4,8× у Канаді (95% інтервал, lift_boot.py); на сході Канади (19 сплячих пожеж) не доведено — інтервал опускається нижче 1×; схід США (3 сплячі пожежі) замалий, щоб судити.</li>",
         ab_f_t="Що змушує удар «заснути»",
