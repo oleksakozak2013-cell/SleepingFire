@@ -58,6 +58,41 @@ def platt(z, y):
     return float(lr.coef_[0][0]), float(lr.intercept_[0])
 
 
+def season_holdout(parts):
+    # DOES IT HOLD IN ANOTHER TIME? Like "leave one region out", but leave one MONTH
+    # out: train on all other months, test on it. Our lightning data is only July 2024,
+    # so a real season test is impossible; we say so and, as a weaker stand-in, leave
+    # one WEEK out (train on the other weeks of all regions, test on this week).
+    allc = pd.concat([p.assign(region=d) for d, p in parts.items()], ignore_index=True)
+    day = allc["day"].astype(str).str[:10]
+    months = sorted(day.str[:7].unique())
+    out = {"months_in_data": months,
+           "note": "only one month of data: season holdout impossible, week holdout used instead" if len(months) < 2 else ""}
+    key = day.str[:7] if len(months) >= 2 else "w" + ((pd.to_datetime(day).dt.day - 1) // 7 + 1).astype(str)
+    res = {}
+    for k in sorted(key.unique()):
+        tr, te = allc[key != k], allc[key == k].copy()
+        q = tr[FEATS].quantile([0.01, 0.99])
+        te[FEATS] = te[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
+        row = {"cells": int(len(te)), "days": f"{day[key == k].min()}..{day[key == k].max()}"}
+        for t in ("fire", "holdover"):
+            m = fit(tr, t)
+            z = logit(m, tr)
+            a, b = platt(z, tr[t].values.astype(float))   # recalibration learned on training weeks only
+            p = sig(a * logit(m, te) + b)
+            y = te[t].values.astype(float)
+            lazy = float(np.mean((m["base_rate"] - y) ** 2))
+            brier = float(np.mean((p - y) ** 2))
+            per = [roc_auc_score(y[te["region"] == d], p[te["region"] == d]) for d in parts
+                   if 0 < y[te["region"] == d].sum() < (te["region"] == d).sum()]
+            row[t] = {"fires": int(y.sum()), "brier": round(brier, 5), "brier_lazy": round(lazy, 5),
+                      "skill": round(1 - brier / lazy, 4) if lazy else None,
+                      "auc_region_mean": round(float(np.mean(per)), 4) if per else None}
+        res[k] = row
+    out["by_period"] = res
+    return out
+
+
 def main():
     parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
@@ -239,6 +274,7 @@ def main():
     fig.tight_layout()
     os.makedirs("results", exist_ok=True)
     fig.savefig("results/calibration.png", dpi=120)
+    report["season_holdout"] = season_holdout(parts)
     json.dump(report, open("results/calibration.json", "w"), indent=1)
     # 3) Save a, b (learned on ALL held-out predictions) into model.json; predict.py
     # applies them. train.py rewrites model.json, so run calib.py again after training.
@@ -251,7 +287,10 @@ def main():
     model["holdover_share"] = round(float(sum(ys["holdover"][d].sum() for d in parts)
                                           / max(1.0, sum(ys["fire"][d].sum() for d in parts))), 4)
     json.dump(model, open("model.json", "w"), indent=1)
+    print("season holdout:", json.dumps(report["season_holdout"]))
     for t, r in report.items():
+        if t == "season_holdout":
+            continue
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
         for name in ("raw", "calibrated", "simple", "platt_region", "isotonic", "capped", "platt_sq"):
             if name in r:

@@ -462,5 +462,49 @@
     ]
    ]
   }
+ },
+ "season_holdout": {
+  "months_in_data": [
+   "2024-07"
+  ],
+  "note": "only one month of data: season holdout impossible, week holdout used instead",
+  "by_period": {
+   "w3": {
+    "cells": 84388,
+    "days": "2024-07-15..2024-07-21",
+    "fire": {
+     "fires": 629,
+     "brier": 0.00729,
+     "brier_lazy": 0.00743,
+     "skill": 0.0197,
+     "auc_region_mean": 0.7098
+    },
+    "holdover": {
+     "fires": 229,
+     "brier": 0.0027,
+     "brier_lazy": 0.00271,
+     "skill": 0.0024,
+     "auc_region_mean": 0.666
+    }
+   },
+   "w4": {
+    "cells": 38268,
+    "days": "2024-07-22..2024-07-25",
+    "fire": {
+     "fires": 517,
+     "brier": 0.01312,
+     "brier_lazy": 0.01336,
+     "skill": 0.018,
+     "auc_region_mean": 0.8142
+    },
+    "holdover": {
+     "fires": 180,
+     "brier": 0.00467,
+     "brier_lazy": 0.00469,
+     "skill": 0.0036,
+     "auc_region_mean": 0.7467
+    }
+   }
+  }
  }
 }
