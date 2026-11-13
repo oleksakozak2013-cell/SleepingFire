@@ -139,6 +139,15 @@ pip install -r requirements.txt
    частіше за свою частку площі (підсилення) і 95 % інтервал — `lift_boot.py` →
    `results/lift_boot.csv`.
 
+### How zones are drawn
+
+The model gives each ~10 km cell a fire chance; we blur these chances smoothly
+(normalized blur, so the edge of the data does not fade the map) and draw levels
+×2, ×4 and ×8 of the average risk of the cell's **own** region (`own_base.json`).
+Cells over the sea never burn, so they are left out. Picture: `python zones_demo.py`.
+
+![How zones are drawn](results/zones_demo.png)
+
 ![Важливість ознак](results/feat_importance.png)
 
 ## Поточні цифри (12.11.2026) — і звідки кожне
