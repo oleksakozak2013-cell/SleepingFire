@@ -32,8 +32,31 @@ def expected():
     return out
 
 
+def check_list():
+    """TESTS from check_all.py, read with ast (no import, so nothing runs)."""
+    import ast
+    tree = ast.parse(open(os.path.join(HERE, "check_all.py"), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "TESTS" for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise SystemExit("FAIL: TESTS list not found in check_all.py")
+
+
+def checks_table_problems(page, text, tests):
+    """README must say 'N of N' (N = tests + compile) and name every test file."""
+    n = len(tests) + 1
+    out = []
+    if f"{n} of {n} OK" not in text:
+        out.append(f"{page}: '{n} of {n} OK' not found (check_all.py has {n} checks)")
+    for t in tests:
+        if f"`{t}`" not in text:
+            out.append(f"{page}: check `{t}` is missing from the checks table")
+    return out
+
+
 def main():
     exp = expected()
+    tests = check_list()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -41,11 +64,13 @@ def main():
             want = s.replace(".", ",") if comma else s
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found")
+        bad += checks_table_problems(page, text, tests)
     if bad:
-        print("FAIL: README numbers differ from results/calibration.json")
+        print("FAIL: README differs from results/calibration.json or check_all.py")
         print("\n".join(bad))
         sys.exit(1)
-    print(f"OK: {len(exp)} AUC numbers × 2 READMEs match calibration.json")
+    print(f"OK: {len(exp)} AUC numbers × 2 READMEs match calibration.json; "
+          f"{len(tests) + 1} checks listed")
 
 
 if __name__ == "__main__":
