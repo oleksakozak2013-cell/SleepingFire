@@ -5,7 +5,7 @@ What it does:
   2. Runs test_predict.py      (model.json is complete and sensible, no network).
   3. Runs test_site_numbers.py (numbers on the website match the result files).
   4. Runs test_readme_numbers.py (AUC in README.md / README.en.md match calibration.json).
-  5. Runs test_zones.py       (zone x2 lift > 1 and top-15 % area in western US, ~4 min).
+  5. Runs test_zones.py       (zone x2 lift > 1 and top-15 % area in western US, a few seconds).
   6. Runs summary_png.py       (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Output: one line per check and a summary "N of N OK".
