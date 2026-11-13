@@ -18,6 +18,27 @@ def trains():
     return [list(v[0]) for k, v in REGIONS.items()
             if k == "west" or os.path.exists(os.path.join(DIRS[k][1], "cells.csv"))]
 
+
+def thin():
+    """Region boxes in the same order zones.py uses (first matching box wins), with the number of
+    sleeping fires behind them and whether the x2 lift is proven (lower 95% bound > 1, lift_boot.py).
+    The map warns in a zone card when its region is not proven."""
+    from config import REGIONS
+    from zones import ORDER
+    f = os.path.join("results", "lift_boot.csv")
+    if not os.path.exists(f):
+        return []
+    import csv
+    lb = {row["region"]: row for row in csv.DictReader(open(f, encoding="utf-8")) if row["level"] == "2"}
+    out = []
+    for r in ORDER:
+        row = lb.get("results_" + r)
+        if r in REGIONS and row:
+            out.append([list(REGIONS[r][0]), int(row["fires"]), float(row["lo95"]) > 1])
+        elif r in REGIONS:
+            out.append([list(REGIONS[r][0]), None, True])   # no check yet: other warnings cover it
+    return out
+
 import requests
 
 OUT = os.path.join("site", "web")
@@ -180,6 +201,7 @@ def texts(st):
         top="Check first", top_s="Zones ranked by risk. Tap one to fly there.", watch="Watch until", w_open="smoulder window open",
         w_closed="window passed", ago="ago", gmaps="Google Maps", copy="Copy coords", share="Share link", copied="Copied",
         gpx="Download GPX (drone / GPS)", csv="Download CSV", no_w="No weather yet — estimate from lightning and terrain only",
+        thin="Barely checked here: only {n} sleeping fires in this region's data, so these zones are not proven better than chance",
         none_top="No zones of ×2 or higher right now.",
         # про проєкт
         ab_t="About Sleeping Fire",
@@ -263,6 +285,7 @@ def texts(st):
         top="Перевірити першими", top_s="Зони за ризиком. Натисни — мапа полетить туди.", watch="Стежити до", w_open="вікно тління відкрите",
         w_closed="вікно минуло", ago="тому", gmaps="Google Maps", copy="Копіювати координати", share="Поділитися", copied="Скопійовано",
         gpx="Завантажити GPX (дрон / GPS)", csv="Завантажити CSV", no_w="Погоди ще немає — оцінка лише з блискавок і рельєфу",
+        thin="Тут модель майже не перевірена: у даних регіону лише {n} сплячих пожеж, тож не доведено, що ці зони кращі за випадок",
         none_top="Зараз немає зон ×2 і вище.",
         ab_t="Про «Сплячий вогонь»",
         ab_what_t="Що таке спляча пожежа?",
@@ -621,10 +644,12 @@ function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===i
  for(let i=0;i<c.length;i+=2)a=[Math.min(a[0],c[i]),Math.min(a[1],c[i+1]),Math.max(a[2],c[i]),Math.max(a[3],c[i+1])];
  map.fitBounds([[a[0],a[1]],[a[2],a[3]]],{maxZoom:8,padding:{top:30,left:20,right:20,bottom:Math.round(innerHeight*.4)}});zoneCard(z,{lat:z.properties.peak[0],lng:z.properties.peak[1]})}
 function sheet(h){const s=document.getElementById('sheet');s.innerHTML=`<button class="x" onclick="this.parentNode.style.display='none'" aria-label="close">✕</button>`+h;s.style.display='block'}
+function thinTxt(la,lo){const r=THIN.find(t=>lo>=t[0][0]&&lo<t[0][2]&&la>=t[0][1]&&la<t[0][3]);
+ return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1])}</div>`:''}
 function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  const inside=F.filter(f=>inZone(f.lon,f.lat,z)),cnt=k=>inside.filter(f=>f.kind===k).length;
  let h=`<h3>${T('zone')} #${p.id} <span class="pill" style="background:${COL[p.level]}">${T('lv'+p.level)}</span></h3>
- <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
+ <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
  tr('area',U.a(p.area_km2))+tr('flashes',p.flashes.toLocaleString(loc))+tr('peak','×'+nf(p.risk_max,1)+' '+T('avg').replace('× ',''))+
  tr('p_sleep',T('up_to')+' '+nf(p.sleep_p,2)+'%')+tr('p_fire',T('up_to')+' '+nf(p.fire_p,1)+'%')+
  tr('rain',T('mean')+' '+U.mm(p.rain_mm)+' · '+T('max')+' '+U.mm(p.rain_max))+tr('heat',U.t(p.tmax))+
@@ -870,7 +895,7 @@ def mapp(st):
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{ml_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{MLGL}maplibre-gl.js"></script>'
-               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
+               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};const THIN={json.dumps(thin())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
                f"const DATA={json.dumps(data, separators=(',', ':'))};{MAP_JS}</script>")
     return page("map", "Map · Sleeping Fire", body, head, scripts)
 
