@@ -25,9 +25,45 @@ from calib import logit, sig, platt
 BASE = json.load(open("model.json"))["holdover"]["base_rate"]
 
 
+CACHE = os.path.join("cache", "loo_cache.pkl")
+
+
+def cache_key():
+    """Fingerprint of everything loo() depends on: model.json, the model code, and each region's cells.csv."""
+    import hashlib
+    h = hashlib.sha256()
+    for f in ["model.json", "train.py", "calib.py", "config.py", "get_weather_extra.py", __file__]:
+        h.update(open(f, "rb").read())
+    for d in REGIONS:
+        c = os.path.join(d, "cells.csv")
+        if os.path.exists(c):
+            st = os.stat(c)
+            h.update(f"{d}:{st.st_size}:{int(st.st_mtime)}".encode())
+    return h.hexdigest()
+
+
 def loo():
+    """Same as loo_fresh(), but cached in cache/loo_cache.pkl (the model is trained 3x, ~4 min).
+    The cache is used only while cache_key() is the same; otherwise it is recomputed."""
+    import pickle
+    key = cache_key()
+    try:
+        with open(CACHE, "rb") as f:
+            saved = pickle.load(f)
+        if saved["key"] == key:
+            return saved["value"]
+    except (OSError, EOFError, KeyError, pickle.UnpicklingError):
+        pass
+    value = loo_fresh()
+    os.makedirs("cache", exist_ok=True)
+    with open(CACHE, "wb") as f:
+        pickle.dump({"key": key, "value": value}, f)
+    return value
+
+
+def loo_fresh():
     """Leave-one-region-out predictions: returns cells per region, calibrated chances p[region][model], truth ys."""
-    parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
+    parts ={d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
     zs = {"fire": {}, "holdover": {}}
     for held in parts:
