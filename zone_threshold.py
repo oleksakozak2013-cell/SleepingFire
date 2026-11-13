@@ -25,7 +25,8 @@ from calib import logit, sig, platt
 BASE = json.load(open("model.json"))["holdover"]["base_rate"]
 
 
-def main():
+def loo():
+    """Leave-one-region-out predictions: returns cells per region, calibrated chances p[region][model], truth ys."""
     parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
     zs = {"fire": {}, "holdover": {}}
@@ -43,11 +44,17 @@ def main():
         a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
         return sig(a * zs[t][held] + b)
 
+    p = {held: {t: calibrated(t, held) for t in zs} for held in parts}
+    return parts, p, ys
+
+
+def main():
+    parts, P, ys = loo()
     tests = [("holdover", "x_base", L, L * BASE) for L in (1, 2, 4, 8, 16)]
     tests += [(t, "percent", v, v / 100) for t in ("holdover", "fire") for v in (1, 2, 5, 10)]
     rows = []
     for held in parts:
-        p = {t: calibrated(t, held) for t in zs}
+        p = P[held]
         for t, kind, v, cut in tests:
             inz = p[t] >= cut
             for target in ("holdover", "fire"):
