@@ -126,7 +126,21 @@ def basemap():
         for ln in (g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]):
             if near(ln):
                 lines.append(rnd(ln))
-    return {"land": land, "lines": lines}
+    return {"land": [[pack(r) for r in poly] for poly in land], "lines": [pack(ln) for ln in lines]}
+
+
+def pack(ring):
+    """Shrink one ring for the page: [step, x0, y0, dx1, dy1, ...] as integers.
+    Units are 0.001 deg * step (step 1 near our region, 100 for the coarse rest of the world);
+    each point after the first is stored as the difference from the previous one.
+    The map unpacks it back in JS (unpack in MAP_JS). Same look, about half the bytes."""
+    step = 100 if all(abs(c * 10 - round(c * 10)) < 1e-6 for p in ring for c in p) else 1
+    out, px, py = [step], 0, 0
+    for x, y in ring:
+        ix, iy = round(x * 1000 / step), round(y * 1000 / step)
+        out += [ix - px, iy - py]
+        px, py = ix, iy
+    return out
 
 
 def strict_text():
@@ -774,8 +788,8 @@ function svgImg(svg,glow,id){return new Promise(ok=>{const im=new Image();im.onl
  const x=c.getContext('2d');x.shadowColor=glow;x.shadowBlur=id==='bolt'?10:5;x.drawImage(im,8,8,48,48);map.addImage(id,x.getImageData(0,0,64,64),{pixelRatio:2});ok()};
  im.onerror=ok;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' `))})}
 async function initLayers(){const S=(id,d)=>map.addSource(id,{type:'geojson',data:d||FC(),tolerance:.3}),A=o=>map.addLayer(o);
- S('land',{type:'Feature',properties:{},geometry:{type:'MultiPolygon',coordinates:BASE.land}});
- S('lines',{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:BASE.lines}});
+ S('land',{type:'Feature',properties:{},geometry:{type:'MultiPolygon',coordinates:BASE.land.map(p=>p.map(unpack))}});
+ S('lines',{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:BASE.lines.map(unpack)}});
  S('trains',FC(TRAINS.map(b=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]],[b[0],b[1]]]}}))));
  ['zones','flash','fires','active','caught','anim','pin'].forEach(k=>S(k));
  A({id:'land',type:'fill',source:'land',paint:{'fill-color':css('--land')}});
@@ -997,7 +1011,7 @@ def mapp(st):
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{ml_css()}{MAP_CSS}</style>"
     scripts = (f'<script src="{MLGL}maplibre-gl.js"></script>'
-               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};const TRAINS={json.dumps(trains())};const THIN={json.dumps(thin())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
+               f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};function unpack(a){{const k=a[0]/1000,o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){{x+=a[i];y+=a[i+1];o.push([x*k,y*k])}}return o}};const TRAINS={json.dumps(trains())};const THIN={json.dumps(thin())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
                f"const DATA={json.dumps(data, separators=(',', ':'))};{MAP_JS}</script>")
     return page("map", "Map · Sleeping Fire", body, head, scripts)
 
