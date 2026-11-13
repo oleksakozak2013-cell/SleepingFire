@@ -13,7 +13,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
     sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REGS = ["results_west", "results_canada", "results_canada_east"]
+REGS = ["results_west", "results_canada", "results_canada_east", "results_east_us"]
 
 
 def expected():

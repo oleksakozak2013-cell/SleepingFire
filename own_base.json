@@ -1,6 +1,7 @@
 {
- "west": 0.00754,
- "canada": 0.002457,
- "canada_east": 0.00092,
- "_global": 0.003335
+ "west": 0.002505,
+ "canada": 0.003983,
+ "canada_east": 0.000358,
+ "east_us": 0.000736,
+ "_global": 0.001381
 }

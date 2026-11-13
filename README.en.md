@@ -35,8 +35,8 @@ with code 1. The checks only read saved results, so they work offline; re-downlo
 data and re-training is described below in "Reproduce in 5 steps".
 
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
-other regions and tested on a region the model never saw, AUC is **0.725** for any
-lightning fire and **0.682** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
+other regions and tested on a region the model never saw, AUC is **0.715** for any
+lightning fire and **0.685** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
 
 ## Data (all open, no registration)
 
@@ -121,8 +121,8 @@ These are the same numbers as on the website (the "About" page reads them from
 | Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
 | Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `analyze.py` → `results_*/summary.txt` |
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
-| AUC for any fire, region the model never saw | western USA **0.737** (0.720–0.755), western Canada **0.766** (0.736–0.794), eastern Canada **0.672** (0.557–0.778); mean **0.725** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
-| AUC for a sleeping fire, same way | 0.696 / 0.705 / 0.644; mean **0.682** | `calib.py` → `holdover.raw.auc_by_region` |
+| AUC for any fire, region the model never saw | western USA **0.741** (0.723–0.760), western Canada **0.764** (0.734–0.791), eastern Canada **0.653** (0.551–0.747), eastern USA **0.702** (0.563–0.822) — only 12 fires, noisy; mean **0.715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.707 / 0.711 / 0.639 / 0.684; mean **0.685** | `calib.py` → `holdover.raw.auc_by_region` |
 | Brier for any fire (after Platt correction) | 0.00916 vs "always the average" 0.00928 (skill +0.013) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
 | Brier for a sleeping fire | 0.00334 vs 0.00332 (skill −0.003 — the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
 
