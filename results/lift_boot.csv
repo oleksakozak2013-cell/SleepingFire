@@ -1,0 +1,7 @@
+region,level,days,fires,area,lift,lo95,hi95,share_above_1,resamples
+results_west,2,11,280,0.1147,3.24,2.28,4.13,1.0,1000
+results_west,4,11,280,0.0187,5.93,2.81,7.94,1.0,1000
+results_canada,2,11,110,0.1304,3.21,2.29,5.06,1.0,1000
+results_canada,4,11,110,0.0527,4.48,1.97,9.3,0.995,1000
+results_canada_east,2,11,19,0.0859,1.84,0.0,3.34,0.905,1000
+results_canada_east,4,11,19,0.0068,0.0,0.0,0.0,0.0,1000
