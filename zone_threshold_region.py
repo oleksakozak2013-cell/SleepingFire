@@ -7,6 +7,7 @@ Method: the same leave-one-region-out predictions as zone_threshold.py / calib.p
   For each rule and region: area = share of struck cells in the zone,
   caught = share of real fires inside the zone, lift = caught / area (>1 = better than chance).
 Input:  results*/cells.csv, model.json (base rate). Nothing is written to model.json.
+  Hybrid (top_share_period): top q % of ALL struck cells of the region over the whole period.
 Output: results/zone_threshold_region.csv
 Run: python zone_threshold_region.py
 """
@@ -26,6 +27,13 @@ def main():
         share = pd.Series(p).groupby(day).rank(ascending=False, pct=True).values
         rules = [("x_base", L, p >= L * BASE) for L in (2, 4)]
         rules += [("top_share_day", q, share <= q / 100) for q in (5, 15, 30)]
+        # hybrid: one threshold per region for the WHOLE period = top q% of all its struck cells
+        # (only a quantile of our own predictions, no answers used)
+        share_all = pd.Series(p).rank(ascending=False, pct=True).values
+        rules += [("top_share_period", q, share_all <= q / 100) for q in (5, 15, 30)]
+        # x4 rule, but with area matched: per region, same area as x4 -> fair comparison
+        a4 = (p >= 4 * BASE).mean()
+        rules += [("period_area_as_x4", round(a4 * 100, 1), share_all <= a4)]
         for kind, v, inz in rules:
             for target in ("holdover", "fire"):
                 y = ys[target][held]
