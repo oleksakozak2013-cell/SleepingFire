@@ -4,14 +4,16 @@
 //   - horizontal overflow (page wider than the screen)
 //   - elements that stick out past the right edge
 // Screenshots go to the folder given as the first argument (default: .).
-// Usage: node phone_check.js <out_dir>
+// Usage: node phone_check.js <out_dir> [page]   (page: map.html by default; any other page,
+// e.g. about.html or index.html, gets the simple check: errors, overflow, img.fig width).
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = process.argv[2] || '.';
-const PAGE = 'file:///' + path.resolve(__dirname, 'site/web/map.html').replace(/\\/g, '/');
+const PAGE_NAME = process.argv[3] || 'map.html';
+const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME).replace(/\\/g, '/');
 const PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -43,7 +45,9 @@ function client(url) {
   return new Promise(r => { ws.onopen = () => r({ send, on: h => handlers.push(h), ws }); });
 }
 
-async function run(theme) {
+// Same start for every page: headless Chrome as a 390x844 phone in the given theme,
+// collecting console errors and exceptions into `problems`.
+async function open(theme) {
   const prof = path.join(OUT, 'prof_' + theme);
   const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
     `--remote-debugging-port=${PORT}`, `--user-data-dir=${prof}`, 'about:blank']);
@@ -59,6 +63,45 @@ async function run(theme) {
   await c.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   await c.send('Page.navigate', { url: PAGE });
+  return { c, chrome, problems };
+}
+
+// Simple check for text pages (about, index): no horizontal scroll, nothing past the right edge,
+// every figure (img.fig) fits the screen and has loaded; screenshots of the top and the figures.
+async function runPage(theme) {
+  const { c, chrome, problems } = await open(theme);
+  await sleep(3000);
+  const base = PAGE_NAME.replace(/\.html$/, '');
+  const r = JSON.parse((await c.send('Runtime.evaluate', { expression: `(() => {
+    const W = innerWidth, over = [], figs = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+      if (!r.width || s.visibility === 'hidden' || s.display === 'none') continue;
+      if (r.right > W + 1) over.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + [...el.classList].join('.')) + ' right=' + Math.round(r.right));
+    }
+    for (const img of document.querySelectorAll('img.fig')) {
+      const r = img.getBoundingClientRect();
+      figs.push({ src: (img.getAttribute('src') || '').slice(0, 40), w: Math.round(r.width), loaded: img.complete && img.naturalWidth > 0, fits: r.left >= 0 && r.right <= W + 1 });
+    }
+    return JSON.stringify({ W, docW: document.documentElement.scrollWidth, over: over.slice(0, 12), figs });
+  })()` })).result.result.value);
+  for (const f of r.figs) if (!f.loaded || !f.fits) problems.push('figure ' + f.src + (f.loaded ? '' : ' not loaded') + (f.fits ? '' : ' wider than screen'));
+  if (r.docW > r.W) problems.push('horizontal scroll: page ' + r.docW + ' px on ' + r.W + ' px screen');
+  if (r.over.length) problems.push('past right edge: ' + r.over.join(', '));
+  const snap = async (name, y) => {
+    const s = await c.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y, width: 390, height: 844, scale: 0.5 } });
+    fs.writeFileSync(path.join(OUT, `${base}_${theme}_${name}.png`), Buffer.from(s.result.data, 'base64'));
+  };
+  await snap('top', 0);
+  const figY = JSON.parse((await c.send('Runtime.evaluate', { expression: `JSON.stringify([...document.querySelectorAll('img.fig')].map(i => Math.max(0, Math.round(i.getBoundingClientRect().top + scrollY - 60))))` })).result.result.value);
+  for (let i = 0; i < figY.length; i++) await snap('fig' + (i + 1), figY[i]);
+  c.ws.close(); chrome.kill();
+  await sleep(500);
+  return { theme, page: PAGE_NAME, ...r, problems };
+}
+
+async function run(theme) {
+  const { c, chrome, problems } = await open(theme);
   await sleep(9000);
   const shot = async name => {
     // Saved at 390 px wide (scale 0.5), small enough to look at quickly.
@@ -157,5 +200,6 @@ async function run(theme) {
 }
 
 (async () => {
-  for (const t of ['light', 'dark']) console.log(JSON.stringify(await run(t), null, 1));
+  const check = PAGE_NAME === 'map.html' ? run : runPage;
+  for (const t of ['light', 'dark']) console.log(JSON.stringify(await check(t), null, 1));
 })();
