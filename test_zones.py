@@ -5,13 +5,19 @@ zone_threshold_region.py, then checks for the western US, for the "simple" sleep
   1. zone "sleeping-fire chance >= 2x base" catches more fires than its area (lift > 1)
      for the sleeping-fire target (zone_threshold.py rule);
   2. the same for the any-fire target (zone_threshold_region.py judges both);
-  3. "top 15 % riskiest cells per day" covers 15 % +- 1 of struck cells
+  3. what the map actually draws: the LOWEST map level (zones.LEVELS[0], x2 since 13.11)
+     counted from the region's OWN base (own_base.json) covers <= 40 % of struck cells
+     and catches > 2x more sleeping fires than its area; warns if own_base.json is older
+     than results_west/cells.csv (rerun python own_base.py);
+  4. "top 15 % riskiest cells per day" covers 15 % +- 1 of struck cells
      (top_share_day in zone_threshold_region.py), and so does the whole-period version.
 Exit code: 0 if all checks pass, 1 otherwise.
 Run: python test_zones.py
 """
+import os
 import sys
 import pandas as pd
+import zones
 from zone_threshold import loo, BASE
 
 REGION = "results_west"  # western US
@@ -35,6 +41,30 @@ def main():
         info.append(f"lift {target} {lift:.2f}")
         if not lift > 1:
             fails.append(f"lift {target} = {lift:.2f} <= 1")
+
+    # what the map draws: lowest level from the region's OWN base (zones.py, own_base.json)
+    key = REGION[len("results_"):]
+    cells = os.path.join(REGION, "cells.csv")
+    if not os.path.exists("own_base.json"):
+        fails.append("own_base.json missing (run python own_base.py)")
+    else:
+        if os.path.exists(cells) and os.path.getmtime("own_base.json") < os.path.getmtime(cells):
+            print("WARNING: own_base.json is older than %s - rerun python own_base.py" % cells)
+        own = zones.OWN.get(key)
+        if own is None:
+            fails.append(f"own_base.json has no '{key}'")
+        else:
+            lv = zones.LEVELS[0]
+            inz = p >= lv * own
+            a = inz.mean()
+            y = ys["holdover"][REGION]
+            lift = (y[inz].sum() / y.sum()) / a if a and y.sum() else float("nan")
+            print(f"map x{lv} from own base {own}: area {a:.3f}, lift {lift:.2f}")
+            info.append(f"map x{lv} own area {a:.2f} lift {lift:.2f}")
+            if not a <= 0.40:
+                fails.append(f"map x{lv} own-base area {a:.2f} > 0.40")
+            if not lift > 2:
+                fails.append(f"map x{lv} own-base lift {lift:.2f} <= 2")
 
     share_day = pd.Series(p).groupby(day).rank(ascending=False, pct=True).values
     share_all = pd.Series(p).rank(ascending=False, pct=True).values
