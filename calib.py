@@ -206,6 +206,23 @@ def main():
                     "mean_flashes_all": round(float(np.expm1(allc["log_flashes"]).mean()), 1),
                     "mean_dry_days": round(float(b[dry[0]].mean()), 1) if dry else None,
                     "mean_dry_days_all": round(float(allc[dry[0]].mean()), 1) if dry else None}
+                # IS IT A FEW BIG DAYS? Per day: cells, burned, mean forecast. Then drop
+                # each of the top-5 days one at a time and recompute forecast vs burned.
+                yb, pb = y[sel], p[sel]
+                dkey = b["day"].astype(str).str[:10].values
+                per_day = {}
+                for dd in sorted(set(dkey)):
+                    m_ = dkey == dd
+                    per_day[dd] = [int(m_.sum()), int(yb[m_].sum()), round(float(pb[m_].mean()), 4)]
+                drop = {}
+                for dd in list(report[target]["bin_10_20"]["top_days"]):
+                    m_ = dkey != dd
+                    drop[dd] = {"cells": int(m_.sum()), "forecast": round(float(pb[m_].mean()), 4),
+                                "burned_share": round(float(yb[m_].mean()), 4)}
+                report[target]["bin_10_20"].update({
+                    "forecast": round(float(pb.mean()), 4), "burned_share": round(float(yb.mean()), 4),
+                    "months": {k: int(v) for k, v in pd.Series(dkey).str[:7].value_counts().items()},
+                    "per_day": per_day, "drop_one_top_day": drop})
             if rows and colour:   # alternatives are only reported, not drawn
                 xs, yv, ns = zip(*rows)
                 ax.plot(xs, yv, "o-", color=colour, label=f"{name}: Brier {brier:.5f}, AUC {auc:.2f}")
