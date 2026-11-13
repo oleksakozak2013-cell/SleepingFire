@@ -5,6 +5,8 @@ What it does: leave-one-region-out, exactly like calib.py (train on the other re
     area   = share of cells (with strikes) inside the zone
     caught = share of real fires that were inside the zone
   A zone is useful only if caught > area (lift = caught / area > 1).
+  Models: "simple" (any-fire chance x sleeping share of other regions; the map draws it),
+  "holdover" (own sleeping-fire model, for comparison) and "fire".
   Thresholds checked:
     - zones.py levels: sleeping-fire chance >= 1x, 2x, 4x, 8x, 16x the base rate
     - plain percents: sleeping-fire and any-fire chance >= 1, 2, 5, 10 %
@@ -80,14 +82,24 @@ def loo_fresh():
         a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
         return sig(a * zs[t][held] + b)
 
+    def simple(held):
+        # The model the MAP draws since 13.11: calibrated any-fire chance x the share of fires
+        # that were "sleeping" in the OTHER regions (like simple() in calib.py).
+        others = [d for d in parts if d != held]
+        share = sum(ys["holdover"][d].sum() for d in others) / max(1.0, sum(ys["fire"][d].sum() for d in others))
+        return calibrated("fire", held) * share
+
     p = {held: {t: calibrated(t, held) for t in zs} for held in parts}
+    for held in parts:
+        p[held]["simple"] = simple(held)
     return parts, p, ys
 
 
 def main():
     parts, P, ys = loo()
-    tests = [("holdover", "x_base", L, L * BASE) for L in (1, 2, 4, 8, 16)]
-    tests += [(t, "percent", v, v / 100) for t in ("holdover", "fire") for v in (1, 2, 5, 10)]
+    # "simple" = what the map draws; "holdover" = own sleeping-fire model, kept for comparison
+    tests = [(m, "x_base", L, L * BASE) for m in ("simple", "holdover") for L in (1, 2, 4, 8, 16)]
+    tests += [(t, "percent", v, v / 100) for t in ("simple", "holdover", "fire") for v in (1, 2, 5, 10)]
     rows = []
     for held in parts:
         p = P[held]
@@ -104,7 +116,7 @@ def main():
     os.makedirs("results", exist_ok=True)
     df.to_csv(os.path.join("results", "zone_threshold.csv"), index=False)
     pd.set_option("display.width", 200)
-    own = df[df.model == df.target]          # each model judged on its own target
+    own = df[df.model.replace("simple", "holdover") == df.target]  # each model judged on its own target
     print(f"holdover base rate = {BASE:.5f}")
     print(own.pivot_table(index=["model", "kind", "threshold"], columns="region",
                           values=["area", "caught", "lift"]).round(3).to_string())

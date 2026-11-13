@@ -48,8 +48,9 @@ def main():
     parts, P, ys = loo()
     rows = []
     for held, df in parts.items():
-        hold = P[held]["holdover"]
-        y = ys["holdover"][held]
+      y = ys["holdover"][held]
+      for model in ("simple", "holdover"):  # simple = what the map draws; holdover = own model
+        hold = P[held][model]
         for sg in sigmas:
           for mk in sizes:
             lv, zpd = map_levels(df, hold, mk, sg)
@@ -59,7 +60,7 @@ def main():
                 for how, inz in ways:
                     area = inz.mean()
                     caught = y[inz].sum() / y.sum() if y.sum() else np.nan
-                    rows.append(dict(region=held, sigma=sg if how == "blur" else -1, min_km2=mk if how == "blur" else -1, level=L, how=how,
+                    rows.append(dict(region=held, model=model, sigma=sg if how == "blur" else -1, min_km2=mk if how == "blur" else -1, level=L, how=how,
                                      cells=len(y), fires=int(y.sum()), zones_per_day=round(zpd, 1),
                                      area=round(area, 4), caught=round(caught, 4),
                                      lift=round(caught / area, 2) if area else np.nan))
@@ -68,9 +69,9 @@ def main():
     os.makedirs("results", exist_ok=True)
     out.to_csv(os.path.join("results", "zone_threshold_blur.csv"), index=False)
     pd.set_option("display.width", 200)
-    print(out.pivot_table(index=["region", "level"], columns=["how", "sigma", "min_km2"],
+    print(out.pivot_table(index=["model", "region", "level"], columns=["how", "sigma", "min_km2"],
                           values=["area", "caught", "lift"]).round(3).to_string())
-    print(out[out.how == "blur"].groupby(["region", "sigma", "min_km2"]).zones_per_day.first().to_string())
+    print(out[out.how == "blur"].groupby(["model", "region", "sigma", "min_km2"]).zones_per_day.first().to_string())
 
 
 if __name__ == "__main__":

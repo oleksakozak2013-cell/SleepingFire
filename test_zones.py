@@ -1,7 +1,7 @@
 """Guard against silent breakage of zone ranking (read-only, no network).
 
 Uses the same leave-one-region-out predictions as zone_threshold.py and
-zone_threshold_region.py, then checks for the western US:
+zone_threshold_region.py, then checks for the western US, for the "simple" sleeping-fire model the map draws:
   1. zone "sleeping-fire chance >= 2x base" catches more fires than its area (lift > 1)
      for the sleeping-fire target (zone_threshold.py rule);
   2. the same for the any-fire target (zone_threshold_region.py judges both);
@@ -22,7 +22,7 @@ def main():
     if REGION not in parts:
         print(f"FAIL: region {REGION} not found in {list(parts)}")
         sys.exit(1)
-    p = P[REGION]["holdover"]
+    p = P[REGION]["simple"]  # the sleeping-fire model the map draws (since 13.11)
     day = parts[REGION]["day"].values
     fails, info = [], []
 

@@ -20,8 +20,8 @@ from zone_threshold import loo, BASE
 def main():
     parts, P, ys = loo()
     rows = []
-    for held, cells in parts.items():
-        p = P[held]["holdover"]
+    for held, cells, model in [(h, c, m) for h, c in parts.items() for m in ("simple", "holdover")]:
+        p = P[held][model]  # simple = what the map draws; holdover = own model
         day = cells["day"].values
         # rank inside each day: 0 = riskiest cell of that day, share = rank / cells that day
         share = pd.Series(p).groupby(day).rank(ascending=False, pct=True).values
@@ -42,7 +42,7 @@ def main():
                 y = ys[target][held]
                 area = inz.mean()
                 caught = y[inz].sum() / y.sum() if y.sum() else np.nan
-                rows.append(dict(region=held, kind=kind, threshold=v, target=target, cells=len(y),
+                rows.append(dict(region=held, model=model, kind=kind, threshold=v, target=target, cells=len(y),
                                  fires=int(y.sum()), area=round(area, 4), caught=round(caught, 4),
                                  lift=round(caught / area, 2) if area else np.nan))
     df = pd.DataFrame(rows)
@@ -52,7 +52,7 @@ def main():
     print(f"holdover base rate = {BASE:.5f}")
     for target in ("holdover", "fire"):
         print(f"\n== judged on: {target} ==")
-        print(df[df.target == target].pivot_table(index=["kind", "threshold"], columns="region",
+        print(df[df.target == target].pivot_table(index=["model", "kind", "threshold"], columns="region",
                                                   values=["area", "caught", "lift"]).round(3).to_string())
 
 
