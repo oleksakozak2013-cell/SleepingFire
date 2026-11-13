@@ -45,6 +45,9 @@ region's base chance), `model.json` (the trained model itself).
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
 other regions and tested on a region the model never saw, AUC is **0.715** for any
 lightning fire and **0.694** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
+What AUC means in one picture: `results/auc_explained.png` (`python explain_auc.py`) —
+take a pair of cells, one burned and one did not; the model picks the more dangerous one
+correctly in about 7 of 10 pairs.
 
 ## Data (all open, no registration)
 
