@@ -320,6 +320,8 @@ def texts(st):
                 "<li><b>Lightning fires</b> — WFIGS incident locations, National Interagency Fire Center (USA)</li>"
                 "<li><b>Weather & soil</b> — Open-Meteo (ERA5 archive and forecast)</li>"
                 "<li><b>Terrain</b> — AWS Terrain Tiles</li><li><b>Borders</b> — Natural Earth</li>",
+        fig_auc="What AUC means: take pairs of squares, one burned and one did not, and ask the model which is more dangerous. AUC is the share of pairs it gets right (0.5 = coin flip, 1 = always right).",
+        fig_lift="What lift means: the western US as 100 squares. ×2 zones cover a small part of the land but hold a much bigger part of the real fires. Lift = share of fires in zones ÷ share of land in zones (1 = no better than random).",
         ab_m_t="Method",
         ab_m="<li>Every fire is linked to the last lightning strike within 5 km in the 12 days before it was found.</li>"
              "<li>Found more than 24 h after that strike → <b>sleeping</b>.</li>"
@@ -406,6 +408,8 @@ def texts(st):
                 "<li><b>Пожежі від блискавок</b> — база WFIGS, National Interagency Fire Center (США)</li>"
                 "<li><b>Погода й ґрунт</b> — Open-Meteo (архів ERA5 і прогноз)</li>"
                 "<li><b>Рельєф</b> — AWS Terrain Tiles</li><li><b>Кордони</b> — Natural Earth</li>",
+        fig_auc="Що таке AUC: беремо пари клітинок — одна горіла, інша ні — і питаємо модель, яка небезпечніша. AUC — частка пар, де вона права (0,5 — як монетка, 1 — завжди права).",
+        fig_lift="Що таке підсилення: захід США як 100 клітинок. Зони ×2 займають малу частину суші, але в них набагато більша частка справжніх пожеж. Підсилення = частка пожеж у зонах ÷ частка суші в зонах (1 — не краще за навмання).",
         ab_m_t="Метод",
         ab_m="<li>Кожну пожежу пов'язуємо з останнім ударом блискавки в радіусі 5 км за 12 днів до того, як її знайшли.</li>"
              "<li>Знайдена пізніше ніж за 24 год після удару → <b>спляча</b>.</li>"
@@ -564,6 +568,27 @@ def home(st):
     return page("index", "Sleeping Fire", body)
 
 
+def jury_fig(name, cap_key, width=1200, max_kb=150):
+    """Shrink results/<name> to <width> px into site/web/img/ (palette PNG, <= max_kb) and return a captioned <figure>."""
+    src = os.path.join("results", name)
+    if not os.path.exists(src):
+        return ""
+    from PIL import Image
+    out_dir = os.path.join("site", "web", "img")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, name)
+    im = Image.open(src).convert("RGB")
+    if im.width > width:
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    for colors in (256, 128, 64):
+        im.quantize(colors=colors, method=Image.MEDIANCUT).save(out, optimize=True)
+        if os.path.getsize(out) <= max_kb * 1024:
+            break
+    b64 = base64.b64encode(open(out, "rb").read()).decode()
+    return (f'<figure style="margin:16px 0"><img class="fig" alt="" src="data:image/png;base64,{b64}">'
+            f'<figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="{cap_key}"></figcaption></figure>')
+
+
 def about():
     img = ""
     f = os.path.join("results_west", "delays.png")
@@ -573,10 +598,13 @@ def about():
     f = os.path.join("results", "feat_importance.png")
     if os.path.exists(f):
         imp_img = f'<img class="fig" alt="Feature importance" src="data:image/png;base64,{base64.b64encode(open(f, "rb").read()).decode()}">'
+    # Jury pictures (explain_auc.py, explain_lift.py): shrunk copies in site/web/img/, embedded below the AUC and lift numbers.
+    jury = "".join(jury_fig(src, cap) for src, cap in
+                   (("auc_explained.png", "fig_auc"), ("lift_explained.png", "fig_lift")))
     body = f"""<main class="wrap"><h1 data-t="ab_t" style="font-size:36px"></h1>
 <h2 data-t="ab_what_t"></h2><p data-t="ab_what"></p>{img}
 <h2 data-t="ab_data_t"></h2><ul data-t="ab_data"></ul>
-<h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul>{imp_img}
+<h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul>{jury}{imp_img}
 <h2 data-t="ab_f_t"></h2><ul data-t="ab_f"></ul>
 <h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
 <h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>"""
