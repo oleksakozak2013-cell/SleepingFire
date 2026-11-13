@@ -166,6 +166,8 @@ def main():
     plt.ylabel("пожеж")
     plt.title("Скільки пожежі «спали» після блискавки")
     plt.tight_layout(); plt.savefig(os.path.join(OUT, "delays.png"), dpi=130); plt.close()
+    from delays_fig import draw as draw_delays  # en/uk copies for the site
+    draw_delays(fires.delay_h, OUT)
 
     # 2) мапа
     plt.figure(figsize=(8, 5))

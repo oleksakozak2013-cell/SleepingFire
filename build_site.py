@@ -472,6 +472,7 @@ h2{font-size:24px;margin:40px 0 10px}
 footer{color:var(--mute);font-size:13px;padding:40px 16px;text-align:center}
 ul{padding-left:20px}li{margin:4px 0}
 img.fig{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+html[lang=uk] img.fig[data-l=en],html:not([lang=uk]) img.fig[data-l=uk]{display:none}
 label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
@@ -590,9 +591,15 @@ def jury_fig(name, cap_key, width=1200, max_kb=150):
 
 
 def about():
+    # Delay histogram: one picture per language (delays_fig.py); CSS shows the one matching <html lang>.
     img = ""
-    f = os.path.join("results_west", "delays.png")
-    if os.path.exists(f):
+    for lang in ("en", "uk"):
+        f = os.path.join("results_west", f"delays_{lang}.png")
+        if os.path.exists(f):
+            img += (f'<img class="fig" data-l="{lang}" alt="" '
+                    f'src="data:image/png;base64,{base64.b64encode(open(f, "rb").read()).decode()}">')
+    if not img and os.path.exists(os.path.join("results_west", "delays.png")):
+        f = os.path.join("results_west", "delays.png")
         img = f'<img class="fig" alt="" src="data:image/png;base64,{base64.b64encode(open(f, "rb").read()).decode()}">'
     imp_img = ""
     f = os.path.join("results", "feat_importance.png")
