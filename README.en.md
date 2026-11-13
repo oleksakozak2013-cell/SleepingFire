@@ -19,7 +19,10 @@ pip install -r requirements.txt
 python check_all.py
 ```
 
-It runs 6 checks, one line each (about 15 seconds in total, no network, no API keys):
+Then open `site/web/map.html` in a browser (double-click the file; it is the same map
+as the website, with the storm days of July 2024).
+
+`check_all.py` runs 7 checks, one line each (about 15 seconds in total, no network, no API keys):
 
 | # | Check | What it proves | Time |
 |---|---|---|---|
@@ -27,12 +30,17 @@ It runs 6 checks, one line each (about 15 seconds in total, no network, no API k
 | 2 | `test_predict.py` | the saved model (`model.json`) is complete and gives sensible chances | 1 s |
 | 3 | `test_site_numbers.py` | every number on the website matches `results/calibration.json` and `stats.json` | 1 s |
 | 4 | `test_readme_numbers.py` | the AUC numbers in both READMEs match `results/calibration.json` | 1 s |
-| 5 | `test_zones.py` | danger zones catch fires better than chance (lift > 1) in the western US | ~5 s |
-| 6 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 5 | `test_zones.py` | danger zones catch fires better than chance (lift > 1) in the western US; the lowest map level (×2 of the region's own base) covers ≤ 40 % of the area and catches > 2× more fires than its share | ~5 s |
+| 6 | `test_zone_build.py` | the zone drawing works on made-up cells: a high-risk spot becomes a zone, sea and low risk do not | 1 s |
+| 7 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"6 of 6 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"7 of 7 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
+
+Where the numbers live: `results/calibration.json` (AUC, Brier score, reliability, per
+region), `results/lift_boot.csv` (zone lift with 95 % intervals), `own_base.json` (each
+region's base chance), `model.json` (the trained model itself).
 
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
 other regions and tested on a region the model never saw, AUC is **0.715** for any
