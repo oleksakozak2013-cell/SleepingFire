@@ -73,6 +73,27 @@ def rings_to_polys(rings):
     return polys
 
 
+SMOOTH_PASSES = 1                               # Chaikin passes for the drawn outline only (СВ-контур 13.11)
+
+
+def chaikin(r, passes=SMOOTH_PASSES):
+    """Round off the stair-step corners of a closed ring (first point == last).
+    Each pass cuts every corner at 1/4 and 3/4 of its edges. Only the drawing changes:
+    which cells are inside a zone is decided on the original ring, so the numbers stay the same."""
+    r = np.asarray(r)[:-1]
+    for _ in range(passes):
+        nxt = np.roll(r, -1, axis=0)
+        r = np.stack([.75 * r + .25 * nxt, .25 * r + .75 * nxt], axis=1).reshape(-1, 2)
+    r = np.round(np.vstack([r, r[:1]]), 3)
+    keep = np.r_[True, np.any(np.diff(r, axis=0) != 0, axis=1)]   # drop repeats left by rounding
+    r = r[keep]
+    if len(r) > 3:                              # drop middle points of straight runs
+        a, b, c = r[:-2], r[1:-1], r[2:]
+        cross = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        r = r[np.r_[True, np.abs(cross) > 2e-6, True]]
+    return r
+
+
 def km2(r):
     lat0 = math.radians(r[:, 1].mean())
     x, y = r[:, 0] * 111.32 * math.cos(lat0), r[:, 1] * 110.57
@@ -133,7 +154,7 @@ def build(cells, min_km2=MIN_ZONE_KM2, sigma=SIGMA):
             c = sel.loc[sel.ratio.idxmax()]
             zones.append({"type": "Feature",
                           "geometry": {"type": "Polygon", "coordinates":
-                                       [np.round(r, 3).tolist() for r in [outer] + holes]},
+                                       [chaikin(r).tolist() for r in [outer] + holes]},
                           "properties": dict(level=L, area_km2=round(a), cells=len(sel), flashes=int(sel.n.sum()),
                                              risk_max=round(sel.ratio.max(), 1), risk_mean=round(sel.ratio.mean(), 1),
                                              sleep_p=round(sel.hold.max() * 100, 2), fire_p=round(sel.fire.max() * 100, 1),
