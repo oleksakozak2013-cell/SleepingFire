@@ -5,7 +5,8 @@
 //   - elements that stick out past the right edge
 // Screenshots go to the folder given as the first argument (default: .).
 // Usage: node phone_check.js <out_dir> [page]   (page: map.html by default; any other page,
-// e.g. about.html or index.html, gets the simple check: errors, overflow, img.fig width).
+// e.g. about.html or index.html, gets the simple check: errors, overflow, img.fig width;
+// 'thin' opens map.html and checks the "barely tested" warning in zone cards in the east).
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +14,7 @@ const path = require('path');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = process.argv[2] || '.';
 const PAGE_NAME = process.argv[3] || 'map.html';
-const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME).replace(/\\/g, '/');
+const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME === 'thin' ? 'map.html' : PAGE_NAME).replace(/\\/g, '/');
 const PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -199,7 +200,46 @@ async function run(theme) {
   return { theme, withCard: m1, map: m2, problems };
 }
 
+// Warning check: the data has no zones in eastern US / eastern Canada (the regions with too few
+// sleeping fires), so we copy a real demo zone, move its peak there and open its card. The card
+// must show the "barely tested" warning (class .exp) in en and uk, fully inside the 390 px screen.
+async function runThin(theme) {
+  const { c, chrome, problems } = await open(theme);
+  await sleep(6000);
+  await c.send('Runtime.evaluate', { expression: `[...document.querySelectorAll('button,a')].find(b => /^(skip|пропустити)$/i.test(b.textContent.trim()))?.click()` });
+  await sleep(500);
+  const out = [];
+  for (const [name, la, lo] of [['east_us', 38.5, -80.5], ['canada_east', 50.0, -75.0], ['west_us', 40.0, -120.0]]) {
+    for (const lang of ['en', 'uk']) {
+      const r = JSON.parse((await c.send('Runtime.evaluate', { expression: `(() => {
+        ST.lang = '${lang}'; applyT();
+        const z = JSON.parse(JSON.stringify(DATA[cur].zones.features[0]));
+        z.properties.peak = [${la}, ${lo}];
+        zoneCard(z, { lat: ${la}, lng: ${lo} });
+        const s = document.getElementById('sheet'), sr = s.getBoundingClientRect();
+        const w = [...s.querySelectorAll('.exp')].map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }))
+          .filter(e => /barely|майже не перевірена|not proven|не доведено/i.test(e.t));
+        const wide = [...s.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 }).length;
+        return JSON.stringify({ shown: getComputedStyle(s).display !== 'none', warn: w.map(e => e.t),
+          warnBox: w.map(e => [Math.round(e.r.left), Math.round(e.r.right), Math.round(e.r.top), Math.round(e.r.height)]),
+          sheet: [Math.round(sr.left), Math.round(sr.right)], wide, docW: document.documentElement.scrollWidth });
+      })()` })).result.result.value);
+      r.where = name; r.lang = lang;
+      r.ok = name === 'west_us' ? r.warn.length === 0 : (r.warn.length === 1 && r.warnBox[0][0] >= 0 && r.warnBox[0][1] <= 390 && r.wide === 0 && r.docW <= 390);
+      if (!r.ok) problems.push('thin card ' + name + ' ' + lang);
+      out.push(r);
+      if (lang === 'en') {
+        const sh = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 390, height: 844, scale: 0.5 } });
+        fs.writeFileSync(path.join(OUT, `thin_${name}_${theme}.png`), Buffer.from(sh.result.data, 'base64'));
+      }
+    }
+  }
+  c.ws.close(); chrome.kill();
+  await sleep(500);
+  return { theme, cards: out, problems };
+}
+
 (async () => {
-  const check = PAGE_NAME === 'map.html' ? run : runPage;
+  const check = PAGE_NAME === 'map.html' ? run : PAGE_NAME === 'thin' ? runThin : runPage;
   for (const t of ['light', 'dark']) console.log(JSON.stringify(await check(t), null, 1));
 })();
