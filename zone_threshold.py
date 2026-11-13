@@ -1,0 +1,71 @@
+"""WHICH ZONE THRESHOLD IS HONEST? (read-only check)
+What it does: leave-one-region-out, exactly like calib.py (train on the other regions,
+  recalibrate with a, b learned on the other regions, predict the held-out one).
+  For each threshold it counts, per region:
+    area   = share of cells (with strikes) inside the zone
+    caught = share of real fires that were inside the zone
+  A zone is useful only if caught > area (lift = caught / area > 1).
+  Thresholds checked:
+    - zones.py levels: sleeping-fire chance >= 1x, 2x, 4x, 8x the base rate
+    - plain percents: sleeping-fire and any-fire chance >= 1, 2, 5, 10 %
+Note: zones.py also blurs the field a little; this check uses cells directly.
+Input:  results*/cells.csv, model.json (base rate only). Nothing is written to model.json.
+Output: results/zone_threshold.csv
+Run: python zone_threshold.py
+"""
+import json
+import os
+import numpy as np
+import pandas as pd
+from train import FEATS, REGIONS, fit
+from config import keep_own_country
+from get_weather_extra import add_extra
+from calib import logit, sig, platt
+
+BASE = json.load(open("model.json"))["holdover"]["base_rate"]
+
+
+def main():
+    parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
+             for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
+    zs = {"fire": {}, "holdover": {}}
+    for held in parts:
+        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
+        q = train[FEATS].quantile([0.01, 0.99])
+        test = parts[held].copy()
+        test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
+        for t in zs:
+            zs[t][held] = logit(fit(train, t), test)
+    ys = {t: {d: parts[d][t].values.astype(float) for d in parts} for t in zs}
+
+    def calibrated(t, held):
+        others = [d for d in parts if d != held]
+        a, b = platt(np.concatenate([zs[t][d] for d in others]), np.concatenate([ys[t][d] for d in others]))
+        return sig(a * zs[t][held] + b)
+
+    tests = [("holdover", "x_base", L, L * BASE) for L in (1, 2, 4, 8)]
+    tests += [(t, "percent", v, v / 100) for t in ("holdover", "fire") for v in (1, 2, 5, 10)]
+    rows = []
+    for held in parts:
+        p = {t: calibrated(t, held) for t in zs}
+        for t, kind, v, cut in tests:
+            inz = p[t] >= cut
+            for target in ("holdover", "fire"):
+                y = ys[target][held]
+                area = inz.mean()
+                caught = (y[inz].sum() / y.sum()) if y.sum() else np.nan
+                rows.append(dict(region=held, model=t, kind=kind, threshold=v, target=target,
+                                 cells=len(y), fires=int(y.sum()), area=round(area, 4),
+                                 caught=round(caught, 4), lift=round(caught / area, 2) if area else np.nan))
+    df = pd.DataFrame(rows)
+    os.makedirs("results", exist_ok=True)
+    df.to_csv(os.path.join("results", "zone_threshold.csv"), index=False)
+    pd.set_option("display.width", 200)
+    own = df[df.model == df.target]          # each model judged on its own target
+    print(f"holdover base rate = {BASE:.5f}")
+    print(own.pivot_table(index=["model", "kind", "threshold"], columns="region",
+                          values=["area", "caught", "lift"]).round(3).to_string())
+
+
+if __name__ == "__main__":
+    main()
