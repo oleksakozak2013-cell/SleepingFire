@@ -1,7 +1,7 @@
 """DOES THE ZONE BLUR EAT THE LIFT? (read-only check)
 What it does: takes the same leave-one-region-out predictions as zone_threshold.py,
   but instead of cutting cells directly ("chance >= N x base") it draws the real map zones
-  with zones.build (blur 1.3, land mask, drop zones < 30 km2), one storm day at a time,
+  with zones.build (blur 1.3, land mask, drop zones < min_km2, default 30), one storm day at a time,
   and reads the zone level of every cell back from build.
   For each level and region it compares, for sleeping fires:
     area   = share of cells (with strikes) inside the zone
@@ -13,45 +13,55 @@ Output: results/zone_threshold_blur.csv
 Run: python zone_threshold_blur.py
 """
 import os
+import sys
 import numpy as np
 import pandas as pd
 import zones
 from zone_threshold import loo, BASE
 
 
-def map_levels(df, hold):
+def map_levels(df, hold, min_km2=zones.MIN_ZONE_KM2):
     """Zone level of every cell, as the map would draw it (one build per storm day)."""
     cells = pd.DataFrame(dict(cx=df.cx.values, cy=df.cy.values, lon=df.cx.values / 10 + .05, lat=df.cy.values / 10 + .05,
                               ratio=hold / BASE, hold=hold, fire=hold, n=df.n.values,
                               rain=df.rain_storm_mm.values, tmax=df.tmax_after.values, elev=0,
                               last=df.t_mid.astype(str).values, trained=True, weather=True))
     level = np.zeros(len(cells))
+    counts = []
     for _, idx in cells.groupby(df.day.values).indices.items():
-        _, lv = zones.build(cells.iloc[idx].reset_index(drop=True))
+        zs, lv = zones.build(cells.iloc[idx].reset_index(drop=True), min_km2)
         level[idx] = lv
-    return level
+        counts.append(len(zs))
+    return level, float(np.mean(counts))
 
 
 def main():
+    # Usage: python zone_threshold_blur.py [min_km2 ...]  (default: 30; e.g. "0 10 30" compares sizes)
+    sizes = [float(a) for a in sys.argv[1:]] or [zones.MIN_ZONE_KM2]
     parts, P, ys = loo()
     rows = []
     for held, df in parts.items():
         hold = P[held]["holdover"]
         y = ys["holdover"][held]
-        lv = map_levels(df, hold)
-        for L in zones.LEVELS:
-            for how, inz in (("cells", hold >= L * BASE), ("blur", lv >= L)):
-                area = inz.mean()
-                caught = y[inz].sum() / y.sum() if y.sum() else np.nan
-                rows.append(dict(region=held, level=L, how=how, cells=len(y), fires=int(y.sum()),
-                                 area=round(area, 4), caught=round(caught, 4),
-                                 lift=round(caught / area, 2) if area else np.nan))
+        for mk in sizes:
+            lv, zpd = map_levels(df, hold, mk)
+            for L in zones.LEVELS:
+                ways = (("cells", hold >= L * BASE), ("blur", lv >= L)) if mk == sizes[0] else (("blur", lv >= L),)
+                for how, inz in ways:
+                    area = inz.mean()
+                    caught = y[inz].sum() / y.sum() if y.sum() else np.nan
+                    rows.append(dict(region=held, min_km2=mk if how == "blur" else -1, level=L, how=how,
+                                     cells=len(y), fires=int(y.sum()), zones_per_day=round(zpd, 1),
+                                     area=round(area, 4), caught=round(caught, 4),
+                                     lift=round(caught / area, 2) if area else np.nan))
         print(held, "done", flush=True)
     out = pd.DataFrame(rows)
     os.makedirs("results", exist_ok=True)
     out.to_csv(os.path.join("results", "zone_threshold_blur.csv"), index=False)
     pd.set_option("display.width", 200)
-    print(out.pivot_table(index=["region", "level"], columns="how", values=["area", "caught", "lift"]).round(3).to_string())
+    print(out.pivot_table(index=["region", "level"], columns=["how", "min_km2"],
+                          values=["area", "caught", "lift"]).round(3).to_string())
+    print(out[out.how == "blur"].groupby(["region", "min_km2"]).zones_per_day.first().to_string())
 
 
 if __name__ == "__main__":

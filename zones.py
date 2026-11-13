@@ -86,7 +86,10 @@ def in_poly(pts, outer, holes):
     return ok
 
 
-def build(cells):
+MIN_ZONE_KM2 = 30                               # zones smaller than this are dropped as noise
+
+
+def build(cells, min_km2=MIN_ZONE_KM2):
     """Зони з клітинок. Повертає список зон (GeoJSON-ознаки) і рівень зони для кожної клітинки."""
     W, S = cells.lon.min() - .5, cells.lat.min() - .5
     E, N = cells.lon.max() + .5, cells.lat.max() + .5
@@ -120,7 +123,7 @@ def build(cells):
         rings = [r for p in cs.get_paths() for r in p.to_polygons()]
         for outer, holes in rings_to_polys(rings):
             a = km2(outer) - sum(km2(h) for h in holes)
-            if a < 30:                          # дрібніше за ~5×6 км — шум
+            if a < min_km2:                     # дрібніше за ~5×6 км — шум
                 continue
             sel = cells[in_poly(cpts, outer, holes)]
             if not len(sel):
