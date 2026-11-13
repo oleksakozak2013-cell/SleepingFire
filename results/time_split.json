@@ -1,0 +1,30 @@
+{
+ "train_15-20_test_21-25": {
+  "train_cells": 170930,
+  "test_cells": 34789,
+  "fire": {
+   "train_fires": 560,
+   "test_fires": 489,
+   "auc": 0.7184
+  },
+  "holdover": {
+   "train_fires": 209,
+   "test_fires": 168,
+   "auc": 0.669
+  }
+ },
+ "train_21-25_test_15-20": {
+  "train_cells": 127424,
+  "test_cells": 45683,
+  "fire": {
+   "train_fires": 595,
+   "test_fires": 386,
+   "auc": 0.7389
+  },
+  "holdover": {
+   "train_fires": 203,
+   "test_fires": 112,
+   "auc": 0.7156
+  }
+ }
+}
