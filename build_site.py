@@ -501,6 +501,9 @@ def texts(st):
         en[f"w_{f}:hi"], en[f"w_{f}:lo"], uk[f"w_{f}:hi"], uk[f"w_{f}:lo"] = eh, el, uh, ul
     # since 14.11 the reasons are measured against the average struck cell of the same storm (predict.why)
     en["why"], uk["why"] = "Riskier than the rest of the storm", "Ризикованіше за решту грози"
+    # plain-words hint for the "+0.85" numbers on the card (shown as text, so it works on a phone too)
+    en["why_h"] = "Number = how much this reason raises the risk here compared with the rest of the storm; 1 = one typical spread of that measurement."
+    uk["why_h"] = "Число — наскільки ця причина піднімає ризик тут порівняно з рештою грози; 1 = один звичайний розкид цієї ознаки."
     return {"en": en, "uk": uk}
 
 
@@ -779,7 +782,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #note{font-size:12px;color:var(--mute);margin-top:5px}
 #sheet{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;padding:14px 18px 22px;max-height:62dvh;overflow:auto;display:none;
  max-width:520px;margin:0 auto;z-index:1100;font-size:15px}
-#sheet h3{margin:0 0 2px;font-size:19px}#sheet .sub{color:var(--mute);font-size:13px;margin-bottom:8px}
+#sheet h3{margin:0 0 2px;font-size:19px}#sheet .sub{color:var(--mute);font-size:13px;margin-bottom:8px}#sheet .sub.hint{font-size:12px;margin-top:-4px;font-style:italic}
 #sheet table{width:100%;border-collapse:collapse}#sheet td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 #sheet td:last-child{text-align:right;font-weight:600}
 #sheet .x{float:right;border:0;background:var(--line);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
@@ -871,7 +874,7 @@ function plural(n,forms){const f=forms.split('|');if(f.length<3)return f[n===1?0
 function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  const inside=F.filter(f=>inZone(f.lon,f.lat,z)),cnt=k=>inside.filter(f=>f.kind===k).length;
  let h=`<h3>${T('zone')} #${p.id} <span class="pill" style="background:${COL[p.level]}">${T('lv'+p.level)}</span></h3>
- <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.why&&p.why.length?`<div class="sub why">${T('why')}: ${p.why.map((k,i)=>T('w_'+k)+(p.why_push&&p.why_push[i]!=null?' <b>+'+nf(p.why_push[i],2)+'</b>':'')).join(' · ')}</div>`:''}${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
+ <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.why&&p.why.length?`<div class="sub why">${T('why')}: ${p.why.map((k,i)=>T('w_'+k)+(p.why_push&&p.why_push[i]!=null?' <b>+'+nf(p.why_push[i],2)+'</b>':'')).join(' · ')}</div>${p.why_push&&p.why_push.length?`<div class="sub hint">${T('why_h')}</div>`:''}`:''}${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
  tr('area',U.a(p.area_km2))+tr('flashes',p.flashes.toLocaleString(loc))+tr('peak','×'+nf(p.risk_max,1)+' '+T('avg').replace('× ',''))+
  tr('p_sleep',T('up_to')+' '+nf(p.sleep_p,2)+'%')+tr('p_fire',T('up_to')+' '+nf(p.fire_p,1)+'%')+
  tr('rain',T('mean')+' '+U.mm(p.rain_mm)+' · '+T('max')+' '+U.mm(p.rain_max))+tr('heat',U.t(p.tmax))+
