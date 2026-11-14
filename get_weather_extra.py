@@ -40,7 +40,28 @@ def feats_at(g, day):
 
 
 def add_extra(cells, data):
-    """Додати dry_days і wind_after до таблиці клітинок (cells.csv) з <data>/weather_extra.csv."""
+    """Add dry_days and wind_after to the cells table (cells.csv) from <data>/weather_extra.csv.
+
+    Many cells share one coarse 0.5° point and one storm day, so the features are computed
+    once per unique (glat, glon, day) and merged back - same numbers as a per-cell loop,
+    but seconds instead of minutes on ~300k cells."""
+    ex = pd.read_csv(os.path.join(data, "weather_extra.csv"))
+    ex["time"] = pd.to_datetime(ex.time, utc=True)
+    by_point = {k: g for k, g in ex.groupby(["glat", "glon"], sort=False)}
+    keys = pd.DataFrame({"glat": coarse(cells.lat), "glon": coarse(cells.lon),
+                         "kday": pd.DatetimeIndex(pd.to_datetime(cells.day, utc=True))})  # keeps UTC
+    uniq = keys.drop_duplicates().reset_index(drop=True)
+    vals = [feats_at(by_point[(la, lo)], d) if (la, lo) in by_point else (np.nan, np.nan)
+            for la, lo, d in zip(uniq.glat, uniq.glon, uniq.kday)]
+    uniq[EXTRA] = pd.DataFrame(vals, columns=EXTRA, dtype=float)
+    merged = keys.merge(uniq, on=["glat", "glon", "kday"], how="left")
+    cells = cells.copy()
+    cells[EXTRA] = merged[EXTRA].values
+    return cells
+
+
+def add_extra_slow(cells, data):
+    """Old per-cell version, kept only to check that add_extra gives identical numbers."""
     ex = pd.read_csv(os.path.join(data, "weather_extra.csv"))
     ex["time"] = pd.to_datetime(ex.time, utc=True)
     ex = ex.set_index(["glat", "glon"]).sort_index()
