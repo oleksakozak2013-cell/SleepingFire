@@ -47,3 +47,40 @@ of storm days):
 
 Honest limits: only 11 storm days of one summer; in eastern Canada the lift is not
 proven (interval goes below 1), and the eastern US had only 3 sleeping fires.
+
+## Glossary (for the jury)
+
+Each word below is used in `README.md` and `README.en.md` (checked by
+`python test_explain_numbers.py`).
+
+- **AUC** — take one square that got a fire and one that did not; AUC is how often
+  the model gives the fire square the higher risk. 0.5 is a coin, 1.0 is perfect.
+  Ours for a sleeping fire in the western US is 0.7142: right about 7 times in 10.
+- **Lift** — how many times more fires fall inside a zone than its share of land
+  would give by luck. Western US ×2 covers 0.1087 of struck land but catches
+  3.71 times more sleeping fires than that.
+- **Holdover (sleeping) fire** — lightning lights a root or peat, it smoulders
+  unseen, and the fire is found more than 24 hours after the strike.
+- **Bootstrap** — we redraw the storm days at random 1000 times and recompute the
+  number each time; the middle 95% of results is the interval (lift 2.49–4.29 for
+  western US ×2). A wide interval means few data, not a sure answer.
+- **Own base** — each region's average risk on struck squares. Zones are counted
+  from it (×2 = twice the region's own base), so a wet region is not compared
+  with a dry one.
+
+## Словник (українською)
+
+- **AUC** — беремо клітинку, де була пожежа, і де не було; AUC — як часто модель
+  дає першій вищий ризик. 0,5 — монетка, 1 — ідеально. У нас для сплячої на
+  заході США близько 0,71: вгадує 7 разів із 10.
+- **Підсилення (lift)** — у скільки разів більше пожеж у зоні, ніж дала б її
+  частка площі навмання. Зона ×2 на заході США — 11% площі з ударами, а сплячих
+  у ній у 3,7 раза більше.
+- **Спляча пожежа (holdover)** — блискавка підпалює корінь чи торф, він тліє
+  непомітно, і пожежу знаходять понад добу після удару.
+- **Бутстреп** — 1000 разів навмання перевибираємо дні грози й рахуємо цифру
+  заново; середні 95% результатів — інтервал (підсилення 2,5–4,3 для ×2 на
+  заході США). Широкий інтервал — мало даних, а не певна відповідь.
+- **Своя база регіону** — середній ризик клітинок з ударами в цьому регіоні.
+  Зони рахуються від неї (×2 = удвічі вище за свою базу), тож вологий регіон не
+  порівнюють із сухим.

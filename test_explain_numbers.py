@@ -21,3 +21,19 @@ if missing:
     print("NOT FOUND in results:", missing)
     sys.exit(1)
 print(f"ok: {len(set(wanted) - skip)} numbers in EXPLAIN.md found in results/")
+
+# Glossary words must appear in both READMEs (jury reads README first).
+GLOSSARY = {
+    "README.md": ["AUC", "підсилення", "сплячі", "бутстреп", "своєї бази"],
+    "README.en.md": ["AUC", "lift", "holdover", "bootstrap", "own base"],
+}
+if "## Glossary" not in text or "## Словник" not in text:
+    print("EXPLAIN.md has no glossary section")
+    sys.exit(1)
+for readme, words in GLOSSARY.items():
+    body = open(readme, encoding="utf-8").read().lower()
+    absent = [w for w in words if w.lower() not in body]
+    if absent:
+        print(f"glossary words not used in {readme}:", absent)
+        sys.exit(1)
+print("ok: glossary words used in both READMEs")
