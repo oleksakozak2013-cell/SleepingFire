@@ -37,9 +37,10 @@ as the website, with the storm days of July 2024).
 | 9 | `test_why.py` | the "why is the risk high here" line: feature pushes add up to score(cell) − score(average cell), the 2 biggest are named | <1 s |
 | 10 | `test_why_labels.py` | every model feature has a "high/low" label in English and Ukrainian — no raw names on a zone card | <1 s |
 | 11 | `test_how_files.py` | every script in the "Files" table of HOW_IT_WORKS.md exists | <1 s |
-| 12 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 12 | `test_explain_numbers.py` | every decimal number in EXPLAIN.md is found in results/*.json or *.csv — stale numbers after calib.py are caught at once | <1 s |
+| 13 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"12 of 12 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"13 of 13 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
