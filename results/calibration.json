@@ -444,9 +444,46 @@
   "brier_lazy": 0.00139,
   "cells": 298354,
   "calib_a_b": [
-   1.0465,
-   -0.1459
+   1.0,
+   0.0
   ],
+  "raw_beats_platt_by_region": {
+   "results_west": true,
+   "results_canada": true,
+   "results_canada_east": true,
+   "results_east_us": false
+  },
+  "platt_off": true,
+  "brier_by_region": {
+   "results_west": {
+    "sleeping": 280,
+    "raw": 0.0034564,
+    "calibrated": 0.0034567,
+    "simple": 0.0034478,
+    "lazy": 0.0034756
+   },
+   "results_canada": {
+    "sleeping": 110,
+    "raw": 0.0059711,
+    "calibrated": 0.0059837,
+    "simple": 0.0059956,
+    "lazy": 0.0060067
+   },
+   "results_canada_east": {
+    "sleeping": 19,
+    "raw": 0.0007941,
+    "calibrated": 0.0007942,
+    "simple": 0.0007944,
+    "lazy": 0.0007945
+   },
+   "results_east_us": {
+    "sleeping": 3,
+    "raw": 1.84e-05,
+    "calibrated": 1.82e-05,
+    "simple": 1.83e-05,
+    "lazy": 2.81e-05
+   }
+  },
   "raw": {
    "auc_few_fires": [
     "results_canada_east",

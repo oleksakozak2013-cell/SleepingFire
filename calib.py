@@ -182,6 +182,22 @@ def main():
     fire_fix_off = sum(raw_wins.values()) >= 3
     if fire_fix_off:
         calib["fire"] = (1.0, 0.0)
+    # SAME TEST FOR THE SLEEPING-FIRE MODEL (holdover.calib). Both sides are clamped
+    # "sleeping <= any fire", with the fire % exactly as the map shows it (raw if the
+    # fire fix is off). "simple" (what the map draws) is listed per region for reference.
+    ho_wins, ho_brier = {}, {}
+    for d in parts:
+        y_d = ys["holdover"][d]
+        pf = sig(zs["fire"][d]) if fire_fix_off else calibrated("fire", d)
+        b_raw = float(np.mean((np.minimum(sig(zs["holdover"][d]), pf) - y_d) ** 2))
+        b_cal = float(np.mean((np.minimum(calibrated("holdover", d), pf) - y_d) ** 2))
+        b_simple = float(np.mean((simple(d) - y_d) ** 2))
+        ho_wins[d] = bool(b_raw < b_cal)
+        ho_brier[d] = {"sleeping": int(y_d.sum()), "raw": round(b_raw, 7), "calibrated": round(b_cal, 7),
+                       "simple": round(b_simple, 7), "lazy": round(float(np.mean((lazy["holdover"][d] - y_d) ** 2)), 7)}
+    holdover_fix_off = sum(ho_wins.values()) >= 3
+    if holdover_fix_off:
+        calib["holdover"] = (1.0, 0.0)
     report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
         res = {}
@@ -212,6 +228,10 @@ def main():
         if target == "fire":
             report[target]["raw_beats_platt_by_region"] = raw_wins
             report[target]["platt_off"] = fire_fix_off
+        else:
+            report[target]["raw_beats_platt_by_region"] = ho_wins
+            report[target]["platt_off"] = holdover_fix_off
+            report[target]["brier_by_region"] = ho_brier
         for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2"),
                              ("platt_region", None), ("isotonic", None), ("capped", None), ("platt_sq", None)):
             if name not in res:

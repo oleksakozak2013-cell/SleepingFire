@@ -281,6 +281,13 @@ def texts(st):
                 f"Клітинки «0–10%» у середньому {pc(lo[0], ',')}% і справді горіли в {pc(lo[1], ',')}% випадків.{mid_uk} "
                 f"Оцінка Браєра ({br(rw['brier'], ',')}) трохи краща, ніж завжди казати середнє ({br(cal['fire']['brier_lazy'], ',')}) — малий виграш, не великий. "
                 f"Кольори — це «де ризик вищий», а не точний шанс.</li>"))
+        ho = cal.get("holdover", {})
+        if ho.get("platt_off"):   # 14.11: same per-region test for the sleeping-fire fix
+            hw = ho["raw_beats_platt_by_region"]
+            cal_off["en"] = cal_off["en"][:-5] + (f" The same test for sleeping fires: raw wins in {sum(hw.values())} of {len(hw)} regions, so that correction is off too "
+                                                  f"(the map's sleeping % comes from the simple model: chance of any fire × share of fires that were sleeping).</li>")
+            cal_off["uk"] = cal_off["uk"][:-5] + (f" Та сама перевірка для сплячих пожеж: сира модель краща в {sum(hw.values())} з {len(hw)} регіонів, тож і цю поправку вимкнено "
+                                                  f"(спляча на мапі — проста модель: шанс будь-якої пожежі × частка сплячих серед пожеж).</li>")
     # Day-by-day AUC (western US) comes from day_auc.py (results/day_auc.csv), never typed by hand.
     day_txt = day_auc_text()
     strict_txt = strict_text()
