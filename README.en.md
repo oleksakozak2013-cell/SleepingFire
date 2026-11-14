@@ -160,6 +160,18 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    (`own_base.json`), smoothly blurred. How much more often a zone catches fires than its
    share of the area (lift), with a 95 % interval — `lift_boot.py` → `results/lift_boot.csv`.
 
+### How the map explains a zone
+
+The model adds up feature pushes: **push = feature weight × (value here − value in the
+average struck cell of the same storm) / feature spread**, and the sum of pushes is how
+much riskier this place is than the rest of the storm (`predict.why()`; `test_why.py`
+checks the sum). A zone card names the two biggest upward pushes in its riskiest cell;
+tiny pushes (below 0.05) are not shown. We compare with this storm, not with all the data:
+otherwise every zone would say "dry air after the strike", because the whole storm was dry.
+Example — the largest demo zone (`site/data/zones_demo.json`, southern Oregon): its highest
+fire chance is 13.1%, reasons "strong lightning · many dry days before the storm"; the
+weights of these two features in `model.json` are +0.56 and +0.40 per one spread.
+
 ![Feature importance](results/feat_importance.png)
 
 ## Current numbers (12.11.2026) — and where each comes from

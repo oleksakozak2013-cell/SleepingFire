@@ -55,6 +55,31 @@ def zone_numbers():
     }
 
 
+def why_example():
+    """'How the map explains a zone' example: the largest demo zone, its top fire chance,
+    its two reasons (build_site.WHY words) and the two model weights, per README language."""
+    import ast
+    z = json.load(open(os.path.join(HERE, "site", "data", "zones_demo.json"), encoding="utf-8"))
+    p = max(z["features"], key=lambda f: f["properties"]["area_km2"])["properties"]
+    tree = ast.parse(open(os.path.join(HERE, "build_site.py"), encoding="utf-8").read())
+    words = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                 and any(getattr(t, "id", "") == "WHY" for t in n.targets))
+    m = json.load(open(os.path.join(HERE, "model.json"), encoding="utf-8"))["fire"]
+    w = dict(zip(m["features"], m["coef"]))
+    feats = [k.split(":") for k in p["why"]]
+    pick = lambda f, d, lang: words[f][(0 if d == "hi" else 1) + (2 if lang == "uk" else 0)]
+    wts = [f"+{w[f]:.2f}" if w[f] > 0 else f"{w[f]:.2f}" for f, _ in feats]
+    fp = f"{p['fire_p']:.1f}"
+    return {
+        "README.md": {"why fire_p": f"{fp.replace('.', ',')} %",
+                      "why reasons": " · ".join(pick(f, d, "uk") for f, d in feats),
+                      "why weights": " і ".join(x.replace(".", ",") for x in wts)},
+        "README.en.md": {"why fire_p": f"{fp}%",
+                         "why reasons": " · ".join(pick(f, d, "en") for f, d in feats),
+                         "why weights": " and ".join(wts)},
+    }
+
+
 def check_list():
     """TESTS from check_all.py, read with ast (no import, so nothing runs)."""
     import ast
@@ -81,6 +106,7 @@ def main():
     exp = expected()
     tests = check_list()
     zones = zone_numbers()
+    whys = why_example()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -91,6 +117,9 @@ def main():
         for name, want in zones[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (results/lift_boot.csv)")
+        for name, want in whys[page].items():
+            if want not in text:
+                bad.append(f"{page}: {name} — '{want}' not found (zones_demo.json, model.json)")
         bad += checks_table_problems(page, text, tests)
     if bad:
         print("FAIL: README differs from calibration.json, lift_boot.csv or check_all.py")
