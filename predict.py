@@ -306,6 +306,10 @@ def main():
     end = (datetime.fromisoformat(a.at).replace(tzinfo=timezone.utc) if a.at
            else datetime.now(timezone.utc) - timedelta(minutes=10)).replace(minute=0, second=0, microsecond=0)
     model = json.load(open("model.json"))
+    for target in ("fire", "holdover"):
+        if target in model and "calib" not in model[target]:
+            # train.py drops calib.py's fix; without it the map shows raw % (about 2x too high)
+            print(f"WARNING: model.json {target}.calib missing - percentages uncalibrated, run: python calib.py")
 
     print("Блискавки…")
     fl = lightning(end, a.hours) if archive else lightning_live(end, a.hours)
