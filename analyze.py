@@ -13,12 +13,10 @@ import json
 import os
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+# matplotlib and sklearn.model_selection/pipeline are imported inside the
+# functions that use them: train.py/calib.py import this file only for FEATS,
+# and these two imports cost ~1.7 s at every start (prof_steps.py, 14.11).
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_val_score, GroupKFold
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from config import MATCH_KM, MAX_DELAY_DAYS, HOLDOVER_HOURS, CELL_DEG, DATA, BBOX, RESULTS
@@ -131,6 +129,8 @@ NAMES = {"log_flashes": "кількість блискавок", "log_energy": "
 
 
 def model(df, target):
+    from sklearn.model_selection import cross_val_score, GroupKFold
+    from sklearn.pipeline import make_pipeline
     X, y = df[FEATS].values, df[target].values
     if y.sum() < 5:
         return None, None
@@ -145,6 +145,9 @@ def model(df, target):
 
 
 def main():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     os.makedirs(OUT, exist_ok=True)
     fl, fi, we = load()
     fires = match_fires(fl, fi)
