@@ -68,7 +68,7 @@ def load_cells(path):
         rows.append(dict(cx=int(round(x * 10)), cy=int(round(y * 10)), lon=x + .05, lat=y + .05,
                          ratio=q["holdover"] / BASE, hold=q["holdover"], fire=q["fire"], n=q["n"],
                          rain=q["rain"], tmax=q["tmax"], elev=q["elev"], last=q["last"], trained=q.get("trained", True),
-                         weather=q.get("weather", True)))
+                         weather=q.get("weather", True), why=q.get("why", [])))
     df = pd.DataFrame(rows)
     if len(df):
         df["ratio"] = df.hold / own_base(df.lon.values, df.lat.values)
@@ -182,7 +182,8 @@ def build(cells, min_km2=MIN_ZONE_KM2, sigma=SIGMA):
                                              rain_mm=round(sel.rain.mean(), 1), rain_max=round(sel.rain.max(), 1),
                                              tmax=round(sel.tmax.max(), 1), elev_min=int(sel.elev.min()),
                                              elev_max=int(sel.elev.max()), last=max(sel["last"]),
-                                             peak=[round(c.lat, 2), round(c.lon, 2)], trained=bool(c.trained), weather=bool(sel.weather.all()))})
+                                             peak=[round(c.lat, 2), round(c.lon, 2)], trained=bool(c.trained), weather=bool(sel.weather.all()),
+                                             why=list(c.why) if "why" in c else [])})   # why = top pushes in the peak cell (predict.why)
     plt.close(fig)
     for i, z in enumerate(sorted(zones, key=lambda z: (z["properties"]["level"], -z["properties"]["risk_max"]))):
         z["properties"]["id"] = i + 1

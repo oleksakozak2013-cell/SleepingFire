@@ -274,6 +274,16 @@ def prob(m, x):
     return 1 / (1 + math.exp(-z))
 
 
+def why(m, x, top=2):
+    # "Why is the risk high here": each feature's push on the score = weight × scaled value
+    # (the same terms prob() adds up). Keep the two biggest pushes UP, as "feature:hi" or
+    # "feature:lo" (lo = the value is below average and that raises the risk, e.g. low humidity).
+    # The Platt fix (a > 0) only stretches z, so it does not change which push is biggest.
+    push = [(c * (x[f] - mu) / s, f, "hi" if x[f] > mu else "lo")
+            for f, c, mu, s in zip(m["features"], m["coef"], m["mean"], m["scale"])]
+    return [f"{f}:{d}" for p, f, d in sorted(push, reverse=True)[:top] if p > 0.05]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--at", help="момент «зараз» для демо, напр. 2024-07-17T06")
@@ -354,6 +364,7 @@ def main():
                               # 13.11: не гірша за окрему); старий model.json — окрема модель
                               holdover=prob(model["fire"], v) * model["holdover_share"] if "holdover_share" in model
                               else min(prob(model["holdover"], v), prob(model["fire"], v)),
+                              why=why(model["fire"], v),
                               trained=bool(in_train(r.lat, r.lon)),
                               weather=g is not None,
                               rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),

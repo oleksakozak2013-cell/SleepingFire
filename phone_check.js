@@ -223,18 +223,23 @@ async function runThin(theme) {
         ST.lang = '${lang}'; applyT();
         const z = JSON.parse(JSON.stringify(DATA[cur].zones.features[0]));
         z.properties.peak = [${la}, ${lo}];
+        // "why the risk is here" line (predict.why): live zones may not have it yet, so force two pushes
+        if (!(z.properties.why || []).length) z.properties.why = ['vpd_after:hi', 'dry_days:hi'];
         zoneCard(z, { lat: ${la}, lng: ${lo} });
         const s = document.getElementById('sheet'), sr = s.getBoundingClientRect();
+        const wy = s.querySelector('.why'), wyR = wy ? wy.getBoundingClientRect() : null;
         const w = [...s.querySelectorAll('.exp')].map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }))
           .filter(e => /barely|майже не перевірена|not proven|не доведено/i.test(e.t));
         const wide = [...s.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 }).length;
         return JSON.stringify({ shown: getComputedStyle(s).display !== 'none', warn: w.map(e => e.t),
           warnBox: w.map(e => [Math.round(e.r.left), Math.round(e.r.right), Math.round(e.r.top), Math.round(e.r.height)]),
-          sheet: [Math.round(sr.left), Math.round(sr.right)], wide, docW: document.documentElement.scrollWidth });
+          sheet: [Math.round(sr.left), Math.round(sr.right)], wide, docW: document.documentElement.scrollWidth,
+          why: wy ? wy.textContent.trim() : null, whyBox: wyR ? [Math.round(wyR.left), Math.round(wyR.right)] : null });
       })()` })).result.result.value);
       r.where = name; r.lang = lang;
       r.ok = name === 'west_us' ? r.warn.length === 0 : (r.warn.length === 1 && r.warnBox[0][0] >= 0 && r.warnBox[0][1] <= 390 && r.wide === 0 && r.docW <= 390);
       if (!r.ok) problems.push('thin card ' + name + ' ' + lang);
+      if (!r.why || /w_/.test(r.why) || r.whyBox[0] < 0 || r.whyBox[1] > 390) problems.push('why line ' + name + ' ' + lang + ': ' + r.why);
       out.push(r);
       if (lang === 'en') {
         const sh = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 390, height: 844, scale: 0.5 } });

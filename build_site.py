@@ -478,6 +478,24 @@ def texts(st):
         st_start="Мапа відкривається з", st_layers="Шари на старті", st_min="Показувати зони від",
         st_saved="Збережено", st_reset="Скинути",
     )
+    # "Why the risk is here" line on a zone card: predict.why() gives "feature:hi|lo" for the two
+    # biggest pushes; words follow NAMES in features_fig.py ("hi" = above average, "lo" = below).
+    why = {   # feature: (en hi, en lo, uk hi, uk lo)
+        "log_energy": ("strong lightning", "weak lightning", "сильна блискавка", "слабка блискавка"),
+        "log_flashes": ("many flashes", "few flashes", "багато спалахів", "мало спалахів"),
+        "rain_storm_mm": ("rainy storm", "little rain during the storm", "злива під час грози", "мало дощу під час грози"),
+        "soil_before": ("damp soil before the storm", "dry soil before the storm", "вологий ґрунт до грози", "сухий ґрунт до грози"),
+        "tmax_after": ("heat after the strike", "cool after the strike", "спека після удару", "прохолода після удару"),
+        "rhmin_after": ("humid air after the strike", "dry air after the strike", "волого після удару", "сухе повітря після удару"),
+        "vpd_after": ("thirsty air (VPD) after the strike", "calm air thirst (VPD)", "спрагле повітря (VPD) після удару", "низька спрага повітря (VPD)"),
+        "elev_m": ("high ground", "low ground", "високо над морем", "низина"),
+        "relief_m": ("hilly ground", "flat ground", "горбиста місцевість", "рівна місцевість"),
+        "dry_days": ("many dry days before the storm", "few dry days before the storm", "багато сухих днів до грози", "мало сухих днів до грози"),
+        "wind_after": ("wind after the strike", "calm air after the strike", "вітер після удару", "тиша після удару"),
+    }
+    for f, (eh, el, uh, ul) in why.items():
+        en[f"w_{f}:hi"], en[f"w_{f}:lo"], uk[f"w_{f}:hi"], uk[f"w_{f}:lo"] = eh, el, uh, ul
+    en["why"], uk["why"] = "Why the risk is here", "Чому тут ризик"
     return {"en": en, "uk": uk}
 
 
@@ -848,7 +866,7 @@ function plural(n,forms){const f=forms.split('|');if(f.length<3)return f[n===1?0
 function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  const inside=F.filter(f=>inZone(f.lon,f.lat,z)),cnt=k=>inside.filter(f=>f.kind===k).length;
  let h=`<h3>${T('zone')} #${p.id} <span class="pill" style="background:${COL[p.level]}">${T('lv'+p.level)}</span></h3>
- <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
+ <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.why&&p.why.length?`<div class="sub why">${T('why')}: ${p.why.map(k=>T('w_'+k)).join(' · ')}</div>`:''}${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
  tr('area',U.a(p.area_km2))+tr('flashes',p.flashes.toLocaleString(loc))+tr('peak','×'+nf(p.risk_max,1)+' '+T('avg').replace('× ',''))+
  tr('p_sleep',T('up_to')+' '+nf(p.sleep_p,2)+'%')+tr('p_fire',T('up_to')+' '+nf(p.fire_p,1)+'%')+
  tr('rain',T('mean')+' '+U.mm(p.rain_mm)+' · '+T('max')+' '+U.mm(p.rain_max))+tr('heat',U.t(p.tmax))+
