@@ -9,7 +9,9 @@ What it does:
                                top-15 % area in western US, a few seconds).
   6. Runs test_zone_build.py (zones.build on made-up cells: high-risk spot -> zone,
                                sea and low risk -> no zone, sensible area).
-  7. Runs summary_png.py       (redraws results/summary.png from the json files;
+  7. Runs test_calib.py      (model.json still has fire.calib / holdover.calib from calib.py,
+                               equal to results/calibration.json; else "run python calib.py").
+  8. Runs summary_png.py       (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Output: one line per check and a summary "N of N OK".
 Exit code: 0 if everything passed, 1 if anything failed.
@@ -27,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
-         "test_zone_build.py", "summary_png.py"]
+         "test_zone_build.py", "test_calib.py", "summary_png.py"]
 
 
 def check_compile():
