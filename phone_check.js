@@ -145,6 +145,24 @@ async function runPage(theme) {
   return { theme, page: PAGE_NAME, ...r, problems };
 }
 
+// Contrast helper (WCAG) installed in the page: lists texts under 4.5:1 for a CSS selector.
+const CONTRAST_HELPER = `window.__lc = sel => {
+  const rgba = c => { const m = c.match(/[\\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] };
+  const over = (t, b) => [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+  const bgOf = el => { const L = []; for (let e = el; e; e = e.parentElement) { const b = rgba(getComputedStyle(e).backgroundColor); if (b[3] > 0) { L.push(b); if (b[3] >= 1) break } }
+    let col = matchMedia('(prefers-color-scheme: dark)').matches ? [0, 0, 0, 1] : [255, 255, 255, 1]; for (const l of L.reverse()) col = over(l, col); return col };
+  const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
+  const out = [];
+  for (const el of document.querySelectorAll(sel)) {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (!r.width || s.display === 'none' || s.visibility === 'hidden') continue;
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const bg = bgOf(el), fg = over(rgba(s.color), bg), A = lum(fg), B = lum(bg), k = (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05);
+    if (k < 4.5) out.push((el.id || el.tagName.toLowerCase() + (el.className ? '.' + el.className : '')) + ' ' + k.toFixed(2) + ' "' + el.textContent.trim().slice(0, 20) + '" ' + s.color + ' on ' + s.backgroundColor);
+  }
+  return JSON.stringify(out);
+}`;
+
 async function run(theme) {
   const { c, chrome, problems } = await open(theme);
   await sleep(9000);
@@ -166,6 +184,9 @@ async function run(theme) {
     return JSON.stringify({ W, docW: document.documentElement.scrollWidth, over: out.slice(0, 12) });
   })()`;
   const m1 = JSON.parse((await c.send('Runtime.evaluate', { expression: measure })).result.result.value);
+  // Intro card is open now: its buttons (white on orange "next") are measured here.
+  await c.send('Runtime.evaluate', { expression: CONTRAST_HELPER });
+  const introLow = JSON.parse((await c.send('Runtime.evaluate', { expression: `__lc('.ia button')` })).result.result.value);
   await c.send('Runtime.evaluate', { expression: `[...document.querySelectorAll('button,a')].find(b => /^(skip|пропустити)$/i.test(b.textContent.trim()))?.click()` });
   await sleep(2500);
   await shot('map');
@@ -216,6 +237,14 @@ async function run(theme) {
       legRect: [Math.round(lr.left), Math.round(lr.top), Math.round(lr.right), Math.round(lr.bottom)] });
   })()`;
   m2.legend = JSON.parse((await c.send('Runtime.evaluate', { expression: legend })).result.result.value);
+  // Map controls: time player (shown for the measure), search bar and list rows.
+  m2.controlsLow = JSON.parse((await c.send('Runtime.evaluate', { expression: `(() => {
+    const tp = document.getElementById('tp'), had = tp && tp.classList.contains('on');
+    if (tp) tp.classList.add('on');
+    const r = __lc('#tp button, #tp span, #srch button, .row .m');
+    if (tp && !had) tp.classList.remove('on');
+    return r;
+  })()` })).result.result.value);
   {
     const lr = m2.legend.legRect;
     const r = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: Math.max(0, lr[1] - 70), width: 390, height: 844 - Math.max(0, lr[1] - 70), scale: 1 } });
@@ -265,7 +294,7 @@ async function run(theme) {
   // One list a reviewer reads first: every touch target under 44x44 and every low-contrast text.
   const sx = /^(\d+)x(\d+)$/.exec(m2.sheetX || '');
   const tooSmall = [...m2.legend.tiny, ...m2.layers.tiny, ...(sx && (+sx[1] < 44 || +sx[2] < 44) ? ['#sheet .x ' + m2.sheetX] : [])];
-  const lowContrast = m2.legend.lowContrast;
+  const lowContrast = [...m2.legend.lowContrast, ...introLow, ...m2.controlsLow];
   if (tooSmall.length) problems.push('touch targets < 44px: ' + tooSmall.join(', '));
   if (lowContrast.length) problems.push('contrast < 4.5: ' + lowContrast.join(', '));
   return { theme, tooSmall, lowContrast, withCard: m1, map: m2, problems };
