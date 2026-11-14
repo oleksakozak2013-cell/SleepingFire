@@ -61,6 +61,19 @@ four times more lightning fires than random zones would (numbers from `results/l
 | Hourly weather and soil moisture | Open-Meteo, ERA5 archive |
 | Elevation and relief | AWS Terrain Tiles |
 
+## How it works — the data path at a glance
+
+| Step | File | Output |
+|---|---|---|
+| 1. Lightning | `get_lightning.py` | GOES GLM flashes inside the region box → `data_<region>/` |
+| 2. Weather | `get_weather.py`, `get_weather_extra.py` | heat, humidity, VPD, dry days before the storm, wind after |
+| 3. Cells | `analyze.py` | ~10 km square × day with strikes, labels "fire" / "holdover" → `results_<region>/cells.csv` |
+| 4. Model | `train.py` | logistic regression, tested on a region it never saw → `model.json` |
+| 5. Honest percentages | `calib.py` | Platt correction, Brier, AUC per region → `results/calibration.json` (mean fire AUC **0.715**, western US 0.743) |
+| 6. Forecast now | `predict.py` | last day's strikes + weather → `site/risk.json` |
+| 7. Zones | `zones.py` | smooth ×2/×4/×8 zones from the region's own base rate; in the western US the ×2 zone is 11% of the area and holds 3.7× more holdover fires (`results/lift_boot.csv`, 95%: 2.5–4.3) |
+| 8. Site | `build_site.py` | map and pages → `site/web/` |
+
 ## Reproduce in 5 steps
 
 Python 3.10+, ~1 GB free disk, no keys or accounts.
