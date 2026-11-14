@@ -274,13 +274,17 @@ def prob(m, x):
     return 1 / (1 + math.exp(-z))
 
 
-def why(m, x, top=2):
-    # "Why is the risk high here": each feature's push on the score = weight × scaled value
-    # (the same terms prob() adds up). Keep the two biggest pushes UP, as "feature:hi" or
-    # "feature:lo" (lo = the value is below average and that raises the risk, e.g. low humidity).
+def why(m, x, ref=None, top=2):
+    # "Why is the risk high here": each feature's push on the score = weight × scaled difference
+    # (the same terms prob() adds up). ref = the average struck cell of THIS run (14.11): without it
+    # every zone said "dry air after the strike", because that weight is the biggest and the whole
+    # storm was dry. With ref the pushes add up exactly to z(here) - z(average cell of this storm),
+    # so the line says what makes THIS place riskier than the rest of the storm.
+    # Keep the two biggest pushes UP, as "feature:hi" or "feature:lo" (relative to ref).
     # The Platt fix (a > 0) only stretches z, so it does not change which push is biggest.
-    push = [(c * (x[f] - mu) / s, f, "hi" if x[f] > mu else "lo")
-            for f, c, mu, s in zip(m["features"], m["coef"], m["mean"], m["scale"])]
+    ref = ref or dict(zip(m["features"], m["mean"]))
+    push = [(c * (x[f] - ref[f]) / s, f, "hi" if x[f] > ref[f] else "lo")
+            for f, c, s in zip(m["features"], m["coef"], m["scale"])]
     return [f"{f}:{d}" for p, f, d in sorted(push, reverse=True)[:top] if p > 0.05]
 
 
@@ -364,11 +368,16 @@ def main():
                               # 13.11: не гірша за окрему); старий model.json — окрема модель
                               holdover=prob(model["fire"], v) * model["holdover_share"] if "holdover_share" in model
                               else min(prob(model["holdover"], v), prob(model["fire"], v)),
-                              why=why(model["fire"], v),
+                              _v=v,   # why() is filled after the loop, against this storm's average cell
                               trained=bool(in_train(r.lat, r.lon)),
                               weather=g is not None,
                               rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
                               last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat()))
+
+    if feats:
+        ref = {f: float(np.mean([q["_v"][f] for q in feats])) for f in model["features"]}
+        for q in feats:
+            q["why"] = why(model["fire"], q.pop("_v"), ref)
 
     gj = {"type": "FeatureCollection",
           "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),

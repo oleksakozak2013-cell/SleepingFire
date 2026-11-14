@@ -495,7 +495,8 @@ def texts(st):
     }
     for f, (eh, el, uh, ul) in why.items():
         en[f"w_{f}:hi"], en[f"w_{f}:lo"], uk[f"w_{f}:hi"], uk[f"w_{f}:lo"] = eh, el, uh, ul
-    en["why"], uk["why"] = "Why the risk is here", "Чому тут ризик"
+    # since 14.11 the reasons are measured against the average struck cell of the same storm (predict.why)
+    en["why"], uk["why"] = "Riskier than the rest of the storm", "Ризикованіше за решту грози"
     return {"en": en, "uk": uk}
 
 
