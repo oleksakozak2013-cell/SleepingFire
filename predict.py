@@ -282,10 +282,16 @@ def why(m, x, ref=None, top=2):
     # so the line says what makes THIS place riskier than the rest of the storm.
     # Keep the two biggest pushes UP, as "feature:hi" or "feature:lo" (relative to ref).
     # The Platt fix (a > 0) only stretches z, so it does not change which push is biggest.
-    ref = ref or dict(zip(m["features"], m["mean"]))
-    push = [(c * (x[f] - ref[f]) / s, f, "hi" if x[f] > ref[f] else "lo")
-            for f, c, s in zip(m["features"], m["coef"], m["scale"])]
+    push = pushes(m, x, ref)
     return [f"{f}:{d}" for p, f, d in sorted(push, reverse=True)[:top] if p > 0.05]
+
+
+def pushes(m, x, ref=None):
+    # One (push, feature, "hi"/"lo") per feature; sum of pushes = z(x) - z(ref) before the Platt fix.
+    # test_why.py checks that sum, so why() and prob() can never drift apart.
+    ref = ref or dict(zip(m["features"], m["mean"]))
+    return [(c * (x[f] - ref[f]) / s, f, "hi" if x[f] > ref[f] else "lo")
+            for f, c, s in zip(m["features"], m["coef"], m["scale"])]
 
 
 def main():

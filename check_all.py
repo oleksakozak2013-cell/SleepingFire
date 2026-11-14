@@ -12,7 +12,8 @@ What it does:
   7. Runs test_calib.py      (model.json still has fire.calib / holdover.calib from calib.py,
                                equal to results/calibration.json; else "run python calib.py").
   8. Runs test_boot.py       (fast bootstrap AUC in calib.boot_ci = roc_auc_score, with ties).
-  9. Runs summary_png.py       (redraws results/summary.png from the json files;
+  9. Runs test_why.py        (why() pushes add up to z(cell) - z(average cell), top 2 named).
+ 10. Runs summary_png.py      (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Output: one line per check and a summary "N of N OK".
 Exit code: 0 if everything passed, 1 if anything failed.
@@ -30,7 +31,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
-         "test_zone_build.py", "test_calib.py", "test_boot.py", "summary_png.py"]
+         "test_zone_build.py", "test_calib.py", "test_boot.py", "test_why.py", "summary_png.py"]
 
 
 def check_compile():

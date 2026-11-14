@@ -34,9 +34,10 @@ as the website, with the storm days of July 2024).
 | 6 | `test_zone_build.py` | the zone drawing works on made-up cells: a high-risk spot becomes a zone, sea and low risk do not | 1 s |
 | 7 | `test_calib.py` | the map percentages stay recalibrated: `model.json` has the fix from `calib.py` and it equals `results/calibration.json` (after `train.py`, run `python calib.py` again) | 1 s |
 | 8 | `test_boot.py` | the fast bootstrap in `calib.py` (AUC intervals) gives the same as `roc_auc_score`, ties included | 2 s |
-| 9 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 9 | `test_why.py` | the "why is the risk high here" line: feature pushes add up to score(cell) − score(average cell), the 2 biggest are named | <1 s |
+| 10 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"9 of 9 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"10 of 10 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
