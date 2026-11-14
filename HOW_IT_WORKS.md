@@ -88,3 +88,24 @@ checks whether NASA saw fire inside them ("caught live").
 - No forest/grass map yet: the model does not know what fuel is in a square.
 - Percentages for sleeping fire are rough; use the zones as "look here first",
   not as an exact chance.
+
+## Files: what each one does
+
+Run them in this order (the daily job runs only the last four).
+
+| File | What it does | Input → output |
+|---|---|---|
+| `get_lightning.py` | Downloads lightning flashes from GOES-18 (GLM), keeps our box | NOAA GLM files → `data/flashes.csv` |
+| `get_fires.py` | Lightning fires in the USA (cause "Natural") | WFIGS API → `data/fires.csv` |
+| `get_fires_canada.py` | Same for Canada (cause "N") | NFDB → `data_canada/fires.csv` |
+| `get_weather.py` | Hourly rain, heat, humidity, soil moisture, dry air at struck points | `flashes.csv` + Open-Meteo → `weather.csv` |
+| `get_terrain.py` | Height and steepness of every struck ~10 km cell | `flashes.csv` + AWS Terrain Tiles → `terrain.csv` |
+| `analyze.py` | Links fires to earlier lightning nearby, marks "sleeping" ones, builds cells | flashes, fires, weather, terrain → `results*/cells.csv`, `stats.json` |
+| `train.py` | Trains the two logistic models (any fire, sleeping fire) | `results*/cells.csv` → `model.json` |
+| `calib.py` | Tests on an unseen region, fixes the percentages (Platt) | `cells.csv`, `model.json` → `results/calibration.json`, `model.json` (calib) |
+| `get_firms.py` | NASA fires seen now (all causes), for "caught live" | NASA FIRMS → `site/data/active_live.json` |
+| `predict.py` | Last day of lightning + weather → chance in every cell | `model.json`, GOES, Open-Meteo → `site/risk.json` |
+| `zones.py` | Smooth ×2/×4/×8 zones from the cell chances | risk cells, `own_base.json` → `site/data/zones_*.json` |
+| `build_site.py` | Builds the website (home, map, about, settings; en/uk) | zones, `site/data/*` → `site/web/*.html` |
+| `daily.sh` | Every day: `get_firms` → `predict` → `zones` → `build_site` → `check_all` | — → fresh map |
+| `check_all.py` | One command that checks everything ("N of N OK") | all files → exit code 0 / 1 |
