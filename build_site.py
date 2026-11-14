@@ -307,7 +307,7 @@ def texts(st):
         top="Check first", top_s="Zones ranked by risk. Tap one to fly there.", watch="Watch until", w_open="smoulder window open",
         w_closed="window passed", ago="ago", gmaps="Google Maps", copy="Copy coords", share="Share link", copied="Copied",
         gpx="Download GPX (drone / GPS)", csv="Download CSV", no_w="No weather yet — estimate from lightning and terrain only",
-        thin="Barely checked here: only {n} sleeping fires in this region's data, so these zones are not proven better than chance",
+        thin="Barely checked here: only {n} {f} in this region's data, so these zones are not proven better than chance", thin_f="sleeping fire|sleeping fires",
         none_top="No zones of ×2 or higher right now.",
         # про проєкт
         ab_t="About Sleeping Fire",
@@ -396,7 +396,7 @@ def texts(st):
         top="Перевірити першими", top_s="Зони за ризиком. Натисни — мапа полетить туди.", watch="Стежити до", w_open="вікно тління відкрите",
         w_closed="вікно минуло", ago="тому", gmaps="Google Maps", copy="Копіювати координати", share="Поділитися", copied="Скопійовано",
         gpx="Завантажити GPX (дрон / GPS)", csv="Завантажити CSV", no_w="Погоди ще немає — оцінка лише з блискавок і рельєфу",
-        thin="Тут модель майже не перевірена: у даних регіону лише {n} сплячих пожеж, тож не доведено, що ці зони кращі за випадок",
+        thin="Тут модель майже не перевірена: у даних регіону лише {n} {f}, тож не доведено, що ці зони кращі за випадок", thin_f="спляча пожежа|сплячі пожежі|сплячих пожеж",
         none_top="Зараз немає зон ×2 і вище.",
         ab_t="Про «Сплячий вогонь»",
         ab_what_t="Що таке спляча пожежа?",
@@ -796,7 +796,10 @@ function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===i
  map.fitBounds([[a[0],a[1]],[a[2],a[3]]],{maxZoom:8,padding:{top:30,left:20,right:20,bottom:Math.round(innerHeight*.4)}});zoneCard(z,{lat:z.properties.peak[0],lng:z.properties.peak[1]})}
 function sheet(h){const s=document.getElementById('sheet');s.innerHTML=`<button class="x" onclick="this.parentNode.style.display='none'" aria-label="close">✕</button>`+h;s.style.display='block'}
 function thinTxt(la,lo){const r=THIN.find(t=>lo>=t[0][0]&&lo<t[0][2]&&la>=t[0][1]&&la<t[0][3]);
- return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1])}</div>`:''}
+ return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1]).replace('{f}',plural(r[1],T('thin_f')))}</div>`:''}
+// Word form for a count: 'one|other' (en) or 'one|few|many' (uk: 1, 21 / 2-4, 22-24 / 5-20, 11-14).
+function plural(n,forms){const f=forms.split('|');if(f.length<3)return f[n===1?0:1];const t=n%10,h=n%100;
+ return f[t===1&&h!==11?0:t>=2&&t<=4&&(h<12||h>14)?1:2]}
 function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  const inside=F.filter(f=>inZone(f.lon,f.lat,z)),cnt=k=>inside.filter(f=>f.kind===k).length;
  let h=`<h3>${T('zone')} #${p.id} <span class="pill" style="background:${COL[p.level]}">${T('lv'+p.level)}</span></h3>
