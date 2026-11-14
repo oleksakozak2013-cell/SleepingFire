@@ -1,4 +1,18 @@
-"""Крок 3б (дослід). Довша історія погоди: дні без дощу до грози і вітер після неї.
+"""STEP 3b - LONGER WEATHER HISTORY (English summary for the GENIUS final)
+What it does: for every lightning point, downloads daily weather around the storm
+  and makes two extra features for the model:
+  - dry_days: how many days passed since the last real rain (>= 1 mm) before the
+    lightning day, up to 21. Grass and pine needles dry out over weeks, not hours,
+    so many dry days = fuel that catches fire easily.
+  - wind_after: the strongest wind in the 2 days after the lightning. A "sleeping"
+    fire smoulders in a tree or roots; strong wind can wake it up into a real fire.
+  Uses a coarse 0.5 degree grid (these change smoothly) to stay inside the free
+  Open-Meteo daily limit.
+Input:  lightning cells from get_lightning.py (via config DATA, STORM_START/END)
+Output: <DATA>/weather_extra.csv; add_extra() joins the two features into cells.
+Run: python get_weather_extra.py
+
+Крок 3б (дослід). Довша історія погоди: дні без дощу до грози і вітер після неї.
 
 Сухість палива (трава, хвоя) залежить від тижнів без дощу, а не від однієї доби; вітер
 після грози роздуває тліюче. Щоб не з'їсти денний ліміт Open-Meteo, беремо грубу сітку
@@ -44,7 +58,12 @@ DAY_NS = 86_400 * 10**9
 
 def feats_many(g, days):
     """Same two features as feats_at, but for many storm days of ONE weather point at once
-    (numpy table days x weather-days instead of a pandas filter per day)."""
+    (numpy table days x weather-days instead of a pandas filter per day).
+
+    In plain words: for each storm day we look back and find the last day with
+    at least 1 mm of rain; dry_days = storm day minus that day (if it never rained
+    in the window, all days before count as dry). Then we look 0-2 days ahead and
+    take the strongest daily wind = wind_after."""
     t = g.time.values.astype("datetime64[ns]").astype(np.int64)
     rain = g.precipitation_sum.values >= 1.0          # NaN rain counts as dry, like feats_at
     wind = g.wind_speed_10m_max.values.astype(float)
