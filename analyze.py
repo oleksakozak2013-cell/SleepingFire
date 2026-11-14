@@ -1,4 +1,13 @@
-"""Крок 4. Головне: які блискавки дають «сплячі» пожежі і чому.
+"""STEP 4 - MATCH FIRES TO LIGHTNING (English summary for the GENIUS final)
+What: links every fire to lightning nearby (<= MATCH_KM) and earlier (<= MAX_DELAY_DAYS);
+  delay = from the LAST such strike to discovery (cautious: the real delay is not shorter).
+  Delay > HOLDOVER_HOURS -> "sleeping" (holdover) fire. Builds the ~10 km x day cell grid
+  (strikes, energy, rain at strike, soil and air dryness) with labels fire / sleeping fire.
+Input: <DATA>/flashes.csv, fires.csv, weather.csv, terrain.csv
+Output: results/cells.csv, fires_matched.csv, stats.json, *.png, summary.txt
+Run: python analyze.py
+
+Крок 4. Головне: які блискавки дають «сплячі» пожежі і чому.
 
 1. Кожну пожежу зв'язуємо з блискавками поруч (≤ MATCH_KM) і раніше (≤ MAX_DELAY_DAYS).
    Затримка = час від ОСТАННЬОГО такого удару до моменту, коли пожежу знайшли

@@ -1,4 +1,12 @@
-"""Крок 1. Блискавки з супутника GOES-18 (прилад GLM) — відкриті дані NOAA, без реєстрації.
+"""STEP 1 - LIGHTNING (English summary for the GENIUS final)
+What: downloads lightning flashes seen by the GOES-18 satellite (GLM instrument, open NOAA data,
+  no sign-up); keeps only flashes inside our box. Raw files are not stored (gigabytes);
+  an interrupted run resumes from the same hour.
+Input: NOAA GOES-18 GLM files (one every 20 s for the whole Americas)
+Output: data/flashes.csv
+Run: python get_lightning.py
+
+Крок 1. Блискавки з супутника GOES-18 (прилад GLM) — відкриті дані NOAA, без реєстрації.
 
 Файл кожні 20 секунд на всю Америку. Качаємо, лишаємо лише спалахи в нашій рамці
 й зберігаємо в data/flashes.csv. Сирі файли не зберігаємо (їх гігабайти).

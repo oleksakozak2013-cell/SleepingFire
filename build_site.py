@@ -1,4 +1,12 @@
-"""Крок 9. Сайт «Сплячий вогонь» — генерує Python.
+"""STEP 9 - BUILD THE WEBSITE (English summary for the GENIUS final)
+What: generates the "Sleeping Fire" site in Python: home, map, about, settings; two
+  languages (English, Ukrainian), metric / US units, theme. All data (zones, cells, fires,
+  lightning, land) is embedded in the map page, so the site works as plain files, no server.
+Input: zones from zones.py, site/data/*
+Output: site/web/index.html, map.html, about.html, settings.html
+Run: python zones.py && python build_site.py
+
+Крок 9. Сайт «Сплячий вогонь» — генерує Python.
 
 Чотири сторінки: головна, мапа, про проєкт, налаштування. Дві мови (англійська, українська),
 одиниці (метричні / американські), тема. Усі дані (зони, клітинки, пожежі, блискавки, суходіл)

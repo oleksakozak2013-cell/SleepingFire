@@ -1,4 +1,12 @@
-"""Крок 3. Погода й сухість ґрунту — Open-Meteo (архів ERA5), без ключа.
+"""STEP 3 - WEATHER AND SOIL DRYNESS (English summary for the GENIUS final)
+What: hourly temperature, air humidity, rain, top-7 cm soil moisture and vapour pressure
+  deficit (how hard the air "pulls" water) from Open-Meteo (ERA5 archive, no key),
+  0.25 deg grid, only at points where lightning struck.
+Input: <DATA>/flashes.csv (after get_lightning.py)
+Output: <DATA>/weather.csv
+Run: python get_weather.py
+
+Крок 3. Погода й сухість ґрунту — Open-Meteo (архів ERA5), без ключа.
 
 Сітка 0.25° (така в самого ERA5), лише точки, де були блискавки (версія 2: увесь захід США
 по сітці — 10 тис. точок, забагато для безплатного API), щогодини: температура, вологість

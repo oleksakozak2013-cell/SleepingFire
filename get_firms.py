@@ -1,4 +1,12 @@
-"""Пожежі зараз — з усіх причин (Олекса 08.11: «хай бере дані про пожежі не від блискавок»).
+"""LIVE FIRES NOW - ALL CAUSES (English summary for the GENIUS final)
+What: NASA FIRMS hot spots from VIIRS satellites (Suomi NPP, NOAA-20), open 24 h CSVs,
+  no key; 375 m points grouped into 0.1 deg cells; low-confidence points are dropped.
+  FRP (fire radiative power, MW) - the bigger, the stronger it burns.
+Input: NASA FIRMS open CSV (last 24 h)
+Output: site/data/active_live.json: [lat, lon, points, FRP MW, time UTC]
+Run: python get_firms.py
+
+Пожежі зараз — з усіх причин (Олекса 08.11: «хай бере дані про пожежі не від блискавок»).
 NASA FIRMS, супутники VIIRS (Suomi NPP і NOAA-20), відкриті CSV за останні 24 год, без ключа.
 Гарячі точки 375 м зводимо в клітинки 0,1° → site/data/active_live.json: [широта, довгота, точок, FRP МВт, час UTC].
 FRP (потужність вогню) — чим більша, тим сильніше горить. Низьку впевненість відкидаємо.

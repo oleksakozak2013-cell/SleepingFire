@@ -1,4 +1,12 @@
-"""Маска суходолу: море не горить.
+"""LAND MASK - THE SEA DOES NOT BURN (English summary for the GENIUS final)
+What: GOES-18 also sees lightning over the ocean, but the model does not know that.
+  Keeps only cells that are at least a quarter land (Natural Earth 1:50M country outlines,
+  the same as on the map).
+Input: site/risk.json, site/demo.json
+Output: the same files without sea cells
+Run: python land.py
+
+Маска суходолу: море не горить.
 
 GOES-18 бачить блискавки й над океаном, а модель про це не знає — вона рахує шанс для будь-якої
 клітинки. Тому перед мапою лишаємо лише клітинки, де хоч чверть площі — суходіл

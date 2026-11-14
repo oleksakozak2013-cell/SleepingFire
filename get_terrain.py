@@ -1,4 +1,12 @@
-"""Крок 3б. Рельєф: висота кожної клітинки ~10 км, де били блискавки.
+"""STEP 3c - TERRAIN (English summary for the GENIUS final)
+What: mean height and relief (steepness) of every ~10 km struck cell, from 25 points (5x5)
+  on open AWS Terrain Tiles (Terrarium, no key). Lets the model tell "forested mountains"
+  from "dry grassy plains" (version 1 wrongly learned "wet soil -> more fires").
+Input: struck cells from <DATA>/flashes.csv
+Output: <DATA>/terrain.csv
+Run: python get_terrain.py
+
+Крок 3б. Рельєф: висота кожної клітинки ~10 км, де били блискавки.
 
 Навіщо: у першій версії модель казала «вологий ґрунт → більше пожеж». Найімовірніше, це
 гори: там і ґрунт вологіший, і ліс густіший. Висота дає моделі розрізнити «гори з лісом»
