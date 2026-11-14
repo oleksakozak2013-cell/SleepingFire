@@ -70,13 +70,21 @@ def why_example():
     pick = lambda f, d, lang: words[f][(0 if d == "hi" else 1) + (2 if lang == "uk" else 0)]
     wts = [f"+{w[f]:.2f}" if w[f] > 0 else f"{w[f]:.2f}" for f, _ in feats]
     fp = f"{p['fire_p']:.1f}"
+    # strength of each reason on the card (zones why_push, from predict.top_pushes)
+    pw = [f"+{x:.2f}" for x in p.get("why_push", [])]
+    if len(pw) != len(feats):
+        pw = ["(why_push missing in zones_demo.json)"]
     return {
         "README.md": {"why fire_p": f"{fp.replace('.', ',')} %",
                       "why reasons": " · ".join(pick(f, d, "uk") for f, d in feats),
-                      "why weights": " і ".join(x.replace(".", ",") for x in wts)},
+                      "why weights": " і ".join(x.replace(".", ",") for x in wts),
+                      "why pushes": " і ".join(x.replace(".", ",") for x in pw),
+                      "why card": " · ".join(f"{pick(f, d, 'uk')} {x.replace('.', ',')}" for (f, d), x in zip(feats, pw))},
         "README.en.md": {"why fire_p": f"{fp}%",
                          "why reasons": " · ".join(pick(f, d, "en") for f, d in feats),
-                         "why weights": " and ".join(wts)},
+                         "why weights": " and ".join(wts),
+                         "why pushes": " and ".join(pw),
+                         "why card": " · ".join(f"{pick(f, d, 'en')} {x}" for (f, d), x in zip(feats, pw))},
     }
 
 

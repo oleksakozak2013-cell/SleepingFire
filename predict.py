@@ -282,8 +282,15 @@ def why(m, x, ref=None, top=2):
     # so the line says what makes THIS place riskier than the rest of the storm.
     # Keep the two biggest pushes UP, as "feature:hi" or "feature:lo" (relative to ref).
     # The Platt fix (a > 0) only stretches z, so it does not change which push is biggest.
+    return [k for k, _ in top_pushes(m, x, ref, top)]
+
+
+def top_pushes(m, x, ref=None, top=2):
+    # Same reasons as why(), with their strength: [("feature:hi", 0.81), ...].
+    # The zone card shows "strong lightning +0.81" (СВ-внески-цифрами 14.11): the number is the
+    # push on the model score in "spreads" (same units as the weights in model.json), before Platt.
     push = pushes(m, x, ref)
-    return [f"{f}:{d}" for p, f, d in sorted(push, reverse=True)[:top] if p > 0.05]
+    return [(f"{f}:{d}", round(p, 2)) for p, f, d in sorted(push, reverse=True)[:top] if p > 0.05]
 
 
 def pushes(m, x, ref=None):
@@ -387,7 +394,9 @@ def main():
     if feats:
         ref = {f: float(np.mean([q["_v"][f] for q in feats])) for f in model["features"]}
         for q in feats:
-            q["why"] = why(model["fire"], q.pop("_v"), ref)
+            tp = top_pushes(model["fire"], q.pop("_v"), ref)
+            q["why"] = [k for k, _ in tp]
+            q["why_push"] = [p for _, p in tp]   # strength of each reason, same order as why
 
     gj = {"type": "FeatureCollection",
           "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),

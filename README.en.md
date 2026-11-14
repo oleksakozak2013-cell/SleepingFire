@@ -171,6 +171,9 @@ otherwise every zone would say "dry air after the strike", because the whole sto
 Example — the largest demo zone (`site/data/zones_demo.json`, southern Oregon): its highest
 fire chance is 13.1%, reasons "strong lightning · many dry days before the storm"; the
 weights of these two features in `model.json` are +0.56 and +0.40 per one spread.
+The card also shows how strong each reason is: their pushes in the peak cell are
++0.85 and +0.84 (`why_push` in the zone, from `predict.top_pushes()`), so the card
+reads "strong lightning +0.85 · many dry days before the storm +0.84".
 
 ![Feature importance](results/feat_importance.png)
 
