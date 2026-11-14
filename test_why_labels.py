@@ -8,7 +8,14 @@ name (e.g. "w_log_energy:hi") on the card. Checks, for every feature in model.js
 holdover) and train.FEATS_FOR:
   1. build_site.WHY has an entry with 4 non-empty words (en hi, en lo, uk hi, uk lo).
   2. No word is a raw feature name and no word repeats inside one language (hi != lo).
+  3. The real map data (site/data/zones_*.json and site/data/history/): every p.why key
+     "feature:hi|lo" has WHY words, and among x4 and x8 zones at most half have an empty why
+     (else the card stays silent about why the risk is high). Files older than predict.py
+     (made before the current why()) only warn about empty reasons; the demo is always strict.
 """
+import glob
+import os
+from datetime import datetime, timezone
 import json
 import sys
 if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
@@ -33,7 +40,38 @@ for f in sorted(feats):
     if words[0] == words[1] or words[2] == words[3]:
         bad.append(f"{f}: hi and lo say the same {words}")
 
-print(f"features checked: {len(feats)}")
+warn = []
+code_t = datetime.fromtimestamp(os.path.getmtime("predict.py"), timezone.utc)
+files = sorted(glob.glob("site/data/zones_*.json")) + sorted(glob.glob("site/data/history/zones_*.json"))
+for path in files:
+    d = json.load(open(path, encoding="utf-8"))
+    if not isinstance(d, dict) or "features" not in d:
+        continue                       # zones_t0.json is a counter, not zones
+    props = [z["properties"] for z in d["features"]]
+    if not props or not any("why" in p for p in props):
+        continue                       # made before zones had reasons
+    for p in props:
+        for k in p.get("why", []):
+            f, _, side = k.partition(":")
+            if f not in WHY or side not in ("hi", "lo"):
+                bad.append(f"{path}: zone {p.get('id')} has unknown reason {k!r}")
+    high = [p for p in props if p.get("level", 0) >= 4]
+    empty = sum(1 for p in high if not p.get("why"))
+    if high and empty > len(high) / 2:
+        gen = d.get("properties", {}).get("generated", "")
+        try:
+            stale = datetime.strptime(gen, "%Y-%m-%dT%H:%M%z") < code_t
+        except ValueError:
+            stale = False
+        msg = f"{path}: {empty} of {len(high)} x4/x8 zones have no reason"
+        if stale and "demo" not in path:
+            warn.append(msg + f" (made {gen}, before predict.py changed; the next daily run fixes it)")
+        else:
+            bad.append(msg)
+
+print(f"features checked: {len(feats)}, zone files checked: {len(files)}")
+for w in warn:
+    print("warning:", w)
 if bad:
     print("FAIL")
     print("\n".join(bad))
