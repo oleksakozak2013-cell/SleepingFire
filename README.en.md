@@ -33,9 +33,10 @@ as the website, with the storm days of July 2024).
 | 5 | `test_zones.py` | danger zones catch fires better than chance (lift > 1) in the western US; the lowest map level (×2 of the region's own base) covers ≤ 40 % of the area and catches > 2× more fires than its share | ~5 s |
 | 6 | `test_zone_build.py` | the zone drawing works on made-up cells: a high-risk spot becomes a zone, sea and low risk do not | 1 s |
 | 7 | `test_calib.py` | the map percentages stay recalibrated: `model.json` has the fix from `calib.py` and it equals `results/calibration.json` (after `train.py`, run `python calib.py` again) | 1 s |
-| 8 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 8 | `test_boot.py` | the fast bootstrap in `calib.py` (AUC intervals) gives the same as `roc_auc_score`, ties included | 2 s |
+| 9 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"8 of 8 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"9 of 9 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
