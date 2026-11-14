@@ -83,9 +83,34 @@ def main():
     model = {"features": FEATS, "lo": q.loc[0.01].tolist(), "hi": q.loc[0.99].tolist(),
              "trained_on": " + ".join(REGIONS[d] for d in parts) + ", 15-26.07.2024", "cells": len(df), "check": check,
              "fire": fit(df, "fire"), "holdover": fit(df, "holdover")}
+    old = json.load(open("model.json")) if os.path.exists("model.json") else {}
     json.dump(model, open("model.json", "w"), indent=1)
     for k in ("fire", "holdover"):
         print(k, "база", round(model[k]["base_rate"] * 100, 1), "%", dict(zip(model[k]["features"], [round(c, 2) for c in model[k]["coef"]])))
+    if "--no-calib" not in sys.argv:
+        recalibrate(model, old)
+
+
+def recalibrate(model, old):
+    """model.json was rewritten without fire/holdover.calib and holdover_share (calib.py adds them).
+    Run calib.py now, so the map never shows raw (about 2x too high) percentages.
+    If calib.py fails, put the OLD calibration back and say so loudly."""
+    import subprocess
+    print("train.py: запускаю calib.py (перекалібрування)...", flush=True)
+    r = subprocess.run([sys.executable, "calib.py"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode == 0:
+        print("train.py: calib.py OK - model.json перекалібровано")
+        return
+    print("train.py: WARNING calib.py впав (код", r.returncode, "):", (r.stderr or r.stdout)[-600:])
+    kept = []
+    for t in ("fire", "holdover"):
+        if "calib" in old.get(t, {}):
+            model[t]["calib"] = old[t]["calib"]
+            kept.append(t)
+    if "holdover_share" in old:
+        model["holdover_share"] = old["holdover_share"]
+    json.dump(model, open("model.json", "w"), indent=1)
+    print("train.py: WARNING лишив СТАРУ калібровку", kept, "- виправ і запусти python calib.py")
 
 
 if __name__ == "__main__":
