@@ -12,6 +12,14 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8
     sys.stdout.reconfigure(encoding="utf-8")
 
 
+def uk_plural(n, one, few, many):
+    """Ukrainian noun form for a whole number: 1/21 one, 2-4/22-24 few, 0/5-20/25+ many (same rule as plural() in the map)."""
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    return few if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else many
+
+
 def trains():
     """Рамки «де модель вчилась»: захід США + кожен регіон, для якого вже є клітинки (як у predict.py)."""
     from config import REGIONS, DIRS
@@ -172,7 +180,7 @@ def strict_text():
     if weak and weak[2] != "results_west":
         n_en, n_uk = names.get(weak[2], (weak[2], weak[2]))
         en += f" Weakest: sleeping fires in {n_en}, AUC {weak[0]:.2f} ({weak[1]} fires) — only a little better than chance (0.5)."
-        uk += (f" Найслабше: сплячі {n_uk}, AUC {weak[0]:.2f} ({weak[1]} пожеж) — лише трохи краще за випадок (0,5).").replace("AUC 0.", "AUC 0,")
+        uk += (f" Найслабше: сплячі {n_uk}, AUC {weak[0]:.2f} ({weak[1]} {uk_plural(weak[1], 'пожежа', 'пожежі', 'пожеж')}) — лише трохи краще за випадок (0,5).").replace("AUC 0.", "AUC 0,")
     return {"en": en, "uk": uk}
 
 
@@ -192,7 +200,7 @@ def day_auc_text():
           f"(day_auc.py). So the model is not carried by a single day.")
     flo, fhi, fmed, _ = rng("fire", ",")
     hlo, hhi, _, _ = rng("holdover", ",")
-    uk = (f"Може, пощастило з одним днем? Перевірили по днях ({n} днів гроз, захід США, модель навчена на інших регіонах): "
+    uk = (f"Може, пощастило з одним днем? Перевірили по днях ({n} {uk_plural(n, 'день', 'дні', 'днів')} гроз, захід США, модель навчена на інших регіонах): "
           f"AUC для будь-якої пожежі щодня між {flo} і {fhi} (медіана {fmed}), для сплячої — між {hlo} і {hhi} "
           f"(day_auc.py). Тобто модель не тримається на одному дні.")
     return dict(en=en, uk=uk)
@@ -249,7 +257,7 @@ def texts(st):
     day_txt = day_auc_text()
     strict_txt = strict_text()
     imp_txt = imp_text()
-    uk_n = f"{c['n']} " + ("вогонь" if c["n"] % 10 == 1 and c["n"] % 100 != 11 else "вогні" if 2 <= c["n"] % 10 <= 4 and not 12 <= c["n"] % 100 <= 14 else "вогнів")
+    uk_n = f"{c['n']} " + uk_plural(c["n"], "вогонь", "вогні", "вогнів")
     en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
              f"1–12 days after the lightning (fastest: {c['fast']} h). "
              f"{c['days']} day{'s' if c['days'] != 1 else ''} of zones collected — too early for a verdict; we'll compare with chance after two weeks.")
@@ -290,6 +298,7 @@ def texts(st):
         in3t="What to tap", in3="Tap a zone to see its risk, weather and coordinates. 🎯 <b>Check first</b> lists the riskiest zones. ☰ <b>Layers</b> adds lightning and real fires. At the top: the demo storm or Live.",
         in_skip="Skip", in_next="Next", in_go="Open the map",
         demo_note=f"Orange + red zones: {lift2['area']}% of the land hit, {lift2['sleeping']:.0f}% of sleeping fires.",
+        flash_f="flash|flashes", fcap_v="started|started",
         live_note="Live: {n} lightning flashes over the Americas in the last 24 h (blue dots) · updated {t}. Blue dots are lightning, not fires. Risk zones are drawn only where the model was trained (western US) and fresh rain data exists: elsewhere a storm usually brings heavy rain, and the model would cry wolf.",
         exp="Experimental: outside the dashed frames where the model learned",
         zone="Zone", area="Area", flashes="Lightning flashes", peak="Peak risk", avg="× average",
@@ -359,11 +368,11 @@ def texts(st):
               f"<b>{lift2['sleeping']:.0f}%</b> сплячих пожеж, що спалахнули за наступні 12 днів "
               f"({round(lift2['sleeping'] * ts['sleeping'] / 100)} з {ts['sleeping']}). "
               f"Лише червоні: {ua(lift4['area'])}% землі, {lift4['sleeping']:.0f}% сплячих пожеж.",
-        n1v=num(ws["flashes"], " "), n2v=num(ws["fires"], " "), n3v=num(ws["sleeping"], " "), n4v=f"{med} год", n1="спалахів блискавки проаналізовано", n2="пожеж від блискавок", n3="з них — сплячі", n4="медіана «сну»",
+        n1v=num(ws["flashes"], " "), n2v=num(ws["fires"], " "), n3v=num(ws["sleeping"], " "), n4v=f"{med} год", n1=uk_plural(ws["flashes"], "спалах блискавки", "спалахи блискавки", "спалахів блискавки") + " проаналізовано", n2=uk_plural(ws["fires"], "пожежа", "пожежі", "пожеж") + " від блискавок", n3="з них — сплячі", n4="медіана «сну»",
         how_t="Як це працює",
         s1t="Блискавки", s1="Супутники GOES-18 і GOES-19 фіксують кожен спалах над Північною й Південною Америкою кожні 20 секунд.",
         s2t="Умови", s2="Для кожного квадрата 10 км: дощ під час грози, вологість ґрунту, спека й сухе повітря на 3 доби, висота й рельєф.",
-        s3t="Зони ризику", s3=f"Модель, навчена на {num(fires_all, ' ')} справжніх пожежах від блискавок, перетворює це на зони, де удар найімовірніше ще тліє.",
+        s3t="Зони ризику", s3=f"Модель, навчена на {num(fires_all, ' ')} {uk_plural(fires_all, 'справжній пожежі', 'справжніх пожежах', 'справжніх пожежах')} від блискавок, перетворює це на зони, де удар найімовірніше ще тліє.",
         why_t="Навіщо це",
         why="Третину пожеж від блискавок у наших даних знайшли пізніше ніж за добу після грози — в середньому майже через 3 дні. "
             "Пожежники вже поїхали. Знаючи, де шукати, замість днів пошуку досить одного польоту дрона.",
@@ -372,14 +381,15 @@ def texts(st):
         ds_demo="Гроза · 16–17 лип 2024", ds_live="Наживо · Америка", layers="Шари",
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
         no_z="Зараз зон ризику немає: там, де модель вчилась, ще немає свіжих даних про дощ.", l_flash="Спалахи блискавки", l_active="Усі пожежі зараз — супутник NASA, будь-яка причина", l_caught="Спіймані наживо: вогонь у нашій зоні після грози", c_t="Спляча пожежа, спіймана наживо?", c_s="Супутники NASA побачили вогонь у цій зоні через {h} після останнього удару блискавки в ній. Саме так поводиться спляча пожежа. Але це може бути й інша причина (палять поле) — супутник цього не розрізняє.", c_zone="Наша зона", c_strike="Останній удар", c_seen="Вогонь помічено", c_after="Час «сну»", c_now="Зараз", c_burn="Ще горить — NASA бачить тут вогонь за останні 24 год", c_out="За останні 24 год вогню не видно — погасили або згасла", c_times="Супутник бачив", c_first="Вперше помічено", c_last="Востаннє помічено", c_x="разів", l_storm="Грози (анімовані)", a_t="Пожежа зараз", a_s="Її бачили супутники NASA (VIIRS) за останні 24 год. Причина невідома — не лише блискавка.", a_n="Гарячих точок (375 м)", a_frp="Потужність вогню", a_time="Востаннє бачили", st_t2="Гроза", st_s="Тут за останню добу багато ударів блискавки.", s_ph="Місто або широта, довгота", s_go="Знайти", s_me="Моє місце", s_nf="Місце не знайдено", s_den="Місце заблоковано в браузері", s_err="Не вдалося визначити місце", tp_t="Відтворити грозу", tp_utc="UTC", leg_t="Ризик сплячої пожежі порівняно з середнім",
-        fcap="Справжні пожежі після цієї грози: {a} з {n} спалахнули в зонах «високий» і вище.", lv1="×1 підвищений", lv2="×2 високий", lv4="×4 дуже високий", lv8="×8 крайній",
+        fcap="Справжні пожежі після цієї грози: {a} з {n} {v} в зонах «високий» і вище.", lv1="×1 підвищений", lv2="×2 високий", lv4="×4 дуже високий", lv8="×8 крайній",
         leg_s="×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою в тому ж регіоні. Сплячі пожежі: просте правило — шанс будь-якої пожежі × частка тих, що спали (окрема модель не була кращою), тому точний % грубий.",
         in1t="Що таке спляча пожежа?", in1="Блискавка влучає в дерево чи корінь, і вогонь днями тліє непомітно. Потім пожежа виривається — коли за тим місцем уже ніхто не стежить.",
         in2t="Що означають кольори", in2="Кольорові зони — там, де удар найімовірніше ще тліє. ×2 — удвічі частіше, ніж у звичайному квадраті з блискавкою в тому ж регіоні, ×8 — у вісім разів.",
         in3t="Що натиснути", in3="Натисни на зону — побачиш ризик, погоду й координати. 🎯 <b>Перевірити першими</b> — найнебезпечніші зони списком. ☰ <b>Шари</b> — блискавки й справжні пожежі. Угорі — демо-гроза або «Наживо».",
         in_skip="Пропустити", in_next="Далі", in_go="До мапи",
         demo_note=f"Помаранчеві й червоні зони: {ua(lift2['area'])}% ураженої землі, {lift2['sleeping']:.0f}% сплячих пожеж.",
-        live_note="Наживо: {n} спалахів над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (захід США) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
+        flash_f="спалах|спалахи|спалахів", fcap_v="спалахнула|спалахнули|спалахнули",
+        live_note="Наживо: {n} {f} над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (захід США) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
         exp="Експериментально: поза пунктирними рамками, де модель вчилась",
         zone="Зона", area="Площа", flashes="Спалахи блискавки", peak="Найвищий ризик", avg="× середнього",
         p_sleep="Шанс, що удар ще тліє", p_fire="Шанс будь-якої пожежі", rain="Дощ під час грози",
@@ -885,9 +895,9 @@ function build(){if(!READY)return;TP=1440;if(TT){clearInterval(TT);TT=null}const
  FIRES=D.fires||[];src('fires',FC(FIRES.map((f,i)=>PT(f.lat,f.lon,{kind:f.kind,fi:i}))));
  ['zones','flash','quick','no_strike','sleeping','active','storm','caught'].forEach(k=>setVis(k,!!ST[k]||(k==='flash'&&cur==='live')));
  document.querySelectorAll('#lyp input').forEach(i=>{i.checked=!!ST[i.name]||(i.name==='flash'&&cur==='live');i.parentNode.style.display=(['quick','sleeping','no_strike'].includes(i.name)&&!(D.fires||[]).length)||(i.name==='active'&&!(D.active||[]).length)||(i.name==='caught'&&!(D.caught||[]).length)?'none':''});
- {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length):''}
+ {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length).replace('{v}',plural(a,T('fcap_v'))):''}
  const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
- document.getElementById('note').innerHTML=(nz?`<b>${T('no_z')}</b><br>`:'')+(cur==='demo'?T('demo_note'):T('live_note')).replace('{n}',(p.flashes||0).toLocaleString(loc)).replace('{t}',U.d(p.generated.slice(0,16)));
+ document.getElementById('note').innerHTML=(nz?`<b>${T('no_z')}</b><br>`:'')+(cur==='demo'?T('demo_note'):T('live_note')).replace('{n}',(p.flashes||0).toLocaleString(loc)).replace('{f}',plural(p.flashes||0,T('flash_f'))).replace('{t}',U.d(p.generated.slice(0,16)));
  document.querySelectorAll('#ds button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
  tpInit()}
 function tpShow(m){TP=m;const rec=['>',['get','t'],m-60],on=m<1440,zf=['<=',['get','t'],m];
