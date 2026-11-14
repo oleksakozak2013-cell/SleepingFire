@@ -154,8 +154,29 @@ async function run(theme) {
       const r = b.getBoundingClientRect();
       if (r.width && (r.width < 44 || r.height < 44)) tiny.push((b.id || b.textContent.trim().slice(0, 10)) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
     }
+    // Contrast (WCAG): text colour against the real background behind it, found by walking up
+    // the parents and blending semi-transparent layers. Normal text needs >= 4.5:1.
+    const rgba = c => { const m = c.match(/[\\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] };
+    const over = (top, bot) => [0, 1, 2].map(i => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
+    const bgOf = el => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) { const b = rgba(getComputedStyle(e).backgroundColor); if (b[3] > 0) { layers.push(b); if (b[3] >= 1) break } }
+      let col = matchMedia('(prefers-color-scheme: dark)').matches ? [0, 0, 0, 1] : [255, 255, 255, 1];
+      for (const l of layers.reverse()) col = over(l, col);
+      return col;
+    };
+    const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
+    const lowContrast = [];
+    for (const el of [leg, ...leg.querySelectorAll('*'), ...document.querySelectorAll('#lyb, #tpb, #ds button')]) {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!r.width || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const bg = bgOf(el), fg = over(rgba(s.color), bg);
+      const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      if (ratio < 4.5) lowContrast.push((el.id || el.tagName.toLowerCase()) + ' ' + ratio.toFixed(2) + ' "' + el.textContent.trim().slice(0, 20) + '"');
+    }
     const legs = document.getElementById('legs');
-    return JSON.stringify({ wasMin, small, cut, tiny, legsFont: legs && getComputedStyle(legs).fontSize, legsText: legs && legs.textContent.slice(0, 60),
+    return JSON.stringify({ wasMin, small, cut, tiny, lowContrast, legsFont: legs && getComputedStyle(legs).fontSize, legsText: legs && legs.textContent.slice(0, 60),
       legRect: [Math.round(lr.left), Math.round(lr.top), Math.round(lr.right), Math.round(lr.bottom)] });
   })()`;
   m2.legend = JSON.parse((await c.send('Runtime.evaluate', { expression: legend })).result.result.value);
@@ -205,7 +226,13 @@ async function run(theme) {
   m2.zoomAfterPinch = (await c.send('Runtime.evaluate', { expression: `(() => { const m = window.map || window.M || window._map; return m && m.getZoom ? m.getZoom().toFixed(2) : 'map object not global' })()` })).result.result.value;
   c.ws.close(); chrome.kill();
   await sleep(500);
-  return { theme, withCard: m1, map: m2, problems };
+  // One list a reviewer reads first: every touch target under 44x44 and every low-contrast text.
+  const sx = /^(\d+)x(\d+)$/.exec(m2.sheetX || '');
+  const tooSmall = [...m2.legend.tiny, ...m2.layers.tiny, ...(sx && (+sx[1] < 44 || +sx[2] < 44) ? ['#sheet .x ' + m2.sheetX] : [])];
+  const lowContrast = m2.legend.lowContrast;
+  if (tooSmall.length) problems.push('touch targets < 44px: ' + tooSmall.join(', '));
+  if (lowContrast.length) problems.push('contrast < 4.5: ' + lowContrast.join(', '));
+  return { theme, tooSmall, lowContrast, withCard: m1, map: m2, problems };
 }
 
 // Warning check: the data has no zones in eastern US / eastern Canada (the regions with too few
