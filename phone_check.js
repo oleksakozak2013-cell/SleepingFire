@@ -18,8 +18,11 @@ const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME === 'thi
 const PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function connect() {
-  for (let i = 0; i < 50; i++) {
+// Wait for Chrome's DevTools endpoint. Cold start on Windows can take >10 s,
+// so wait up to 30 s; if Chrome exits early, say so with its stderr.
+async function connect(chrome, log) {
+  for (let i = 0; i < 150; i++) {
+    if (chrome.exitCode !== null) throw new Error(`chrome exited (code ${chrome.exitCode}): ${log.join('').slice(-500)}`);
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       const tab = list.find(t => t.type === 'page');
@@ -27,7 +30,7 @@ async function connect() {
     } catch (e) { /* chrome still starting */ }
     await sleep(200);
   }
-  throw new Error('chrome did not start');
+  throw new Error(`chrome did not start in 30 s on port ${PORT} (busy port or old chrome?): ${log.join('').slice(-500)}`);
 }
 
 function client(url) {
@@ -49,10 +52,15 @@ function client(url) {
 // Same start for every page: headless Chrome as a 390x844 phone in the given theme,
 // collecting console errors and exceptions into `problems`.
 async function open(theme) {
-  const prof = path.join(OUT, 'prof_' + theme);
+  // Fresh throwaway profile in the system temp folder (never inside site/web,
+  // and never one an old Chrome process still holds locked).
+  const prof = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sf_phone_' + theme + '_'));
+  if (!fs.existsSync(CHROME)) throw new Error('chrome not found: ' + CHROME);
   const chrome = spawn(CHROME, ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
     `--remote-debugging-port=${PORT}`, `--user-data-dir=${prof}`, 'about:blank']);
-  const c = await client(await connect());
+  const log = [];
+  chrome.stderr.on('data', d => log.push(String(d)));
+  const c = await client(await connect(chrome, log));
   const problems = [];
   c.on(m => {
     if (m.method === 'Runtime.exceptionThrown') problems.push('exception: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 200));
