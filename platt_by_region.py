@@ -16,7 +16,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from calib import logit, platt, sig
+from calib import loo_z, platt, sig
 from config import keep_own_country
 from get_weather_extra import add_extra
 from train import FEATS, REGIONS, fit
@@ -25,14 +25,10 @@ from train import FEATS, REGIONS, fit
 def main():
     parts = {d: add_extra(keep_own_country(d, pd.read_csv(os.path.join(d, "cells.csv"))), "data" + d[7:]).dropna(subset=FEATS)
              for d in REGIONS if os.path.exists(os.path.join(d, "cells.csv"))}
-    zs, lazy = {}, {}
-    for held in parts:
-        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
-        q = train[FEATS].quantile([0.01, 0.99])          # clamp exactly like predict.py
-        test = parts[held].copy()
-        test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
-        m = fit(train, "fire")
-        zs[held], lazy[held] = logit(m, test), m["base_rate"]
+    # Same leave-one-region-out models as calib.py, read from its cache when fresh.
+    z_all, b_all = loo_z(parts)
+    zs = z_all["fire"]
+    lazy = {d: float(b_all["fire"][d][0]) for d in parts}
     ys = {d: parts[d]["fire"].values.astype(float) for d in parts}
     out, raw_wins = {}, 0
     for held in parts:

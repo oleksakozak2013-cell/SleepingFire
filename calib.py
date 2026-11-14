@@ -36,16 +36,76 @@ def sig(z):
     return 1 / (1 + np.exp(-z))
 
 
+LOO_CACHE = os.path.join("results", "loo_z.npz")
+
+
+def loo_key(parts, targets):
+    # Fingerprint of everything the leave-one-region-out models depend on:
+    # the data itself (features + answers), the feature list and train.py's code.
+    import hashlib
+    h = hashlib.sha256(json.dumps([FEATS, list(targets)]).encode())
+    h.update(open("train.py", "rb").read())
+    for d in sorted(parts):
+        cols = [c for c in dict.fromkeys(FEATS + list(targets)) if c in parts[d]]
+        h.update(d.encode())
+        h.update(pd.util.hash_pandas_object(parts[d][cols], index=False).values.tobytes())
+    return h.hexdigest()
+
+
+def loo_z(parts, targets=("fire", "holdover")):
+    """Leave one region out: raw z and base rate for every held-out cell.
+
+    Training 2 models x 8 regions is the slow part, so the result is cached in
+    results/loo_z.npz and reused while the data and code are unchanged
+    (calib.py and platt_by_region.py share it)."""
+    key = loo_key(parts, targets)
+    if os.path.exists(LOO_CACHE):
+        c = np.load(LOO_CACHE, allow_pickle=False)
+        if str(c["key"]) == key:
+            print("loo cache: reuse", LOO_CACHE)
+            zs = {t: {d: c[f"z|{t}|{d}"] for d in parts} for t in targets}
+            lazy = {t: {d: c[f"b|{t}|{d}"] for d in parts} for t in targets}
+            return zs, lazy
+    zs = {t: {} for t in targets}
+    lazy = {t: {} for t in targets}
+    for held in parts:
+        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
+        # Exactly like predict.py: clamp to the 1%..99% range seen in training.
+        q = train[FEATS].quantile([0.01, 0.99])
+        test = parts[held].copy()
+        test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
+        for t in targets:
+            m = fit(train, t)
+            zs[t][held] = logit(m, test)
+            lazy[t][held] = np.full(len(test), m["base_rate"])
+    os.makedirs("results", exist_ok=True)
+    arrays = {f"z|{t}|{d}": zs[t][d] for t in targets for d in parts}
+    arrays.update({f"b|{t}|{d}": lazy[t][d] for t in targets for d in parts})
+    np.savez(LOO_CACHE, key=np.array(key), **arrays)
+    print("loo cache: saved", LOO_CACHE)
+    return zs, lazy
+
+
 def boot_ci(y, p, reps=500, seed=0):
     # BOOTSTRAP: is a 0.01 AUC difference real or just luck? Draw the region's cells
     # WITH replacement 500 times, recompute AUC each time; the middle 95% of those
     # AUCs is the interval. Wide interval = few fires = the number is shaky.
+    # Speed: sort the predictions ONCE. A resample is just "how many times each cell
+    # was drawn" (weights), so AUC = weighted share of (fire, no-fire) pairs ranked
+    # correctly, ties count half - the same number roc_auc_score gives, in O(n).
     rng = np.random.default_rng(seed)
     n, aucs = len(y), []
+    y = np.asarray(y, dtype=float)
+    u, inv = np.unique(p, return_inverse=True)
     for _ in range(reps):
         i = rng.integers(0, n, n)
-        if 0 < y[i].sum() < n:
-            aucs.append(roc_auc_score(y[i], p[i]))
+        w = np.bincount(i, minlength=n)
+        pos = np.bincount(inv, weights=w * y, minlength=len(u))
+        neg = np.bincount(inv, weights=w * (1 - y), minlength=len(u))
+        P, N = pos.sum(), neg.sum()
+        if P > 0 and N > 0:
+            below = np.cumsum(neg) - neg
+            aucs.append(float((pos * (below + 0.5 * neg)).sum() / (P * N)))
     lo, hi = np.percentile(aucs, [2.5, 97.5])
     return [round(float(lo), 3), round(float(hi), 3)]
 
@@ -101,18 +161,7 @@ def main():
     bins = np.linspace(0, 1, 11)
     report = {}
     # 1) Leave one region out: raw z for every held-out cell, fire and holdover.
-    zs = {"fire": {}, "holdover": {}}
-    lazy = {"fire": {}, "holdover": {}}
-    for held in parts:
-        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
-        # Exactly like predict.py: clamp to the 1%..99% range seen in training.
-        q = train[FEATS].quantile([0.01, 0.99])
-        test = parts[held].copy()
-        test[FEATS] = test[FEATS].clip(q.loc[0.01], q.loc[0.99], axis=1)
-        for t in zs:
-            m = fit(train, t)
-            zs[t][held] = logit(m, test)
-            lazy[t][held] = np.full(len(test), m["base_rate"])
+    zs, lazy = loo_z(parts)
     ys = {t: {d: parts[d][t].values.astype(float) for d in parts} for t in zs}
 
     def calibrated(t, held):
