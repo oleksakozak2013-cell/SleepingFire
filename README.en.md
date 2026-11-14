@@ -173,7 +173,7 @@ These are the same numbers as on the website (the "About" page reads them from
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
 | AUC for any fire, region the model never saw | western USA **0.743** (0.725–0.761), western Canada **0.764** (0.734–0.791), eastern Canada **0.651** (0.553–0.748), eastern USA **0.701** (0.562–0.820) — only 12 fires, noisy; mean **0.715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
 | AUC for a sleeping fire, same way | 0.714 / 0.713 / 0.644 / 0.704; mean **0.694** | `calib.py` → `holdover.raw.auc_by_region` |
-| Brier for any fire (after Platt correction) | 0.00381 vs "always the average" 0.00391 (skill +0.027) | `calib.py` → `fire.calibrated`, `fire.brier_lazy` |
+| Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `calib.py` → `fire.raw`, `fire.brier_lazy` |
 | Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
 
 AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see

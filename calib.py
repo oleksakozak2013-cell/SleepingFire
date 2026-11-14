@@ -172,6 +172,16 @@ def main():
         return lr.predict_proba(np.column_stack([zs[t][held], zs[t][held] ** 2]))[:, 1]
 
     calib = {t: platt(np.concatenate(list(zs[t].values())), np.concatenate(list(ys[t].values()))) for t in zs}
+    # IS THE FIX WORTH IT? (14.11: after east US joined, raw fire % beat Platt.) Compare
+    # Brier of raw vs honestly-calibrated inside each held-out region; if raw wins in at
+    # least 3 regions, the map shows raw fire % (a, b = 1, 0 means "no change").
+    raw_wins = {}
+    for d in parts:
+        y_d = ys["fire"][d]
+        raw_wins[d] = bool(np.mean((sig(zs["fire"][d]) - y_d) ** 2) < np.mean((calibrated("fire", d) - y_d) ** 2))
+    fire_fix_off = sum(raw_wins.values()) >= 3
+    if fire_fix_off:
+        calib["fire"] = (1.0, 0.0)
     report = {}
     for ax, target in zip(axes, ("fire", "holdover")):
         res = {}
@@ -199,6 +209,9 @@ def main():
         tops = [0.05]
         report[target] = {"brier_lazy": round(brier_lazy, 5), "cells": len(y),
                           "calib_a_b": [round(v, 4) for v in calib[target]]}
+        if target == "fire":
+            report[target]["raw_beats_platt_by_region"] = raw_wins
+            report[target]["platt_off"] = fire_fix_off
         for name, colour in (("raw", "#adb5bd"), ("calibrated", "#d9480f"), ("simple", "#1971c2"),
                              ("platt_region", None), ("isotonic", None), ("capped", None), ("platt_sq", None)):
             if name not in res:

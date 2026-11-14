@@ -1,0 +1,61 @@
+{
+ "by_region": {
+  "results_west": {
+   "cells": 80472,
+   "fires": 875,
+   "a": 1.073,
+   "b": -0.142,
+   "brier_raw": 0.010598,
+   "brier_calibrated": 0.010648,
+   "brier_lazy": 0.010847,
+   "mean_raw": 0.00862,
+   "mean_calibrated": 0.00551,
+   "burned_share": 0.01087,
+   "raw_better": true
+  },
+  "results_canada": {
+   "cells": 18277,
+   "fires": 249,
+   "a": 1.313,
+   "b": 1.376,
+   "brier_raw": 0.013208,
+   "brier_calibrated": 0.01348,
+   "brier_lazy": 0.013546,
+   "mean_raw": 0.0094,
+   "mean_calibrated": 0.01209,
+   "burned_share": 0.01362,
+   "raw_better": true
+  },
+  "results_canada_east": {
+   "cells": 23907,
+   "fires": 22,
+   "a": 1.173,
+   "b": 0.805,
+   "brier_raw": 0.00092,
+   "brier_calibrated": 0.00092,
+   "brier_lazy": 0.00093,
+   "mean_raw": 0.0013,
+   "mean_calibrated": 0.00101,
+   "burned_share": 0.00092,
+   "raw_better": false
+  },
+  "results_east_us": {
+   "cells": 175698,
+   "fires": 9,
+   "a": 0.908,
+   "b": -0.154,
+   "brier_raw": 5.6e-05,
+   "brier_calibrated": 6.1e-05,
+   "brier_lazy": 0.000138,
+   "mean_raw": 0.00131,
+   "mean_calibrated": 0.00194,
+   "burned_share": 5e-05,
+   "raw_better": true
+  }
+ },
+ "verdict": {
+  "regions": 4,
+  "raw_better_in": 3,
+  "turn_off_fire_calib": true
+ }
+}

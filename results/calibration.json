@@ -3,9 +3,16 @@
   "brier_lazy": 0.00391,
   "cells": 298354,
   "calib_a_b": [
-   1.1696,
-   0.789
+   1.0,
+   0.0
   ],
+  "raw_beats_platt_by_region": {
+   "results_west": true,
+   "results_canada": true,
+   "results_canada_east": false,
+   "results_east_us": true
+  },
+  "platt_off": true,
   "raw": {
    "auc_few_fires": [
     "results_canada_east",
