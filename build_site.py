@@ -214,6 +214,25 @@ def day_auc_text():
     return dict(en=en, uk=uk)
 
 
+# "Why the risk is here" line on a zone card: predict.why() gives "feature:hi|lo" for the two
+# biggest pushes; words follow NAMES in features_fig.py ("hi" = above average, "lo" = below).
+# test_why_labels.py checks that every model feature has all four words here.
+WHY = {   # feature: (en hi, en lo, uk hi, uk lo)
+    "log_energy": ("strong lightning", "weak lightning", "сильна блискавка", "слабка блискавка"),
+    "log_flashes": ("many flashes", "few flashes", "багато спалахів", "мало спалахів"),
+    "rain_storm_mm": ("rainy storm", "little rain during the storm", "злива під час грози", "мало дощу під час грози"),
+    "soil_before": ("damp soil before the storm", "dry soil before the storm", "вологий ґрунт до грози", "сухий ґрунт до грози"),
+    "tmax_after": ("heat after the strike", "cool after the strike", "спека після удару", "прохолода після удару"),
+    "rhmin_after": ("humid air after the strike", "dry air after the strike", "волого після удару", "сухе повітря після удару"),
+    "vpd_after": ("thirsty air (VPD) after the strike", "little air thirst (VPD) after the strike",
+                  "спрагле повітря (VPD) після удару", "мала спрага повітря (VPD) після удару"),
+    "elev_m": ("high ground", "low ground", "високо над морем", "низина"),
+    "relief_m": ("hilly ground", "flat ground", "горбиста місцевість", "рівна місцевість"),
+    "dry_days": ("many dry days before the storm", "few dry days before the storm", "багато сухих днів до грози", "мало сухих днів до грози"),
+    "wind_after": ("wind after the strike", "calm air after the strike", "вітер після удару", "тиша після удару"),
+}
+
+
 def texts(st):
     """Усі написи сайту двома мовами. Цифри — справжні, з stats.json."""
     d = st["demo"]
@@ -478,22 +497,7 @@ def texts(st):
         st_start="Мапа відкривається з", st_layers="Шари на старті", st_min="Показувати зони від",
         st_saved="Збережено", st_reset="Скинути",
     )
-    # "Why the risk is here" line on a zone card: predict.why() gives "feature:hi|lo" for the two
-    # biggest pushes; words follow NAMES in features_fig.py ("hi" = above average, "lo" = below).
-    why = {   # feature: (en hi, en lo, uk hi, uk lo)
-        "log_energy": ("strong lightning", "weak lightning", "сильна блискавка", "слабка блискавка"),
-        "log_flashes": ("many flashes", "few flashes", "багато спалахів", "мало спалахів"),
-        "rain_storm_mm": ("rainy storm", "little rain during the storm", "злива під час грози", "мало дощу під час грози"),
-        "soil_before": ("damp soil before the storm", "dry soil before the storm", "вологий ґрунт до грози", "сухий ґрунт до грози"),
-        "tmax_after": ("heat after the strike", "cool after the strike", "спека після удару", "прохолода після удару"),
-        "rhmin_after": ("humid air after the strike", "dry air after the strike", "волого після удару", "сухе повітря після удару"),
-        "vpd_after": ("thirsty air (VPD) after the strike", "calm air thirst (VPD)", "спрагле повітря (VPD) після удару", "низька спрага повітря (VPD)"),
-        "elev_m": ("high ground", "low ground", "високо над морем", "низина"),
-        "relief_m": ("hilly ground", "flat ground", "горбиста місцевість", "рівна місцевість"),
-        "dry_days": ("many dry days before the storm", "few dry days before the storm", "багато сухих днів до грози", "мало сухих днів до грози"),
-        "wind_after": ("wind after the strike", "calm air after the strike", "вітер після удару", "тиша після удару"),
-    }
-    for f, (eh, el, uh, ul) in why.items():
+    for f, (eh, el, uh, ul) in WHY.items():
         en[f"w_{f}:hi"], en[f"w_{f}:lo"], uk[f"w_{f}:hi"], uk[f"w_{f}:lo"] = eh, el, uh, ul
     # since 14.11 the reasons are measured against the average struck cell of the same storm (predict.why)
     en["why"], uk["why"] = "Riskier than the rest of the storm", "Ризикованіше за решту грози"

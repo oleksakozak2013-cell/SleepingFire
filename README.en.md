@@ -35,9 +35,10 @@ as the website, with the storm days of July 2024).
 | 7 | `test_calib.py` | the map percentages stay recalibrated: `model.json` has the fix from `calib.py` and it equals `results/calibration.json` (after `train.py`, run `python calib.py` again) | 1 s |
 | 8 | `test_boot.py` | the fast bootstrap in `calib.py` (AUC intervals) gives the same as `roc_auc_score`, ties included | 2 s |
 | 9 | `test_why.py` | the "why is the risk high here" line: feature pushes add up to score(cell) − score(average cell), the 2 biggest are named | <1 s |
-| 10 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 10 | `test_why_labels.py` | every model feature has a "high/low" label in English and Ukrainian — no raw names on a zone card | <1 s |
+| 11 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"10 of 10 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"11 of 11 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
