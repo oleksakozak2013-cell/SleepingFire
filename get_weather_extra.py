@@ -39,6 +39,27 @@ def feats_at(g, day):
     return min(dry, DRY_LOOKBACK), aft.wind_speed_10m_max.max()
 
 
+DAY_NS = 86_400 * 10**9
+
+
+def feats_many(g, days):
+    """Same two features as feats_at, but for many storm days of ONE weather point at once
+    (numpy table days x weather-days instead of a pandas filter per day)."""
+    t = g.time.values.astype("datetime64[ns]").astype(np.int64)
+    rain = g.precipitation_sum.values >= 1.0          # NaN rain counts as dry, like feats_at
+    wind = g.wind_speed_10m_max.values.astype(float)
+    d = np.asarray(days).astype("datetime64[ns]").astype(np.int64)[:, None]
+    before = t[None, :] < d
+    wet_t = np.where(before & rain[None, :], t[None, :], np.iinfo(np.int64).min)
+    last_wet = wet_t.max(axis=1)
+    any_wet = last_wet != np.iinfo(np.int64).min
+    dry = np.where(any_wet, (d[:, 0] - last_wet) // DAY_NS, before.sum(axis=1)).astype(float)
+    aft = (t[None, :] >= d) & (t[None, :] <= d + 2 * DAY_NS) & ~np.isnan(wind)[None, :]
+    w = np.where(aft, wind[None, :], -np.inf).max(axis=1)
+    w[~aft.any(axis=1)] = np.nan                      # empty window -> NaN, like pandas .max()
+    return np.column_stack([np.minimum(dry, DRY_LOOKBACK), w])
+
+
 def add_extra(cells, data):
     """Add dry_days and wind_after to the cells table (cells.csv) from <data>/weather_extra.csv.
 
@@ -51,9 +72,12 @@ def add_extra(cells, data):
     keys = pd.DataFrame({"glat": coarse(cells.lat), "glon": coarse(cells.lon),
                          "kday": pd.DatetimeIndex(pd.to_datetime(cells.day, utc=True))})  # keeps UTC
     uniq = keys.drop_duplicates().reset_index(drop=True)
-    vals = [feats_at(by_point[(la, lo)], d) if (la, lo) in by_point else (np.nan, np.nan)
-            for la, lo, d in zip(uniq.glat, uniq.glon, uniq.kday)]
-    uniq[EXTRA] = pd.DataFrame(vals, columns=EXTRA, dtype=float)
+    vals = np.full((len(uniq), len(EXTRA)), np.nan)
+    kdays = uniq.kday.values
+    for (la, lo), idx in uniq.groupby(["glat", "glon"], sort=False).indices.items():
+        if (la, lo) in by_point:
+            vals[idx] = feats_many(by_point[(la, lo)], kdays[idx])
+    uniq[EXTRA] = vals
     merged = keys.merge(uniq, on=["glat", "glon", "kday"], how="left")
     cells = cells.copy()
     cells[EXTRA] = merged[EXTRA].values
