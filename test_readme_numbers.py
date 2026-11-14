@@ -132,6 +132,12 @@ def main():
     if bad:
         print("FAIL: README differs from calibration.json, lift_boot.csv or check_all.py")
         print("\n".join(bad))
+        if any("zones_demo.json" in b for b in bad):
+            # daily.sh never rebuilds the demo (predict.py without --at, zones.py --live);
+            # it changes only after a manual demo rebuild, e.g. after train.py / calib.py.
+            print("HINT: the demo storm example changed (model.json or zones_demo.json was rebuilt). "
+                  "Update the 'How the map explains a zone' example in README.md and README.en.md "
+                  "with the numbers above — the code is fine, only the README example is stale.")
         sys.exit(1)
     print(f"OK: {len(exp)} AUC numbers × 2 READMEs match calibration.json; "
           f"zone x2 numbers match lift_boot.csv; "
