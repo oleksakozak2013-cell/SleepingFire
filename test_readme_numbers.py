@@ -1,6 +1,8 @@
 """Guard: the AUC numbers in README.md / README.en.md must match calib.py results.
 
 Input:  results/calibration.json (calib.py: fire.raw and holdover.raw AUC per region)
+        results/lift_boot.csv (lift_boot.py: western US x2 zone area, lift, 95% interval;
+        env LIFT_BOOT_CSV overrides the path, used to test this test)
         README.md (Ukrainian, decimal comma), README.en.md (English, decimal point)
 Output: "OK" and exit 0, or a list of missing numbers and exit 1.
 
@@ -32,6 +34,27 @@ def expected():
     return out
 
 
+def zone_numbers():
+    """Western US x2 zone sentence in the 'How it works' table, per README language."""
+    import csv
+    path = os.environ.get("LIFT_BOOT_CSV") or os.path.join(HERE, "results", "lift_boot.csv")
+    rows = [r for r in csv.DictReader(open(path, encoding="utf-8"))
+            if r["region"] == "results_west" and r["level"] == "2"]
+    if not rows:
+        raise SystemExit(f"FAIL: no results_west level 2 row in {path}")
+    r = rows[0]
+    pct = f"{round(float(r['area']) * 100)}%"
+    f1 = lambda x: f"{float(x):.1f}"
+    lift, lo, hi = f1(r["lift"]), f1(r["lo95"]), f1(r["hi95"])
+    c = lambda x: x.replace(".", ",")
+    return {
+        "README.md": {"zone x2 area/lift": f"зона ×2 — {pct} площі, у ній у {c(lift)} раза",
+                      "zone x2 95%": f"95%: {c(lo)}–{c(hi)}"},
+        "README.en.md": {"zone x2 area/lift": f"zone is {pct} of the area and holds {lift}×",
+                         "zone x2 95%": f"95%: {lo}–{hi}"},
+    }
+
+
 def check_list():
     """TESTS from check_all.py, read with ast (no import, so nothing runs)."""
     import ast
@@ -57,6 +80,7 @@ def checks_table_problems(page, text, tests):
 def main():
     exp = expected()
     tests = check_list()
+    zones = zone_numbers()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -64,12 +88,16 @@ def main():
             want = s.replace(".", ",") if comma else s
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found")
+        for name, want in zones[page].items():
+            if want not in text:
+                bad.append(f"{page}: {name} — '{want}' not found (results/lift_boot.csv)")
         bad += checks_table_problems(page, text, tests)
     if bad:
-        print("FAIL: README differs from results/calibration.json or check_all.py")
+        print("FAIL: README differs from calibration.json, lift_boot.csv or check_all.py")
         print("\n".join(bad))
         sys.exit(1)
     print(f"OK: {len(exp)} AUC numbers × 2 READMEs match calibration.json; "
+          f"zone x2 numbers match lift_boot.csv; "
           f"{len(tests) + 1} checks listed")
 
 
