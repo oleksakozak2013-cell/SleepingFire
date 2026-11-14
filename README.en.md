@@ -132,6 +132,12 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    lightning energy, dry days before the storm and hills push the risk up. Honestly: heat
    and VPD get small negative weights and soil moisture a positive one; they move together
    with air humidity, so these are "corrections", not separate effects.
+   Wind after the strike (−0.43) and heat after it (−0.19) also push down. Checked with
+   `coef_boot.py` (200 bootstrap re-fits, 95% range; correlations in `results/feat_corr.csv`):
+   both signs stay negative even without afternoon humidity (wind −0.48…−0.26, heat
+   −0.39…−0.25), while VPD flips to + without it — so VPD is a correction, but wind and heat
+   are not a humidity artefact. Wind goes with dry soil (r = −0.60), so we read it as
+   "windy, open, sparse-fuel places", not "wind stops fires" — a pattern in 11 days, not physics.
 
 6. Map zones (`zones.py`): levels ×2, ×4, ×8 of the average risk of the region **itself**
    (`own_base.json`), smoothly blurred. How much more often a zone catches fires than its
