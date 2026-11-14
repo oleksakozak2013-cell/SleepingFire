@@ -360,10 +360,13 @@ def main():
     os.makedirs("results", exist_ok=True)
     fig.savefig("results/calibration.png", dpi=120)
     report["season_holdout"] = season_holdout(parts)
-    json.dump(report, open("results/calibration.json", "w"), indent=1)
     # 3) Save a, b (learned on ALL held-out predictions) into model.json; predict.py
     # applies them. train.py rewrites model.json, so run calib.py again after training.
     model = json.load(open("model.json"))
+    # Which weights these numbers belong to: test_calib.py compares this, not file times.
+    from test_calib import model_fingerprint
+    report["model_fingerprint"] = model_fingerprint(model)
+    json.dump(report, open("results/calibration.json", "w"), indent=1)
     for t in calib:
         model[t]["calib"] = report[t]["calib_a_b"]
     # The map uses the SIMPLE sleeping-fire model (13.11: as good as the own model by
