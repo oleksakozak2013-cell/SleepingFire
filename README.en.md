@@ -126,6 +126,12 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    one feature and see how much the AUC drops. For sleeping fires the most important is
    **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)
    and hilly ground (−0.021).
+   Model weights (`features_fig.py` → `results/features.png`; features are scaled to the
+   same step, so weights can be compared): the strongest push down is **humid air after
+   the strike** (−2.15 for any fire, −1.68 for a sleeping fire) and rain during the storm;
+   lightning energy, dry days before the storm and hills push the risk up. Honestly: heat
+   and VPD get small negative weights and soil moisture a positive one; they move together
+   with air humidity, so these are "corrections", not separate effects.
 
 6. Map zones (`zones.py`): levels ×2, ×4, ×8 of the average risk of the region **itself**
    (`own_base.json`), smoothly blurred. How much more often a zone catches fires than its
