@@ -1,4 +1,10 @@
-"""Вбудований пошук міст (08.11): на claude.ai сторінка не може ходити до Nominatim, тож великі міста
+"""BUILT-IN CITY SEARCH (English summary for the GENIUS final)
+What: a list of big cities in the Americas in English and Ukrainian, so the map can find
+  a city without calling an online geocoder (claude.ai pages cannot reach Nominatim).
+Input: none (data inside the file)
+Output: CITIES = [english name, ukrainian name, latitude, longitude], used by build_site.py
+
+Вбудований пошук міст (08.11): на claude.ai сторінка не може ходити до Nominatim, тож великі міста
 Америки — тут, англійською й українською. [англ., укр., широта, довгота]. Решта — Nominatim (працює поза claude.ai)."""
 CITIES = [
     # США — захід (регіон моделі)

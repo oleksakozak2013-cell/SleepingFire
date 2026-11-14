@@ -1,4 +1,11 @@
-"""СВ4: час удару для програвача грози. Пише site/data/flashes_demo.json як [lat, lon, хвилин від початку вікна]
+"""STORM PLAYER TIMELINE (English summary for the GENIUS final)
+What: gives every lightning strike its minute inside the 24-hour demo window, and every
+  zone the minute it appears (10th percentile of strike times inside the zone).
+Input: site/data/zones_demo.json, data/flashes.csv
+Output: site/data/flashes_demo.json [lat, lon, minute], site/data/zones_t0.json {zone id: minute}
+Run: python timeline.py
+
+СВ4: час удару для програвача грози. Пише site/data/flashes_demo.json як [lat, lon, хвилин від початку вікна]
 і site/data/zones_t0.json {id_зони: хвилина появи} (10-й перцентиль часу ударів усередині зони). Запуск: python timeline.py"""
 import json, os
 import numpy as np, pandas as pd

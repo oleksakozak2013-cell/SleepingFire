@@ -1,4 +1,12 @@
-"""Дослід: чи допомагають нові ознаки — дні без дощу до грози і вітер після неї.
+"""EXPERIMENT - DO NEW FEATURES HELP? (English summary for the GENIUS final)
+What: compares AUC of the same simple model (scaler + logistic regression) with base
+  features / + dry days before the storm / + wind after it / + both. Same honest split
+  as train.py: train on one region, measure on the other.
+Input: results_west/cells.csv, results_canada/cells.csv, data_*/weather_extra (get_weather_extra.py)
+Output: AUC table printed to the console
+Run: python compare.py
+
+Дослід: чи допомагають нові ознаки — дні без дощу до грози і вітер після неї.
 
 Чесно: той самий поділ, що в train.py (вчимо на одному регіоні, міряємо на іншому),
 і та сама проста модель. Порівнюємо AUC: база / + сухі дні / + вітер / + обидві.

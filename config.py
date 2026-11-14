@@ -1,4 +1,11 @@
-"""Налаштування: яка гроза і де. Міняєш тут — працює весь проєкт."""
+"""SETTINGS - WHICH STORM AND WHERE (English summary for the GENIUS final)
+What: one place for all project settings: region box, storm dates, how close and how
+  early lightning must be to "cause" a fire, what counts as a sleeping fire, cell size.
+  Change a value here and every step uses it. SF_REGION=canada switches the region.
+Input: environment variable SF_REGION (west by default)
+Output: constants imported by every other script
+
+Налаштування: яка гроза і де. Міняєш тут — працює весь проєкт."""
 from datetime import datetime, timezone
 
 # Хвиля «сухих» гроз на заході США, липень 2024 (лише Орегон 17.07 — 98 пожеж від блискавок за день).
