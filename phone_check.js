@@ -92,8 +92,44 @@ async function runPage(theme) {
       const r = img.getBoundingClientRect();
       figs.push({ src: (img.getAttribute('src') || '').slice(0, 40), w: Math.round(r.width), loaded: img.complete && img.naturalWidth > 0, fits: r.left >= 0 && r.right <= W + 1 });
     }
-    return JSON.stringify({ W, docW: document.documentElement.scrollWidth, over: over.slice(0, 12), figs });
+    // Contrast (WCAG, same method as the map legend): every visible text vs the real background
+    // behind it (semi-transparent parents blended). Normal text needs >= 4.5:1.
+    const rgba = c => { const m = c.match(/[\\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] };
+    const blend = (top, bot) => [0, 1, 2].map(i => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
+    const bgOf = el => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) { const b = rgba(getComputedStyle(e).backgroundColor); if (b[3] > 0) { layers.push(b); if (b[3] >= 1) break } }
+      let col = matchMedia('(prefers-color-scheme: dark)').matches ? [0, 0, 0, 1] : [255, 255, 255, 1];
+      for (const l of layers.reverse()) col = blend(l, col);
+      return col;
+    };
+    const lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] };
+    const name = el => el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+    const lowContrast = [], tiny = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!r.width || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const bg = bgOf(el), fg = blend(rgba(s.color), bg);
+      const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      if (ratio < 4.5) lowContrast.push(name(el) + ' ' + ratio.toFixed(2) + ' "' + el.textContent.trim().slice(0, 20) + '"');
+    }
+    // Touch targets >= 44x44: buttons, inputs, selects, and links that stand alone. A link inside a
+    // sentence (its parent has other text) is exempt, as in WCAG 2.5.8.
+    for (const el of document.querySelectorAll('a, button, input, select, [role=button], [role=tab]')) {
+      const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+      if (!r.width || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (el.tagName === 'INPUT' && el.type === 'hidden') continue;
+      if (el.tagName === 'A' && [...el.parentElement.childNodes].some(n => n !== el && n.nodeType === 3 && n.textContent.trim())) continue;
+      // a checkbox/radio inside a big label is fine: measure the label
+      const lab = (el.type === 'checkbox' || el.type === 'radio') && el.closest('label');
+      const rr = lab ? lab.getBoundingClientRect() : r;
+      if (rr.width < 44 || rr.height < 44) tiny.push(name(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 14) + '" ' + Math.round(rr.width) + 'x' + Math.round(rr.height));
+    }
+    return JSON.stringify({ W, docW: document.documentElement.scrollWidth, over: over.slice(0, 12), figs, lowContrast: lowContrast.slice(0, 20), tiny: tiny.slice(0, 20) });
   })()` })).result.result.value);
+  if (r.lowContrast.length) problems.push('contrast < 4.5: ' + r.lowContrast.join(', '));
+  if (r.tiny.length) problems.push('touch targets < 44px: ' + r.tiny.join(', '));
   for (const f of r.figs) if (!f.loaded || !f.fits) problems.push('figure ' + f.src + (f.loaded ? '' : ' not loaded') + (f.fits ? '' : ' wider than screen'));
   if (r.docW > r.W) problems.push('horizontal scroll: page ' + r.docW + ' px on ' + r.W + ' px screen');
   if (r.over.length) problems.push('past right edge: ' + r.over.join(', '));
