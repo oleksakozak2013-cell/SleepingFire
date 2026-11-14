@@ -4,7 +4,7 @@ Input:  results/calibration.json (calib.py: fire.raw and holdover.raw AUC per re
         results/lift_boot.csv (lift_boot.py: western US x2 zone area, lift, 95% interval;
         env LIFT_BOOT_CSV overrides the path, used to test this test)
         README.md (Ukrainian, decimal comma), README.en.md (English, decimal point)
-Output: "OK" and exit 0, or a list of missing numbers and exit 1.
+Output: "OK" and exit 0 (plus a WARNING if model.json is newer than zones_demo.json), or a list of missing numbers and exit 1.
 
 Usage:  python test_readme_numbers.py
 """
@@ -110,7 +110,27 @@ def checks_table_problems(page, text, tests):
     return out
 
 
+def demo_stale_warning():
+    """Warn (never fail) when model.json is newer than the demo storm zones.
+
+    daily.sh never rebuilds site/data/zones_demo.json, so after train.py / calib.py
+    the demo (and the README example built from it) still shows the old model.
+    """
+    model = os.path.join(HERE, "model.json")
+    demo = os.path.join(HERE, "site", "data", "zones_demo.json")
+    if not (os.path.exists(model) and os.path.exists(demo)):
+        return None
+    if os.path.getmtime(model) <= os.path.getmtime(demo):
+        return None
+    return ("WARNING: model.json is newer than site/data/zones_demo.json — the demo storm "
+            "was built with an older model, so the README example may be stale. Rebuild: "
+            "python predict.py --at 2024-07-17T06 && python zones.py")
+
+
 def main():
+    warn = demo_stale_warning()
+    if warn:
+        print(warn)
     exp = expected()
     tests = check_list()
     zones = zone_numbers()
