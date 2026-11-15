@@ -14,7 +14,7 @@ const path = require('path');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = process.argv[2] || '.';
 const PAGE_NAME = process.argv[3] || 'map.html';
-const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME === 'thin' ? 'map.html' : PAGE_NAME).replace(/\\/g, '/');
+const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME === 'thin' ? 'map.html' : PAGE_NAME === 'slow' ? (process.argv[4] || 'map.html') : PAGE_NAME).replace(/\\/g, '/');
 const PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -51,7 +51,7 @@ function client(url) {
 
 // Same start for every page: headless Chrome as a 390x844 phone in the given theme,
 // collecting console errors and exceptions into `problems`.
-async function open(theme) {
+async function open(theme, cpu = 1) {
   // Fresh throwaway profile in the system temp folder (never inside site/web,
   // and never one an old Chrome process still holds locked).
   const prof = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sf_phone_' + theme + '_'));
@@ -71,6 +71,7 @@ async function open(theme) {
   await c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await c.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
+  if (cpu > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   await c.send('Page.navigate', { url: PAGE });
   return { c, chrome, problems };
 }
@@ -344,7 +345,38 @@ async function runThin(theme) {
   return { theme, cards: out, problems };
 }
 
+// Weak phone: CPU slowed x4, light theme. Time from navigation to the first drawn map
+// (MapLibre style and sources loaded) and the map.html file size.
+// Budget: first view <= 3 s, file <= 5 MB.
+async function runSlow() {
+  const { c, chrome, problems } = await open('light', 4);
+  const t0 = Date.now();
+  let firstView = null, dcl = null, ml = null;
+  while (Date.now() - t0 < 30000) {
+    await sleep(100);
+    const v = (await c.send('Runtime.evaluate', { expression: `(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const ready = typeof map !== 'undefined' && map.loaded() && map.isStyleLoaded();
+      const ml = performance.getEntriesByType('resource').find(e => /maplibre-gl.js/.test(e.name));
+      return JSON.stringify({ dcl: nav && nav.domContentLoadedEventEnd ? Math.round(nav.domContentLoadedEventEnd) : null, ml: ml ? Math.round(ml.responseEnd) : null, ready, now: Math.round(performance.now()) })
+    })()` })).result.result.value;
+    if (!v) continue;
+    const r = JSON.parse(v);
+    if (r.dcl) dcl = r.dcl;
+    if (r.ml) ml = r.ml;
+    if (r.ready && r.dcl) { firstView = r.now; break }
+  }
+  const sizeMB = +(fs.statSync(path.resolve(__dirname, 'site/web', process.argv[4] || 'map.html')).size / 1048576).toFixed(2);
+  c.ws.close(); chrome.kill();
+  await sleep(500);
+  if (firstView === null) problems.push('map not drawn within 30 s at CPU x4');
+  else if (firstView > 3000) problems.push('first view ' + firstView + ' ms > 3000 ms at CPU x4');
+  if (sizeMB > 5) problems.push('map.html ' + sizeMB + ' MB > 5 MB');
+  return { cpu: 4, sizeMB, maplibreLoadedMs: ml, domContentLoadedMs: dcl, firstViewMs: firstView, problems };
+}
+
 (async () => {
+  if (PAGE_NAME === 'slow') { console.log(JSON.stringify(await runSlow(), null, 1)); return }
   const check = PAGE_NAME === 'map.html' ? run : PAGE_NAME === 'thin' ? runThin : runPage;
   for (const t of ['light', 'dark']) console.log(JSON.stringify(await check(t), null, 1));
 })();
