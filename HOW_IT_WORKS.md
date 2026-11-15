@@ -109,3 +109,20 @@ Run them in this order (the daily job runs only the last four).
 | `build_site.py` | Builds the website (home, map, about, settings; en/uk) | zones, `site/data/*` → `site/web/*.html` |
 | `daily.sh` | Every day: `get_firms` → `predict` → `zones` → `build_site` → `check_all` | — → fresh map |
 | `check_all.py` | One command that checks everything ("N of N OK") | all files → exit code 0 / 1 |
+
+## Words used here (glossary)
+
+- **Logistic regression** — a simple model that adds up the signs (rain, heat,
+  dry air, height…) with weights and turns the sum into a chance from 0 to 100%.
+- **Holdover fire** — a fire that "sleeps" in the ground for a day or more after
+  the lightning strike and only then shows up; we call it a sleeping fire.
+- **AUC** — how often the model ranks a square that later burned above one that
+  did not: 0.5 is a coin toss, 1.0 is perfect.
+- **Brier score** — the average squared gap between the chance we said and what
+  happened (0 or 1); lower is better.
+- **Platt scaling** — a small fix after training that bends the model's
+  percentages so that "10%" really means about 1 fire in 10.
+- **Lift** — how many times more fires fall inside a zone than you would expect
+  from its size alone; 1 means no better than chance.
+- **Bootstrap** — re-drawing the storm days at random many times and recomputing
+  a number, to see how much it could wobble just by luck.
