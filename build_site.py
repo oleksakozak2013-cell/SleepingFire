@@ -111,6 +111,17 @@ def ml_css():
     return re.sub(r"url\(images/[^)]*\)", "none", css)
 
 
+def ml_js():
+    """MapLibre code inlined (and cached): on a weak phone the CDN fetch took ~1.5 s of the first view."""
+    f = os.path.join("cache", "maplibre-gl-4.7.1.js")
+    if not os.path.exists(f):
+        os.makedirs("cache", exist_ok=True)
+        open(f, "w", encoding="utf-8").write(requests.get(MLGL + "maplibre-gl.js", timeout=60).text)
+    js = open(f, encoding="utf-8").read()
+    js = re.sub(r"//# sourceMappingURL=\S*", "", js)
+    return js.replace("</script", "<\\/script")
+
+
 def basemap():
     """Суходіл і кордони штатів (Natural Earth) — без чужих тайлів, тільки наш регіон, округлено до ~100 м."""
     W, S, E, N = REGION
@@ -1119,7 +1130,7 @@ def mapp(st):
 <div id="sheet" class="ctl"></div>
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>"""
     head = f"<style>{ml_css()}{MAP_CSS}</style>"
-    scripts = (f'<script src="{MLGL}maplibre-gl.js"></script>'
+    scripts = (f'<script>{ml_js()}</script>'
                f"<script>const BASE={json.dumps(basemap(), separators=(',', ':'))};function unpack(a){{const k=a[0]/1000,o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){{x+=a[i];y+=a[i+1];o.push([x*k,y*k])}}return o}};const TRAINS={json.dumps(trains())};const THIN={json.dumps(thin())};const CITIES={json.dumps(__import__('cities').CITIES, ensure_ascii=False, separators=(',', ':'))};"
                f"const DATA={json.dumps(data, separators=(',', ':'))};{MAP_JS}</script>")
     return page("map", "Map · Sleeping Fire", body, head, scripts)
