@@ -164,6 +164,23 @@ const CONTRAST_HELPER = `window.__lc = sel => {
   return JSON.stringify(out);
 }`;
 
+// Every visible touch target (button, input, link standing alone) must be >= 44x44, as in runPage.
+const TOUCH_SCAN = `(() => {
+  const tiny = [];
+  const name = el => el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+  for (const el of document.querySelectorAll('a, button, input, select, [role=button], [role=tab]')) {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (!r.width || s.display === 'none' || s.visibility === 'hidden') continue;
+    if (el.tagName === 'INPUT' && el.type === 'hidden') continue;
+    if (el.tagName === 'A' && [...el.parentElement.childNodes].some(n => n !== el && n.nodeType === 3 && n.textContent.trim())) continue;
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    const lab = (el.type === 'checkbox' || el.type === 'radio') && el.closest('label');
+    const rr = lab ? lab.getBoundingClientRect() : r;
+    if (rr.width < 44 || rr.height < 44) tiny.push(name(el) + ' ' + Math.round(rr.width) + 'x' + Math.round(rr.height));
+  }
+  return JSON.stringify(tiny);
+})()`;
+
 async function run(theme) {
   const { c, chrome, problems } = await open(theme);
   await sleep(9000);
@@ -188,6 +205,7 @@ async function run(theme) {
   // Intro card is open now: its buttons (white on orange "next") are measured here.
   await c.send('Runtime.evaluate', { expression: CONTRAST_HELPER });
   const introLow = JSON.parse((await c.send('Runtime.evaluate', { expression: `__lc('.ia button')` })).result.result.value);
+  const introTiny = JSON.parse((await c.send('Runtime.evaluate', { expression: TOUCH_SCAN })).result.result.value);
   await c.send('Runtime.evaluate', { expression: `[...document.querySelectorAll('button,a')].find(b => /^(skip|пропустити)$/i.test(b.textContent.trim()))?.click()` });
   await sleep(2500);
   await shot('map');
@@ -243,9 +261,11 @@ async function run(theme) {
     const tp = document.getElementById('tp'), had = tp && tp.classList.contains('on');
     if (tp) tp.classList.add('on');
     const r = __lc('#tp button, #tp span, #srch button, .row .m');
+    window.__tt = ${TOUCH_SCAN};
     if (tp && !had) tp.classList.remove('on');
     return r;
   })()` })).result.result.value);
+  m2.controlsTiny = JSON.parse((await c.send('Runtime.evaluate', { expression: 'window.__tt' })).result.result.value);
   {
     const lr = m2.legend.legRect;
     const r = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: Math.max(0, lr[1] - 70), width: 390, height: 844 - Math.max(0, lr[1] - 70), scale: 1 } });
@@ -294,7 +314,8 @@ async function run(theme) {
   await sleep(500);
   // One list a reviewer reads first: every touch target under 44x44 and every low-contrast text.
   const sx = /^(\d+)x(\d+)$/.exec(m2.sheetX || '');
-  const tooSmall = [...m2.legend.tiny, ...m2.layers.tiny, ...(sx && (+sx[1] < 44 || +sx[2] < 44) ? ['#sheet .x ' + m2.sheetX] : [])];
+  const tooSmall = [...new Set([...introTiny.map(t => 'intro ' + t), ...m2.controlsTiny, ...m2.legend.tiny, ...m2.layers.tiny,
+    ...(sx && (+sx[1] < 44 || +sx[2] < 44) ? ['#sheet .x ' + m2.sheetX] : [])])];
   const lowContrast = [...m2.legend.lowContrast, ...introLow, ...m2.controlsLow];
   if (tooSmall.length) problems.push('touch targets < 44px: ' + tooSmall.join(', '));
   if (lowContrast.length) problems.push('contrast < 4.5: ' + lowContrast.join(', '));
