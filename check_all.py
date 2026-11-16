@@ -17,7 +17,9 @@ What it does:
  11. Runs test_how_files.py (every script in the HOW_IT_WORKS.md "Files" table exists).
  12. Runs test_explain_numbers.py (every decimal number in EXPLAIN.md is in results/*.json|csv,
                                so stale numbers after calib.py / lift_boot.py are caught).
- 13. Runs summary_png.py      (redraws results/summary.png from the json files;
+ 13. Runs test_pack.py       (map borders: pack() in build_site + JS unpack() keep every
+                               point within 0.0005 deg / 0.05 deg).
+ 14. Runs summary_png.py      (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Output: one line per check and a summary "N of N OK".
 Exit code: 0 if everything passed, 1 if anything failed.
@@ -36,7 +38,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
          "test_zone_build.py", "test_calib.py", "test_boot.py", "test_why.py", "test_why_labels.py", "test_how_files.py",
-         "test_explain_numbers.py", "summary_png.py"]
+         "test_explain_numbers.py", "test_pack.py", "summary_png.py"]
 
 
 def check_compile():
