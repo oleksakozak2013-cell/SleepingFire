@@ -24,6 +24,7 @@ git -c user.name="Oleksa Kozak" -c user.email="oleksa.kozak2013@gmail.com" commi
 cd /c/Home/Oleksa/AndroidStudio/AImentor
 node autopilot/tools/ship.js site 2>&1 | tail -4
 # СВ1б, СВ-інший-місяць: докачка погоди нового регіону/місяця — окремим процесом у фоні (довга, а мапа вже готова)
-cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash catchup.sh west_aug > catchup_west_aug.log 2>&1 &
-echo "докачку west_aug запущено у фоні (catchup_west_aug.log)"
+cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash -c 'bash catchup.sh west_aug > catchup_west_aug.log 2>&1; [ -f CATCHUP_west_aug_READY ] && bash catchup.sh mexico_ca > catchup_mexico_ca.log 2>&1' > /dev/null 2>&1 &
+# СВ-АМ2: регіони по черзі (ліміт Open-Meteo спільний) — наступний лише коли попередній готовий
+echo "докачку west_aug → mexico_ca запущено у фоні (catchup_*.log)"
 echo ГОТОВО
