@@ -1,0 +1,35 @@
+{
+ "fuel_dry": {
+  "vpd_min": 0.35,
+  "rhmin_max": 60.0,
+  "rain_max": 15.0
+ },
+ "train": {
+  "canada": {
+   "cells": 18277,
+   "fires": 249,
+   "cells_kept": 0.86,
+   "fires_kept": 0.976
+  },
+  "canada_east": {
+   "cells": 30890,
+   "fires": 22,
+   "cells_kept": 0.867,
+   "fires_kept": 0.909
+  },
+  "east_us": {
+   "cells": 175698,
+   "fires": 9,
+   "cells_kept": 0.547,
+   "fires_kept": 0.778
+  },
+  "west": {
+   "cells": 80472,
+   "fires": 875,
+   "cells_kept": 0.991,
+   "fires_kept": 0.999
+  }
+ },
+ "live_window_end": "2026-11-16T05:00:00+00:00",
+ "live": "risk.json has no vpd yet - wait for the next daily predict.py"
+}

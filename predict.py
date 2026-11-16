@@ -389,6 +389,8 @@ def main():
                               trained=bool(in_train(r.lat, r.lon)),
                               weather=g is not None,
                               rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
+                              # fuel dryness for the "untested estimate" layer (zones.fuel_dry, SV1v)
+                              vpd=round(x["vpd_after"], 2), rhmin=round(x["rhmin_after"], 1),
                               last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat()))
 
     if feats:

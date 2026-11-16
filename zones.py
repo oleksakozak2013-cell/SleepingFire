@@ -40,6 +40,17 @@ LEVELS = [2, 4, 8]
 # Own-region base: x2 = twice the average chance of a struck cell in THIS region (own_base.py).
 OWN = json.load(open("own_base.json")) if os.path.exists("own_base.json") else {}
 ORDER = ["west", "canada", "canada_east", "east_us", "alaska"]  # first matching box wins
+# "Untested estimate" layer (SV1v, Oleksa 06.11): outside the trained regions we only draw cells
+# whose fuel is dry enough to burn at all. Thresholds from the training cells (untested_check.py):
+# they keep 91-100% of real fires in west US / Canada / east Canada and 78% in east US, but drop
+# wet rainforest-like storms (low VPD, humid air, heavy rain) - the Amazon used to glow red.
+FUEL_DRY = dict(vpd_min=0.35, rhmin_max=60.0, rain_max=15.0)
+
+
+def fuel_dry(vpd, rhmin, rain):
+    """True where the fuel is dry enough for a lightning fire (unknown weather -> False)."""
+    vpd, rhmin, rain = (np.asarray(v, float) for v in (vpd, rhmin, rain))
+    return (vpd >= FUEL_DRY["vpd_min"]) & (rhmin <= FUEL_DRY["rhmin_max"]) & (rain <= FUEL_DRY["rain_max"])
 
 
 def own_base(lon, lat):
@@ -68,7 +79,8 @@ def load_cells(path):
         rows.append(dict(cx=int(round(x * 10)), cy=int(round(y * 10)), lon=x + .05, lat=y + .05,
                          ratio=q["holdover"] / BASE, hold=q["holdover"], fire=q["fire"], n=q["n"],
                          rain=q["rain"], tmax=q["tmax"], elev=q["elev"], last=q["last"], trained=q.get("trained", True),
-                         weather=q.get("weather", True), why=q.get("why", []), why_push=q.get("why_push", [])))
+                         weather=q.get("weather", True), why=q.get("why", []), why_push=q.get("why_push", []),
+                         vpd=q.get("vpd", np.nan), rhmin=q.get("rhmin", np.nan)))
     df = pd.DataFrame(rows)
     if len(df):
         df["ratio"] = df.hold / own_base(df.lon.values, df.lat.values)
@@ -229,6 +241,16 @@ def main():
             # ризик рахуємо лише там, де модель вчилась і є свіжа погода: без дощу модель «думає», що сухо,
             # а в тропіках грози приносять зливу — там уся Амазонія світилась би фальшивим ризиком (Олекса, 06.11)
             dropped = int((~(cells.trained & cells.weather)).sum())
+            # outside the trained regions: separate "untested estimate" layer, dry fuel only (SV1v)
+            un = cells[~cells.trained & cells.weather].reset_index(drop=True)
+            dry = fuel_dry(un.vpd, un.rhmin, un.rain) if len(un) else np.zeros(0, bool)
+            un = un[dry].reset_index(drop=True)
+            uz, _ = build(un) if len(un) else ([], None)
+            json.dump({"type": "FeatureCollection", "features": uz,
+                       "properties": dict(props, untested=True, fuel_dry=FUEL_DRY, cells_wet=int((~dry).sum()))},
+                      open(os.path.join(OUT, "zones_untested.json"), "w"), separators=(",", ":"))
+            stats["untested"] = dict(cells=len(un), cells_wet=int((~dry).sum()), zones=len(uz))
+            print("untested: клітинок сухих", len(un), "вологих відкинуто", int((~dry).sum()), "зон", len(uz))
             cells = cells[cells.trained & cells.weather].reset_index(drop=True)
             props["no_risk_cells"] = dropped
         zones, level = build(cells) if len(cells) else ([], np.zeros(0))
