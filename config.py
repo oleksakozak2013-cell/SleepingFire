@@ -44,7 +44,19 @@ REGIONS = {
                 "Eastern US"),
 }
 DIRS = {k: ("data_" + k, "results_" + k) for k in REGIONS}
-if REGION_NAME != "west":
+
+# Version 6 (16.11, СВ-інший-місяць): the same place in ANOTHER month, so calib.py can test
+# "does it hold in another season" (train on July, test on August). Not in REGIONS on purpose:
+# the live map must not draw the west twice. name: (base region, storm start, storm end, fires from, to)
+SEASONS = {
+    "west_aug": ("west", datetime(2024, 8, 15, 18, tzinfo=timezone.utc), datetime(2024, 8, 26, 0, tzinfo=timezone.utc),
+                 "2024-08-14", "2024-08-31"),
+}
+if REGION_NAME in SEASONS:
+    _base, STORM_START, STORM_END, FIRES_FROM, FIRES_TO = SEASONS[REGION_NAME]
+    BBOX, BUCKET, FIRES, STATES, _ = REGIONS[_base]
+    DATA, RESULTS = "data_" + REGION_NAME, "results_" + REGION_NAME
+elif REGION_NAME != "west":
     BBOX, BUCKET, FIRES, STATES, _ = REGIONS[REGION_NAME]
     DATA, RESULTS = DIRS[REGION_NAME]
 

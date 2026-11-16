@@ -23,7 +23,7 @@ git add sleeping-fire
 git -c user.name="Oleksa Kozak" -c user.email="oleksa.kozak2013@gmail.com" commit -qm "Sleeping Fire: свіжі дані $(date -u +'%d.%m')" && echo "picardo-web: закомічено"
 cd /c/Home/Oleksa/AndroidStudio/AImentor
 node autopilot/tools/ship.js site 2>&1 | tail -4
-# СВ1б: докачка погоди нового регіону — окремим процесом у фоні (довга, а мапа вже готова)
-cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash catchup.sh east_us > catchup_east_us.log 2>&1 &
-echo "докачку east_us запущено у фоні (catchup_east_us.log)"
+# СВ1б, СВ-інший-місяць: докачка погоди нового регіону/місяця — окремим процесом у фоні (довга, а мапа вже готова)
+cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash catchup.sh west_aug > catchup_west_aug.log 2>&1 &
+echo "докачку west_aug запущено у фоні (catchup_west_aug.log)"
 echo ГОТОВО
