@@ -573,9 +573,9 @@ FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidd
          '<path d="M26.5 11.8h2.6l-2.6 2.9h2.6" fill="none" stroke="#e8590c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg>')
 
 COMMON_JS = r"""
-const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'live',v16:1,
-  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:false,storm:true,caught:true,untested:false,min:2};
-function S(){let s={};try{s=JSON.parse(localStorage.getItem('sf_settings')||'{}')}catch(e){}if(!s.v16)delete s.start;return Object.assign({},DEF,s)}
+const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'live',v16:2,
+  zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:false,storm:true,caught:true,untested:true,min:2};
+function S(){let s={};try{s=JSON.parse(localStorage.getItem('sf_settings')||'{}')}catch(e){}if(!s.v16)delete s.start;if((s.v16||0)<2)delete s.untested;return Object.assign({},DEF,s)}
 function save(s){try{localStorage.setItem('sf_settings',JSON.stringify(s))}catch(e){}}
 const ST=S();
 if(ST.theme!=='auto')document.documentElement.setAttribute('data-theme',ST.theme);
