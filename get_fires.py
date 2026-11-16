@@ -27,6 +27,8 @@ def main():
     if FIRES == "nfdb":   # Канада — інша база
         import get_fires_canada
         return get_fires_canada.main()
+    if FIRES == "firms":  # no cause-of-fire base here: labels come from firms_labels.py (СВ-АМ1)
+        sys.exit("get_fires: region uses FIRMS labels - run firms_labels.py, not this script")
     # без списку штатів — усі пожежі в рамці регіону (схід США)
     states = f"POOState IN ({','.join(repr(s) for s in STATES)}) AND " if STATES else (
         f"InitialLongitude >= {BBOX[0]} AND InitialLongitude <= {BBOX[2]} AND "

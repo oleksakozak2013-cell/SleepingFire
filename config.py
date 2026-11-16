@@ -52,7 +52,36 @@ SEASONS = {
     "west_aug": ("west", datetime(2024, 8, 15, 18, tzinfo=timezone.utc), datetime(2024, 8, 26, 0, tzinfo=timezone.utc),
                  "2024-08-14", "2024-08-31"),
 }
-if REGION_NAME in SEASONS:
+
+# Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
+# Labels will come from satellite hotspots (FIRMS, firms_labels.py, СВ-АМ1) - weaker labels,
+# so these are NOT in REGIONS: train.py / the map add them only after the leave-one-region-out
+# check (СВ-АМ3). GOES-16 (GOES-East, 75.2W) sees all of Central and South America in 2024.
+# Each window is the hot dry end of the local fire season, when dry thunderstorms start fires.
+# name: (box W,S,E,N; storm start; storm end; fires from; fires to; label in English)
+_G16 = "https://noaa-goes16.s3.amazonaws.com"
+FIRMS_REGIONS = {
+    # Mexico + Central America: end of the dry season, record heat of May 2024
+    "mexico_ca": ((-118.0, 7.0, -77.0, 33.0), datetime(2024, 5, 20, 0, tzinfo=timezone.utc),
+                  datetime(2024, 5, 31, 0, tzinfo=timezone.utc), "2024-05-19", "2024-06-11",
+                  "Mexico and Central America"),
+    # Brazil Cerrado: first storms after the dry season (Sept 2024 - record fire year in Brazil)
+    "cerrado": ((-60.0, -24.0, -41.0, -2.0), datetime(2024, 9, 15, 0, tzinfo=timezone.utc),
+                datetime(2024, 9, 26, 0, tzinfo=timezone.utc), "2024-09-14", "2024-10-07",
+                "Brazil Cerrado"),
+    # Patagonia (Argentina + Chile): southern summer
+    "patagonia": ((-76.0, -55.0, -62.0, -36.0), datetime(2024, 1, 20, 0, tzinfo=timezone.utc),
+                  datetime(2024, 1, 31, 0, tzinfo=timezone.utc), "2024-01-19", "2024-02-11",
+                  "Patagonia (Argentina, Chile)"),
+}
+# Fires "to" = storm end + 11 days: a hotspot up to 12 days after the strike can still count.
+DIRS.update({k: ("data_" + k, "results_" + k) for k in FIRMS_REGIONS})
+
+if REGION_NAME in FIRMS_REGIONS:
+    BBOX, STORM_START, STORM_END, FIRES_FROM, FIRES_TO, _ = FIRMS_REGIONS[REGION_NAME]
+    BUCKET, FIRES, STATES = _G16, "firms", None
+    DATA, RESULTS = DIRS[REGION_NAME]
+elif REGION_NAME in SEASONS:
     _base, STORM_START, STORM_END, FIRES_FROM, FIRES_TO = SEASONS[REGION_NAME]
     BBOX, BUCKET, FIRES, STATES, _ = REGIONS[_base]
     DATA, RESULTS = "data_" + REGION_NAME, "results_" + REGION_NAME
