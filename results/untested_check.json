@@ -30,6 +30,15 @@
    "fires_kept": 0.999
   }
  },
- "live_window_end": "2026-11-16T05:00:00+00:00",
- "live": "risk.json has no vpd yet - wait for the next daily predict.py"
+ "live_window_end": "2026-11-17T18:00:00+00:00",
+ "west": {
+  "cells": 163,
+  "kept": 0.374,
+  "spearman": 0.783
+ },
+ "amazon": {
+  "cells": 4173,
+  "kept": 0.735,
+  "rain_median": 3.7
+ }
 }

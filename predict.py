@@ -54,6 +54,13 @@ CELL = 0.1
 OUT = os.path.join("site", "risk.json")
 
 
+def _plain(v):
+    """numpy scalars -> plain Python (json can't write int64); floats rounded to 4 digits."""
+    if isinstance(v, np.generic):
+        v = v.item()
+    return round(v, 4) if isinstance(v, float) else v
+
+
 def lightning_live(end, hours):
     """Наживо: кожна завершена година кожного супутника качається ОДИН раз і лягає в кеш.
     Щогодинний запуск докачує лише нову годину (~2×50 МБ), а не всю добу (~2,4 ГБ)."""
@@ -408,8 +415,7 @@ def main():
                         "geometry": {"type": "Polygon", "coordinates": [[
                             [f["lon"], f["lat"]], [f["lon"] + CELL, f["lat"]], [f["lon"] + CELL, f["lat"] + CELL],
                             [f["lon"], f["lat"] + CELL], [f["lon"], f["lat"]]]]},
-                        "properties": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()
-                                       if k not in ("lat", "lon")}}
+                        "properties": {k: _plain(v) for k, v in f.items() if k not in ("lat", "lon")}}
                        for f in sorted(feats, key=lambda f: -f["holdover"])]}
     os.makedirs("site", exist_ok=True)
     if not archive and len(fl):   # окремі спалахи для шару «блискавки» (до 20 тис.)
@@ -426,7 +432,11 @@ def main():
         pick = pd.concat([hot, rest.sample(min(20000 - len(hot), len(rest)), random_state=1)])
         json.dump(pick[["lat", "lon"]].round(3).values.tolist(), open(os.path.join("site", "flashes.json"), "w"))
     name = OUT if not archive else os.path.join("site", "demo.json")
-    json.dump(gj, open(name, "w"), separators=(",", ":"))
+    # 17.11: write to a temp file first — a crash mid-dump left a broken 639-byte risk.json on the live map
+    tmp = name + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(gj, fh, separators=(",", ":"))
+    os.replace(tmp, name)
     print("клітинок:", len(feats), "→", name)
     top = sorted(feats, key=lambda f: -f["holdover"])[:5]
     for f in top:
