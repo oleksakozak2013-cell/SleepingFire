@@ -1,0 +1,81 @@
+{
+ "west": {
+  "box_s": 31.0,
+  "box_n": 49.5,
+  "flashes": 1224427,
+  "flash_lat_min": 31.01,
+  "flash_lat_max": 49.43,
+  "box_blind_share": 0.004,
+  "fires": 1236,
+  "fires_outside_glm": 2,
+  "fires_outside_share": 0.002
+ },
+ "canada": {
+  "box_s": 49.0,
+  "box_n": 62.0,
+  "flashes": 169614,
+  "flash_lat_min": 49.01,
+  "flash_lat_max": 56.23,
+  "box_blind_share": 0.445,
+  "fires": 961,
+  "fires_outside_glm": 161,
+  "fires_outside_share": 0.168
+ },
+ "canada_east": {
+  "box_s": 45.0,
+  "box_n": 62.0,
+  "flashes": 351070,
+  "flash_lat_min": 45.0,
+  "flash_lat_max": 55.45,
+  "box_blind_share": 0.385,
+  "fires": 114,
+  "fires_outside_glm": 15,
+  "fires_outside_share": 0.132
+ },
+ "alaska": {
+  "box_s": 54.0,
+  "box_n": 71.0,
+  "flashes": 6,
+  "flash_lat_min": 54.12,
+  "flash_lat_max": 55.24,
+  "box_blind_share": 0.934,
+  "fires": 14,
+  "fires_outside_glm": 14,
+  "fires_outside_share": 1.0
+ },
+ "east_us": {
+  "box_s": 24.0,
+  "box_n": 49.5,
+  "flashes": 3993768,
+  "flash_lat_min": 24.02,
+  "flash_lat_max": 48.68,
+  "box_blind_share": 0.033,
+  "fires": 12,
+  "fires_outside_glm": 0,
+  "fires_outside_share": 0.0
+ },
+ "mexico_ca": {
+  "box_s": 7.0,
+  "box_n": 33.0,
+  "flashes": 3433392,
+  "flash_lat_min": 7.02,
+  "flash_lat_max": 32.99,
+  "box_blind_share": 0.001
+ },
+ "cerrado": {
+  "box_s": -24.0,
+  "box_n": -2.0,
+  "flashes": 1443984,
+  "flash_lat_min": -23.99,
+  "flash_lat_max": -2.01,
+  "box_blind_share": 0.001
+ },
+ "patagonia": {
+  "box_s": -55.0,
+  "box_n": -36.0,
+  "flashes": 151326,
+  "flash_lat_min": -48.69,
+  "flash_lat_max": -36.0,
+  "box_blind_share": 0.332
+ }
+}
