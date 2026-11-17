@@ -41,13 +41,14 @@ FEATS_FOR = {t: [f for f in FEATS if f not in d] for t, d in DROP.items()}
 FEATS_FIRE, FEATS_HOLD = FEATS_FOR["fire"], FEATS_FOR["holdover"]
 
 
-def fit(df, target, feats=None):
+def fit(df, target, feats=None, w=None):
+    # w = optional weight per cell (СВ-АМ3: satellite FIRMS labels count 0.5, database labels 1).
     # 1) StandardScaler: put every feature on the same scale (mean 0, spread 1).
     # 2) LogisticRegression: one weight per feature; weighted sum -> probability.
     #    Positive weight = this feature raises the fire chance.
     feats = feats or FEATS_FOR[target]
     sc = StandardScaler().fit(df[feats])
-    lr = LogisticRegression(max_iter=2000).fit(sc.transform(df[feats]), df[target])
+    lr = LogisticRegression(max_iter=2000).fit(sc.transform(df[feats]), df[target], sample_weight=w)
     return {"features": list(feats), "mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(),
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
             "base_rate": float(df[target].mean())}

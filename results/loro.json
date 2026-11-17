@@ -1,0 +1,29 @@
+{
+ "firms_weight": 0.5,
+ "regions": {
+  "west": {
+   "cells": 80472,
+   "label": "database",
+   "fire": 0.701,
+   "holdover": 0.665
+  },
+  "canada": {
+   "cells": 18277,
+   "label": "database",
+   "fire": 0.762,
+   "holdover": 0.71
+  },
+  "canada_east": {
+   "cells": 23907,
+   "label": "database",
+   "fire": 0.664,
+   "holdover": 0.643
+  },
+  "east_us": {
+   "cells": 175698,
+   "label": "database",
+   "fire": 0.709,
+   "holdover": 0.695
+  }
+ }
+}
