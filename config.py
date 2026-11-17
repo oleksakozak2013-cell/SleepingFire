@@ -77,9 +77,26 @@ FIRMS_REGIONS = {
 # Fires "to" = storm end + 11 days: a hotspot up to 12 days after the strike can still count.
 DIRS.update({k: ("data_" + k, "results_" + k) for k in FIRMS_REGIONS})
 
+# Version 8 (17.11, СВ-АМ6, "and something else"): regions OUTSIDE the Americas. GOES does not see
+# them, so lightning comes from Meteosat-12 LI (Lightning Imager, product LI-2-LFL, get_li.py,
+# needs a free EUMETSAT Data Store key in .eumetsat_key). Labels as in FIRMS_REGIONS (hotspots).
+# Same tuple layout as FIRMS_REGIONS. Not in REGIONS: training only after loro_check.py (AUC >= 0.6).
+LI_REGIONS = {
+    # Spain + Portugal: August 2025 dry thunderstorms (big fires in Castilla y Leon / Galicia,
+    # several started by lightning - CHECK against the ICNF / EGIF cause databases, WORLD.md step 6)
+    "iberia": ((-10.0, 36.0, 4.0, 44.0), datetime(2025, 8, 5, 0, tzinfo=timezone.utc),
+               datetime(2025, 8, 16, 0, tzinfo=timezone.utc), "2025-08-04", "2025-08-27",
+               "Spain and Portugal"),
+}
+DIRS.update({k: ("data_" + k, "results_" + k) for k in LI_REGIONS})
+
 if REGION_NAME in FIRMS_REGIONS:
     BBOX, STORM_START, STORM_END, FIRES_FROM, FIRES_TO, _ = FIRMS_REGIONS[REGION_NAME]
     BUCKET, FIRES, STATES = _G16, "firms", None
+    DATA, RESULTS = DIRS[REGION_NAME]
+elif REGION_NAME in LI_REGIONS:
+    BBOX, STORM_START, STORM_END, FIRES_FROM, FIRES_TO, _ = LI_REGIONS[REGION_NAME]
+    BUCKET, FIRES, STATES = None, "firms", None   # no GOES bucket: lightning from get_li.py
     DATA, RESULTS = DIRS[REGION_NAME]
 elif REGION_NAME in SEASONS:
     _base, STORM_START, STORM_END, FIRES_FROM, FIRES_TO = SEASONS[REGION_NAME]
