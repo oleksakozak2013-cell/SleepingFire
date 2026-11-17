@@ -6,3 +6,4 @@ __pycache__/
 results*/*.parquet
 .pilot-lock
 results/loo_z.npz
+.firms_key
