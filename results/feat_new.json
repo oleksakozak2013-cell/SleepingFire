@@ -1,0 +1,59 @@
+{
+ "n_boot": 200,
+ "rule": ">=3 of 4 regions, paired 95% diff interval above 0 (holdover)",
+ "verdict": {
+  "fire": {
+   "dry_after_d": {
+    "regions_better_beyond_noise": 1,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.0058
+   },
+   "rh_night": {
+    "regions_better_beyond_noise": 0,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.0004
+   },
+   "slope_m_km": {
+    "regions_better_beyond_noise": 1,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.006
+   },
+   "sun_face": {
+    "regions_better_beyond_noise": 1,
+    "regions_worse_beyond_noise": 1,
+    "regions": 4,
+    "mean_diff": 0.0046
+   }
+  },
+  "holdover": {
+   "dry_after_d": {
+    "regions_better_beyond_noise": 0,
+    "regions_worse_beyond_noise": 1,
+    "regions": 4,
+    "mean_diff": -0.005
+   },
+   "rh_night": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.0208
+   },
+   "slope_m_km": {
+    "regions_better_beyond_noise": 0,
+    "regions_worse_beyond_noise": 1,
+    "regions": 4,
+    "mean_diff": 0.0006
+   },
+   "sun_face": {
+    "regions_better_beyond_noise": 0,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0005
+   }
+  }
+ },
+ "keep": []
+}
