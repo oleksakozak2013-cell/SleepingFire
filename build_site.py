@@ -547,10 +547,10 @@ def texts(st):
 CSS = """
 :root{--bg:#F3F1EC;--card:#FBFAF7;--ink:#17191C;--mute:#5C6168;--line:#D6D2C9;--accent:#B5400F;--btn:#17191C;--btnt:#F3F1EC;--accent2:#c92a2a;
  --sea:#c9d6dd;--land:#efece5;--border:#9a958c;--nav:#F3F1ECee}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#F07A3A;--bg:#121417;--card:#191C20;--ink:#ECEAE5;--mute:#9AA0A8;
- --line:#2C3036;--sea:#18232a;--land:#22262b;--border:#5a5f66;--nav:#121417ee;--btn:#ECEAE5;--btnt:#121417}}
-:root[data-theme="dark"]{--accent:#F07A3A;--bg:#121417;--card:#191C20;--ink:#ECEAE5;--mute:#9AA0A8;--line:#2C3036;--sea:#18232a;--land:#22262b;
- --border:#5a5f66;--nav:#121417ee;--btn:#ECEAE5;--btnt:#121417}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#F07A3A;--bg:#070A12;--card:#0E1320;--ink:#ECEAE5;--mute:#9AA0A8;
+ --line:#2C3036;--sea:#18232a;--land:#22262b;--border:#5a5f66;--nav:#070A12ee;--btn:#ECEAE5;--btnt:#070A12}}
+:root[data-theme="dark"]{--accent:#F07A3A;--bg:#070A12;--card:#0E1320;--ink:#ECEAE5;--mute:#9AA0A8;--line:#2C3036;--sea:#18232a;--land:#22262b;
+ --border:#5a5f66;--nav:#070A12ee;--btn:#ECEAE5;--btnt:#070A12}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--accent)}
@@ -607,7 +607,7 @@ FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidd
          '<path d="M26.5 11.8h2.6l-2.6 2.9h2.6" fill="none" stroke="#e8590c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg>')
 
 COMMON_JS = r"""
-const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'live',v16:2,
+const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'dark',start:'live',v16:2,
   zones:true,sleeping:true,quick:true,no_strike:false,flash:false,active:false,storm:true,caught:true,untested:true,min:2};
 function S(){let s={};try{s=JSON.parse(localStorage.getItem('sf_settings')||'{}')}catch(e){}if(!s.v16)delete s.start;if((s.v16||0)<2)delete s.untested;return Object.assign({},DEF,s)}
 function save(s){try{localStorage.setItem('sf_settings',JSON.stringify(s))}catch(e){}}
@@ -670,28 +670,166 @@ def _page(name, title, body, extra_head="", scripts=""):
 {body}{scripts}</body></html>"""
 
 
+# Home as a "control centre" (Olexa 20.11: futuristic, animated): a dark first screen with the Americas,
+# where today's real flashes (site/flashes.json) strike one after another and the live risk zones glow.
+HOME_TX = {
+    "en": dict(hud_f="lightning flashes, last 24 h", hud_z="risk zones now", hud_c="fires caught live",
+               hud_live="LIVE · GOES-18/19 · 24 h to {t} UTC", an1="Strike", an2="Smoulders in the roots",
+               an3="Flares up days later", an_t="What we are looking for"),
+    "uk": dict(hud_f="спалахів блискавки за добу", hud_z="зон ризику зараз", hud_c="пожеж упіймано наживо",
+               hud_live="НАЖИВО · GOES-18/19 · доба до {t} UTC", an1="Удар", an2="Тліє в коренях",
+               an3="Спалах через кілька днів", an_t="Що ми шукаємо"),
+}
+
+
+def americas():
+    """Coarse outline of the Americas for the home canvas: 0.1 deg points, a point kept only if it is
+    at least 0.3 deg from the previous one, packed with pack() (step 100). Small islands drop out."""
+    land = []
+    for f in json.load(open("data/ne_50m_admin_0_countries.geojson", encoding="utf-8"))["features"]:
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            xs = [p[0] for p in poly[0]]; ys = [p[1] for p in poly[0]]
+            if min(xs) < -170 or max(xs) > -10 or min(ys) < -60:
+                continue
+            r = []
+            for x, y in poly[0]:
+                if not r or abs(x - r[-1][0]) + abs(y - r[-1][1]) >= 0.3:
+                    r.append([round(x, 1), round(y, 1)])
+            if len(r) >= 6:
+                land.append(pack(r))
+    return land
+
+
+def home_data(st):
+    """Data for the home canvas: up to 700 of today's flashes over land, centres of live zones, counters."""
+    fl = land_flashes()
+    step = max(1, len(fl) // 700)
+    zl = load("zones_live.json") or {}
+    cz = []
+    for f in zl.get("features", []):
+        g = f["geometry"]
+        ring = (g["coordinates"][0][0] if g["type"] == "MultiPolygon" else g["coordinates"][0])
+        cz.append([round(sum(p[1] for p in ring) / len(ring), 2), round(sum(p[0] for p in ring) / len(ring), 2),
+                   f["properties"].get("level", 1)])
+    lv = st.get("live", {})
+    return dict(land=americas(), fl=[[round(a, 2), round(b, 2)] for a, b in fl[::step][:700]], zones=cz,
+                n=[lv.get("flashes", 0), len(cz), st.get("caught", {}).get("n", 0)],
+                t=(lv.get("window_end") or "")[:16].replace("T", " "))
+
+
+HOME_CSS = """
+.hud{position:relative;min-height:calc(100svh - 57px);overflow:hidden;background:#070A12;color:#E8EDF5;
+ background-image:linear-gradient(rgba(79,209,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(79,209,255,.07) 1px,transparent 1px);
+ background-size:32px 32px;display:flex;align-items:flex-end}
+.hud canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,18,0) 35%,rgba(7,10,18,.92) 82%)}
+.hud-in{position:relative;z-index:1;padding:24px 16px 28px;max-width:760px;margin:0 auto;width:100%}
+.hud h1{color:#fff}.hud h1 em{color:#FF7A1A;font-style:normal;text-shadow:0 0 24px rgba(255,122,26,.55)}
+.hud .lead,.hud .kicker{color:#AEB8C7}
+.hud .btn{background:#FF7A1A;color:#070A12;box-shadow:0 0 24px rgba(255,122,26,.35)}
+.hud .btn.ghost{background:transparent;color:#E8EDF5;border:1px solid rgba(79,209,255,.45);box-shadow:none}
+.ctr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 10px}
+.ctr div{border:1px solid rgba(79,209,255,.25);background:rgba(7,10,18,.6);padding:10px;border-radius:6px;min-width:0}
+.ctr b{display:block;font:500 clamp(18px,5.4vw,28px)/1.15 "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#4FD1FF;
+ font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(79,209,255,.5);overflow-wrap:anywhere}
+.ctr div:nth-child(2) b{color:#FF7A1A;text-shadow:0 0 14px rgba(255,122,26,.5)}
+.ctr span{display:block;font-size:12.5px;line-height:1.3;color:#AEB8C7;margin-top:4px}
+.hud-live{font:12px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:#7F8B9C;letter-spacing:.04em;margin:0}
+.hud-live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF7A1A;margin-right:8px;
+ box-shadow:0 0 8px #FF7A1A;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.anim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px;padding:0;list-style:none}
+.anim li{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;line-height:1.3;color:var(--mute);background:var(--card)}
+.anim svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.an-bolt{stroke:#4FD1FF;stroke-dasharray:60;animation:strike 3s infinite}
+@keyframes strike{0%,8%{stroke-dashoffset:60;opacity:1}18%{stroke-dashoffset:0;opacity:1}30%,100%{stroke-dashoffset:0;opacity:0}}
+.an-hit{fill:#4FD1FF;opacity:0;animation:hit 3s infinite}@keyframes hit{18%{opacity:.9}40%,100%{opacity:0}}
+.an-ember{fill:#FF7A1A;animation:ember 2.4s ease-in-out infinite}.an-ember:nth-of-type(2){animation-delay:.8s}.an-ember:nth-of-type(3){animation-delay:1.6s}
+@keyframes ember{0%,100%{opacity:.25}50%{opacity:1}}
+.an-fire{transform-origin:50px 52px;animation:flare 3s infinite}
+@keyframes flare{0%,30%{transform:scale(0);opacity:0}45%{transform:scale(1.1);opacity:1}55%,100%{transform:scale(1);opacity:1}}
+.an-day{font:600 11px "IBM Plex Mono",monospace;fill:var(--mute)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}
+ .hud-live:before,.an-bolt,.an-hit,.an-ember,.an-fire{animation:none}.an-bolt,.an-ember{opacity:1}.an-fire{transform:none;opacity:1}}
+"""
+
+HOME_ANIM = """<h2 data-t="an_t"></h2><ul class="anim">
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="62" width="100" height="18" fill="#3a2a1e"/><path d="M50 62V44" stroke="#6b4a2f" stroke-width="4"/>
+<circle cx="50" cy="36" r="14" fill="#2f6b3a"/><path class="an-bolt" d="M70 2 58 20h8L54 40" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle class="an-hit" cx="54" cy="40" r="9"/></svg><span data-t="an1"></span></li>
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="30" width="100" height="50" fill="#3a2a1e"/><rect y="30" width="100" height="4" fill="#5a4330"/>
+<path d="M50 30v14M50 40l-14 14M50 42l12 16M50 48l-4 18" stroke="#6b4a2f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle class="an-ember" cx="38" cy="52" r="3.5"/><circle class="an-ember" cx="60" cy="56" r="3"/><circle class="an-ember" cx="47" cy="64" r="3.5"/>
+<path d="M50 30V16" stroke="#555" stroke-width="4"/><text class="an-day" x="6" y="18">0 h → 72 h</text></svg><span data-t="an2"></span></li>
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="62" width="100" height="18" fill="#3a2a1e"/><path d="M50 62V44" stroke="#6b4a2f" stroke-width="4"/>
+<g class="an-fire"><path d="M50 14c3 9 13 13 13 26a13 13 0 0 1-26 0c0-7 4-11 6-16 3 2 5 6 5 10 3-6 3-12 2-20z" fill="#FF7A1A"/>
+<path d="M50 34c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 1 2 3 2 4 1-3 1-5 1-8z" fill="#ffd43b"/></g>
+<text class="an-day" x="6" y="12">+3 d</text></svg><span data-t="an3"></span></li></ul>"""
+
+HOME_JS = r"""
+(function(){
+const cv=document.getElementById('hc'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const L=HD.land.map(unpack),K=Math.cos(20*Math.PI/180);let W,H,s,ox,oy,bg,live=[],qi=0;
+document.querySelectorAll('.ctr b').forEach((b,i)=>{b.dataset.v=HD.n[i]});
+const fmt=v=>Math.round(v).toLocaleString(ST.lang==='uk'?'uk-UA':'en-US');
+const P=(lat,lon)=>[ox+(lon+170)*K*s,oy+(72-lat)*s];
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;
+ cx.setTransform(d,0,0,d,0,0);const top=H*.04,hh=H*(W<700?.62:.9);s=Math.min((W-24)/(140*K),hh/128);
+ ox=(W-140*K*s)/2;oy=top;bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='rgba(79,209,255,.06)';g.strokeStyle='rgba(79,209,255,.42)';g.lineWidth=.8;
+ for(const r of L){g.beginPath();r.forEach(([x,y],i)=>{const[p,q]=P(y,x);i?g.lineTo(p,q):g.moveTo(p,q)});g.closePath();g.fill();g.stroke()}
+ g.fillStyle='rgba(79,209,255,.18)';for(const[a,b]of HD.fl){const[p,q]=P(a,b);g.fillRect(p-.6,q-.6,1.2,1.2)}}
+function frame(t){cx.clearRect(0,0,W,H);cx.drawImage(bg,0,0,W,H);
+ for(const[a,b,lv]of HD.zones){const[p,q]=P(a,b),r=5+lv*2+Math.sin(t/500+a)*2;const g=cx.createRadialGradient(p,q,0,p,q,r*3);
+  g.addColorStop(0,'rgba(255,122,26,.9)');g.addColorStop(1,'rgba(255,122,26,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p,q,r*3,0,7);cx.fill()}
+ if(HD.fl.length&&(!live.length||t-live[live.length-1].t>90)){const f=HD.fl[qi++%HD.fl.length];live.push({p:P(f[0],f[1]),t})}
+ live=live.filter(o=>t-o.t<1400);
+ for(const o of live){const k=(t-o.t)/1400,[p,q]=o.p;cx.strokeStyle=`rgba(79,209,255,${1-k})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(p,q,3+k*22,0,7);cx.stroke();
+  if(k<.15){cx.fillStyle='#fff';cx.shadowColor='#4FD1FF';cx.shadowBlur=14;cx.beginPath();cx.arc(p,q,2.6,0,7);cx.fill();cx.shadowBlur=0}}
+ if(!RM)requestAnimationFrame(frame)}
+size();addEventListener('resize',()=>{size();if(RM)frame(0)});
+if(RM){frame(0);document.querySelectorAll('.ctr b').forEach(b=>b.textContent=fmt(+b.dataset.v))}
+else{requestAnimationFrame(frame);const t0=performance.now();(function up(t){const k=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-k,3);
+ document.querySelectorAll('.ctr b').forEach(b=>b.textContent=fmt(+b.dataset.v*e));if(k<1)requestAnimationFrame(up)})(t0)}
+const io='IntersectionObserver'in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.rv').forEach(e=>io?io.observe(e):e.classList.add('in'));
+})();
+"""
+
+
 def home(st):
     d = st["demo"]
-    body = """<main class="wrap">
+    hd = home_data(st)
+    for lang in ("en", "uk"):
+        TX[lang].update({k: v.format(t=hd["t"]) for k, v in HOME_TX[lang].items()})
+    body = """<section class="hud"><canvas id="hc" aria-hidden="true"></canvas><div class="hud-in">
 <p class="kicker" data-t="kicker"></p>
 <h1 data-t="hero_t"></h1><p class="lead" data-t="hero_s"></p>
-<a class="btn" href="map.html" data-t="cta_map"></a><a class="btn ghost" href="about.html" data-t="cta_how"></a>
+<div class="ctr"><div><b>0</b><span data-t="hud_f"></span></div><div><b>0</b><span data-t="hud_z"></span></div><div><b>0</b><span data-t="hud_c"></span></div></div>
+<p class="hud-live" data-t="hud_live"></p>
+<a class="btn" href="map.html" data-t="cta_map"></a><a class="btn ghost" href="about.html" data-t="cta_how"></a></div></section>
+<main class="wrap"><section class="rv">
 <h2 data-t="proof_t"></h2><p data-t="proof"></p>
 <div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
-<div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div>
-<h2 data-t="who_t"></h2><div class="who">
+<div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div></section>
+<section class="rv">""" + HOME_ANIM + """</section>
+<section class="rv"><h2 data-t="who_t"></h2><div class="who">
 <div><h3 data-t="who1t"></h3><p data-t="who1"></p></div><div><h3 data-t="who2t"></h3><p data-t="who2"></p></div>
-<div><h3 data-t="who3t"></h3><p data-t="who3"></p></div></div>
-<h2 data-t="scen_t"></h2><p data-t="scen"></p>
-<h2 data-t="how_t"></h2><ol class="how">
+<div><h3 data-t="who3t"></h3><p data-t="who3"></p></div></div></section>
+<section class="rv"><h2 data-t="scen_t"></h2><p data-t="scen"></p></section>
+<section class="rv"><h2 data-t="how_t"></h2><ol class="how">
 <li><div><b data-t="s1t"></b><span data-t="s1"></span></div></li>
 <li><div><b data-t="s2t"></b><span data-t="s2"></span></div></li>
-<li><div><b data-t="s3t"></b><span data-t="s3"></span></div></li></ol>
-<h2 data-t="why_t"></h2><p data-t="why_body"></p>
-<h2 data-t="not_t"></h2><p data-t="not_"></p>
-<h2 data-t="lv_t"></h2><p><a href="map.html#ds=live" style="color:inherit" data-t="lv"></a></p>
-<p><a class="btn" href="map.html" data-t="cta_map"></a></p></main><footer data-t="foot"></footer>"""
-    return page("index", "Sleeping Fire", body)
+<li><div><b data-t="s3t"></b><span data-t="s3"></span></div></li></ol></section>
+<section class="rv"><h2 data-t="why_t"></h2><p data-t="why_body"></p></section>
+<section class="rv"><h2 data-t="not_t"></h2><p data-t="not_"></p></section>
+<section class="rv"><h2 data-t="lv_t"></h2><p><a href="map.html#ds=live" style="color:inherit" data-t="lv"></a></p>
+<p><a class="btn" href="map.html" data-t="cta_map"></a></p></section></main><footer data-t="foot"></footer>"""
+    scripts = ("<script>function unpack(a){const k=a[0]/1000,o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x*k,y*k])}return o}"
+               f"const HD={json.dumps(hd, separators=(',', ':'))};{HOME_JS}</script>")
+    return page("index", "Sleeping Fire", body, f"<style>{HOME_CSS}</style>", scripts)
 
 
 def jury_fig(name, cap_key, width=1200, max_kb=150):
