@@ -1,0 +1,40 @@
+{
+ "n_boot": 200,
+ "rule": ">=3 of 4 regions with paired 95% diff interval above 0",
+ "verdict": {
+  "fire": {
+   "boosting": {
+    "regions_better_beyond_noise": 0,
+    "regions": 4,
+    "replaces_logistic": false
+   },
+   "neural": {
+    "regions_better_beyond_noise": 0,
+    "regions": 4,
+    "replaces_logistic": false
+   },
+   "rule": {
+    "regions_better_beyond_noise": 0,
+    "regions": 4,
+    "replaces_logistic": false
+   }
+  },
+  "holdover": {
+   "boosting": {
+    "regions_better_beyond_noise": 0,
+    "regions": 4,
+    "replaces_logistic": false
+   },
+   "neural": {
+    "regions_better_beyond_noise": 1,
+    "regions": 4,
+    "replaces_logistic": false
+   },
+   "rule": {
+    "regions_better_beyond_noise": 0,
+    "regions": 4,
+    "replaces_logistic": false
+   }
+  }
+ }
+}
