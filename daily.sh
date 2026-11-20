@@ -8,6 +8,7 @@ cd /c/Home/Oleksa/contra/sleeping-fire || exit 1
 python get_firms.py > daily_firms.log 2>&1 || echo "FIRMS не вдалося (лишаю вчорашні)"
 python predict.py > daily_predict.log 2>&1 || { echo "ПОМИЛКА predict"; tail -5 daily_predict.log; exit 2; }
 python zones.py --live > daily_zones.log 2>&1 || { echo "ПОМИЛКА zones"; tail -5 daily_zones.log; exit 3; }
+python kb_build.py > daily_kb.log 2>&1 || echo "kb_build не вдалося (лишаю вчорашню базу знань)"
 python build_site.py > daily_build.log 2>&1 || { echo "ПОМИЛКА build_site"; tail -5 daily_build.log; exit 4; }
 # check_all: компіляція всіх .py + test_predict + test_site_numbers (числа сайту = stats.json/calibration.json)
 python check_all.py > daily_check.log 2>&1 || { echo "ПОМИЛКА check_all — сайт НЕ викладаю"; tail -6 daily_check.log; exit 5; }
