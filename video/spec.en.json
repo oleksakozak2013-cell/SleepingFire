@@ -1,0 +1,91 @@
+{
+ "name": "sf_en",
+ "lang": "en",
+ "html": "scene.html",
+ "voice": "en-US-AndrewNeural",
+ "rate": "+0%",
+ "w": 1280,
+ "h": 720,
+ "fps": 24,
+ "crf": 27,
+ "scenes": [
+  {
+   "say": "Lightning hits a tree on a dry hillside.",
+   "min": 3.2,
+   "sfx": [
+    [
+     "kick",
+     1.0
+    ],
+    [
+     "whoosh",
+     0.9
+    ]
+   ]
+  },
+  {
+   "say": "Most strikes start nothing. But some push the fire down into the roots.",
+   "min": 1.5
+  },
+  {
+   "say": "There it smoulders, hidden: no flames, no smoke.",
+   "min": 1.5
+  },
+  {
+   "say": "Days pass. The storm is gone, and so are the people watching it.",
+   "min": 4.5
+  },
+  {
+   "say": "Then the wind dries the ground, and the fire wakes up.",
+   "min": 4.2,
+   "sfx": [
+    [
+     "whoosh",
+     1.4
+    ]
+   ]
+  },
+  {
+   "say": "In the western US, 326 of 1,233 lightning fires slept first. Half of them slept longer than 67 hours.",
+   "min": 1.5
+  },
+  {
+   "say": "After a storm, Sleeping Fire ranks every square of land the lightning hit.",
+   "min": 4.2,
+   "sfx": [
+    [
+     "tap",
+     0.25
+    ],
+    [
+     "tap",
+     0.6
+    ],
+    [
+     "tap",
+     0.95
+    ]
+   ]
+  },
+  {
+   "say": "Check these first. On a real storm, one fifth of the land held 77 percent of the sleeping fires.",
+   "min": 1.5,
+   "sfx": [
+    [
+     "ding",
+     0.8
+    ]
+   ]
+  },
+  {
+   "say": "Sleeping Fire. Find the fire before it wakes up.",
+   "min": 4,
+   "sfx": [
+    [
+     "chime",
+     0.4
+    ]
+   ]
+  }
+ ]
+}

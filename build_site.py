@@ -675,10 +675,12 @@ def _page(name, title, body, extra_head="", scripts=""):
 HOME_TX = {
     "en": dict(hud_f="lightning flashes, last 24 h", hud_z="risk zones now", hud_c="fires caught live",
                hud_live="LIVE · GOES-18/19 · 24 h to {t} UTC", an1="Strike", an2="Smoulders in the roots",
-               an3="Flares up days later", an_t="What we are looking for"),
+               an3="Flares up days later", an_t="What we are looking for",
+               vid_t="How a fire sleeps — in 50 seconds", vid_s="Lightning, roots, days of waiting, the flare-up — and the map that says where to check first."),
     "uk": dict(hud_f="спалахів блискавки за добу", hud_z="зон ризику зараз", hud_c="пожеж упіймано наживо",
                hud_live="НАЖИВО · GOES-18/19 · доба до {t} UTC", an1="Удар", an2="Тліє в коренях",
-               an3="Спалах через кілька днів", an_t="Що ми шукаємо"),
+               an3="Спалах через кілька днів", an_t="Що ми шукаємо",
+               vid_t="Як вогонь спить — за 50 секунд", vid_s="Блискавка, коріння, доби очікування, спалах — і мапа, що каже, де перевірити першими."),
 }
 
 
@@ -740,6 +742,8 @@ HOME_CSS = """
  box-shadow:0 0 8px #FF7A1A;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.25}}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.sfv{width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line);background:#070A12;display:block}
+html[lang="uk"] .sfv.v-en{display:none}html:not([lang="uk"]) .sfv.v-uk{display:none}
 .anim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px;padding:0;list-style:none}
 .anim li{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;line-height:1.3;color:var(--mute);background:var(--card)}
 .anim svg{width:100%;height:auto;display:block;margin-bottom:6px}
@@ -799,6 +803,17 @@ document.querySelectorAll('.rv').forEach(e=>io?io.observe(e):e.classList.add('in
 """
 
 
+def home_video():
+    """Explainer video block (video/make.sh renders site/web/media/sf_<lang>.mp4). Both languages are in the page,
+    CSS shows the one matching <html lang>; preload=none, so only the one pressed is downloaded. No files -> no block."""
+    if not os.path.exists(os.path.join("site", "web", "media", "sf_en.mp4")):
+        return ""
+    vids = "".join(
+        f'<video class="sfv v-{l}" controls preload="none" playsinline poster="media/sf_{l}.jpg"><source src="media/sf_{l}.mp4" type="video/mp4"></video>'
+        for l in ("en", "uk") if os.path.exists(os.path.join("site", "web", "media", f"sf_{l}.mp4")))
+    return f'<section class="rv"><h2 data-t="vid_t"></h2><p data-t="vid_s"></p>{vids}</section>\n'
+
+
 def home(st):
     d = st["demo"]
     hd = home_data(st)
@@ -814,7 +829,7 @@ def home(st):
 <h2 data-t="proof_t"></h2><p data-t="proof"></p>
 <div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
 <div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div></section>
-<section class="rv">""" + HOME_ANIM + """</section>
+""" + home_video() + """<section class="rv">""" + HOME_ANIM + """</section>
 <section class="rv"><h2 data-t="who_t"></h2><div class="who">
 <div><h3 data-t="who1t"></h3><p data-t="who1"></p></div><div><h3 data-t="who2t"></h3><p data-t="who2"></p></div>
 <div><h3 data-t="who3t"></h3><p data-t="who3"></p></div></div></section>

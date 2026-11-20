@@ -1,0 +1,310 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Sleeping Fire explainer</title>
+<style>html,body{margin:0;background:#070A12;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// Sleeping Fire explainer scene. Everything is a pure function of time t (seconds):
+// render.js calls window.renderAt(t) for every frame, so the video is frame-exact.
+// "3D" is drawn by hand: a terrain block (top surface + cut front face showing soil and roots)
+// projected through a simple perspective camera — no libraries.
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const W = cv.width = innerWidth, H = cv.height = innerHeight, S = H / 720;
+const LANG = window.LANG || "en";
+const TX = {
+  en: { day: "DAY", hidden: "SMOULDERING · NO FLAMES · NO SMOKE", check: "CHECK FIRST", fires: "lightning fires",
+        slept: "slept first", median: "half slept longer than", land: "of the land", caught: "of sleeping fires",
+        tag: "Find the fire before it wakes up.", src: "western US · fire databases + GOES lightning satellites · sleeping = found > 24 h after a strike" },
+  uk: { day: "ДОБА", hidden: "ТЛІЄ · БЕЗ ПОЛУМ'Я · БЕЗ ДИМУ", check: "ПЕРЕВІР ПЕРШИМИ", fires: "пожеж від блискавки",
+        slept: "спершу спали", median: "половина спала довше за", land: "землі", caught: "сплячих пожеж",
+        tag: "Знайди вогонь, поки він спить.", src: "захід США · бази пожеж + супутники блискавок GOES · спляча = знайдена > 24 год після удару" },
+}[LANG];
+const FIRE = "#FF7A1A", BOLT = "#4FD1FF", INK = "#ECEAE5", MUTE = "#9AA0A8";
+const TIM = window.TIMING || [{ start: 0, dur: 60, say: "" }];
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rnd(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function scene(t) { let i = 0; while (i < TIM.length - 1 && t >= TIM[i + 1].start) i++; return i; }
+
+// Terrain: x,z in [-2,2], y up.
+const hgt = (x, z) => 0.28 * Math.sin(x * 1.3 + 0.4) * Math.cos(z * 1.1) + 0.12 * Math.sin(x * 2.7 + z * 1.9 + 1) + 0.1 * z * 0.3;
+const TREE = { x: -0.2, z: 1.82 };
+const BOTTOM = -1.3;
+
+// Camera keyframes per scene: yaw, pitch, distance, look-at height, look-at x.
+const KEYS = [
+  [-0.55, 0.38, 7.2, 0.3, 0], [-0.25, 0.24, 5.4, -0.3, -0.2], [-0.15, 0.2, 5.2, -0.45, -0.35],
+  [-0.35, 0.3, 6.0, 0.0, 0], [-0.2, 0.28, 5.2, 0.1, 0], [-0.45, 0.42, 7.4, 0.1, 0],
+  [-0.1, 1.05, 7.6, 0.0, 0], [0.0, 1.2, 7.0, 0.0, 0], [0.0, 1.2, 9.0, 0.0, 0]];
+let CAM;
+function camera(t) {
+  const i = scene(t), a = KEYS[Math.max(0, i - 1)], b = KEYS[Math.min(i, KEYS.length - 1)];
+  const k = ease((t - TIM[i].start) / 1.6);
+  const v = a.map((x, j) => lerp(x, b[j], i ? k : 1));
+  v[0] += 0.06 * Math.sin(t * 0.25);
+  CAM = { yaw: v[0], pitch: v[1], dist: v[2], ty: v[3], tx: v[4] };
+}
+function P(x, y, z) {
+  x -= CAM.tx; y -= CAM.ty;
+  const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
+  let X = x * cy - z * sy, Z = x * sy + z * cy;
+  const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  const Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+  const d = CAM.dist - Z, f = 720 * S / d;
+  return [W / 2 + X * f, H * 0.52 - Y * f, d];
+}
+function poly(pts, fill, stroke, lw) {
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); }
+}
+function line(pts, color, lw, glow) {
+  g.save(); g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
+  if (glow) { g.shadowColor = color; g.shadowBlur = glow; }
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore();
+}
+function dot(p, r, color, glow) {
+  g.save(); g.fillStyle = color; if (glow) { g.shadowColor = color; g.shadowBlur = glow; }
+  g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); g.restore();
+}
+function text(s, x, y, size, color, align, weight, spacing) {
+  g.save(); g.font = (weight || 600) + " " + size * S + "px 'Segoe UI', Arial, sans-serif"; g.fillStyle = color;
+  g.textAlign = align || "left"; g.textBaseline = "middle";
+  if (spacing) g.letterSpacing = spacing + "px";
+  g.fillText(s, x, y); g.restore();
+}
+
+// Roots: polylines in the front face plane (z = 2), from the trunk foot downwards.
+const ROOTS = [];
+for (let r = 0; r < 7; r++) {
+  const pts = []; let x = TREE.x, y = hgt(TREE.x, 2) - 0.02, ang = -Math.PI / 2 + (r - 3) * 0.42;
+  for (let s = 0; s < 9; s++) {
+    pts.push([x, y]); ang += (rnd(r * 13 + s) - 0.5) * 0.5;
+    x += Math.cos(ang) * 0.11; y += Math.sin(ang) * 0.08 - 0.012;
+  }
+  ROOTS.push(pts);
+}
+// The "escape" root that carries the fire sideways and up to the surface (scene 4).
+const ESC = { x: 0.95 };
+
+// Risk cells for the map scenes: 10x10 over the top surface.
+const N = 10, CELLS = [];
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  const cx = -2 + (i + 0.5) * 0.4, cz = -2 + (j + 0.5) * 0.4;
+  const near = Math.exp(-((cx + 0.7) ** 2 + (cz - 0.6) ** 2) / 0.8) + 0.8 * Math.exp(-((cx - 1.1) ** 2 + (cz + 0.9) ** 2) / 0.5);
+  CELLS.push({ i, j, cx, cz, r: near * 0.8 + rnd(i * 31 + j) * 0.35 });
+}
+const ORDER = CELLS.slice().sort((a, b) => b.r - a.r);
+ORDER.forEach((c, k) => c.rank = k / CELLS.length);
+
+function bolt(seed, x0, y0, x1, y1, a) {
+  const pts = []; const n = 14;
+  for (let k = 0; k <= n; k++) {
+    const u = k / n, j = k && k < n ? (rnd(seed + k) - 0.5) * 0.35 : 0;
+    pts.push(P(lerp(x0, x1, u) + j, lerp(y0, y1, u), 1.8));
+  }
+  g.globalAlpha = a; line(pts, "#E8FBFF", 3 * S, 30 * S); line(pts, BOLT, 7 * S, 50 * S); g.globalAlpha = 1;
+}
+
+window.build = () => {};
+window.renderAt = (t) => {
+  camera(t);
+  const i = scene(t), u = t - TIM[i].start;
+  // Sky: day/night cycles while "days pass" (scene 3).
+  let sky = 0;
+  if (i === 3) sky = 0.5 - 0.5 * Math.cos(Math.min(u, TIM[3].dur) / TIM[3].dur * Math.PI * 2 * 3);
+  const top = `rgb(${lerp(7, 40, sky)},${lerp(10, 62, sky)},${lerp(18, 104, sky)})`;
+  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, top); grd.addColorStop(1, "#070A12");
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  // HUD grid.
+  g.strokeStyle = "rgba(79,209,255,0.06)"; g.lineWidth = 1;
+  for (let x = 0; x < W; x += 48 * S) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y < H; y += 48 * S) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+
+  const mapMode = i >= 6, endCard = i >= 8;
+  const blockAlpha = endCard ? 1 - ease(u / 0.8) : 1;
+  g.globalAlpha = blockAlpha;
+
+  // Front cut face: soil layers below the terrain profile at z = 2.
+  const prof = []; for (let k = 0; k <= 40; k++) { const x = -2 + k * 0.1; prof.push([x, hgt(x, 2)]); }
+  const band = (d0, d1, col) => {
+    const a = prof.map(([x, y]) => P(x, Math.max(BOTTOM, y - d0), 2)), b = prof.map(([x, y]) => P(x, Math.max(BOTTOM, y - d1), 2)).reverse();
+    poly(a.concat(b), col);
+  };
+  // Top surface: wireframe grid, shaded by height.
+  for (let a = 0; a < 20; a++) for (let b = 0; b < 20; b++) {
+    const x0 = -2 + a * 0.2, z0 = -2 + b * 0.2, x1 = x0 + 0.2, z1 = z0 + 0.2;
+    const q = [P(x0, hgt(x0, z0), z0), P(x1, hgt(x1, z0), z0), P(x1, hgt(x1, z1), z1), P(x0, hgt(x0, z1), z1)];
+    const lum = 0.5 + hgt(x0 + 0.1, z0 + 0.1) * 0.9;
+    poly(q, `rgba(${lerp(30, 70, lum) | 0},${lerp(42, 70, lum) | 0},${lerp(30, 40, lum) | 0},1)`, "rgba(79,209,255,0.16)", 1);
+  }
+  // Side face (x = 2) for depth.
+  const side = []; for (let k = 0; k <= 20; k++) { const z = -2 + k * 0.2; side.push(P(2, hgt(2, z), z)); }
+  poly(side.concat([P(2, BOTTOM, 2), P(2, BOTTOM, -2)]), "#1a120c", "rgba(255,122,26,0.15)", 1);
+  band(0, 0.14, "#3a2a1c"); band(0.14, 0.6, "#2a1d13"); band(0.6, 3, "#1c1712");
+  poly(prof.map(([x, y]) => P(x, y, 2)).concat([P(2, BOTTOM, 2), P(-2, BOTTOM, 2)]), null, "rgba(255,122,26,0.35)", 1.2 * S);
+
+  // Risk cells (map scenes).
+  if (mapMode) {
+    const reveal = i === 6 ? ease(u / 2.2) : 1;
+    CELLS.forEach((c) => {
+      if (c.rank > reveal) return;
+      const x0 = c.cx - 0.19, x1 = c.cx + 0.19, z0 = c.cz - 0.19, z1 = c.cz + 0.19, e = 0.02;
+      const q = [P(x0, hgt(x0, z0) + e, z0), P(x1, hgt(x1, z0) + e, z0), P(x1, hgt(x1, z1) + e, z1), P(x0, hgt(x0, z1) + e, z1)];
+      const col = c.rank < 0.08 ? "220,40,40" : c.rank < 0.2 ? "255,122,26" : c.rank < 0.45 ? "250,200,60" : "79,209,255";
+      const al = c.rank < 0.2 ? 0.75 : c.rank < 0.45 ? 0.45 : 0.14;
+      poly(q, `rgba(${col},${al})`, `rgba(${col},0.9)`, 1);
+    });
+    if (i >= 7) {
+      const pulse = 0.5 + 0.5 * Math.sin(u * 5);
+      ORDER.slice(0, 20).forEach((c) => {
+        const x0 = c.cx - 0.2, x1 = c.cx + 0.2, z0 = c.cz - 0.2, z1 = c.cz + 0.2, e = 0.03;
+        const q = [P(x0, hgt(x0, z0) + e, z0), P(x1, hgt(x1, z0) + e, z0), P(x1, hgt(x1, z1) + e, z1), P(x0, hgt(x0, z1) + e, z1)];
+        g.save(); g.shadowColor = FIRE; g.shadowBlur = 18 * S * pulse; poly(q, null, "#FFD8A8", 2 * S); g.restore();
+      });
+      const c = ORDER[0], p = P(c.cx, hgt(c.cx, c.cz) + 0.05, c.cz), k = ease(u / 0.6);
+      g.globalAlpha = k * blockAlpha;
+      line([p, [p[0] + 60 * S, p[1] - 70 * S], [p[0] + 260 * S, p[1] - 70 * S]], "#FFD8A8", 2 * S, 10 * S);
+      text(TX.check, p[0] + 70 * S, p[1] - 92 * S, 26, "#FFD8A8", "left", 800, 3);
+      g.globalAlpha = blockAlpha;
+    }
+  }
+
+  // Tree.
+  const tb = P(TREE.x, hgt(TREE.x, TREE.z), TREE.z), tt = P(TREE.x, hgt(TREE.x, TREE.z) + 0.9, TREE.z);
+  const burnt = i >= 1 && i < 6 ? 1 : 0;
+  if (!mapMode) {
+    line([tb, tt], burnt ? "#3b2a20" : "#6b4a30", 9 * S);
+    for (let k = 0; k < 6; k++) {
+      const h = 0.35 + k * 0.1, sgn = k % 2 ? 1 : -1;
+      const a = P(TREE.x, hgt(TREE.x, TREE.z) + h, TREE.z), b = P(TREE.x + sgn * (0.35 - k * 0.04), hgt(TREE.x, TREE.z) + h + 0.18, TREE.z);
+      line([a, b], burnt ? "#3b2a20" : "#6b4a30", 4 * S);
+      if (!burnt) dot(b, 22 * S, "rgba(70,120,60,0.85)");
+    }
+  }
+
+  // Roots on the cut face; glow travels down them from scene 1 on.
+  const rootHeat = i === 1 ? ease(u / TIM[1].dur) : i >= 2 && i < 6 ? 1 : 0;
+  ROOTS.forEach((pts, r) => {
+    const sp = pts.map(([x, y]) => P(x, y, 2.001));
+    line(sp, "#7a5a3c", 3 * S);
+    if (rootHeat > 0) {
+      const n = Math.max(2, Math.ceil(sp.length * rootHeat));
+      const pulse = 0.65 + 0.35 * Math.sin(t * 3 + r);
+      g.globalAlpha = blockAlpha * pulse; line(sp.slice(0, n), FIRE, 3.5 * S, 22 * S); g.globalAlpha = blockAlpha;
+      for (let k = 0; k < n; k++) if (rnd(r * 7 + k) > 0.55) dot(sp[k], (2 + 2 * Math.sin(t * 4 + k)) * S + 1.5 * S, "#FFB066", 14 * S);
+    }
+  });
+  // Escape root: in scene 4 the glow crawls sideways and up to the surface, where it flares.
+  if (i >= 4 && i < 6) {
+    const k = i === 4 ? ease(u / 1.8) : 1;
+    const y0 = hgt(TREE.x, 2) - 0.35, y1 = hgt(ESC.x, 2);
+    const pts = []; for (let s = 0; s <= 20 * k; s++) { const v = s / 20; pts.push(P(lerp(TREE.x, ESC.x, v), lerp(y0, y1, v * v), 2.002)); }
+    if (pts.length > 1) line(pts, FIRE, 4 * S, 26 * S);
+  }
+  g.globalAlpha = 1;
+
+  // Labels on the hidden fire.
+  if (i === 2) {
+    const k = ease(u / 0.7), p = P(TREE.x + 0.1, hgt(TREE.x, 2) - 0.5, 2);
+    g.globalAlpha = k; text(TX.hidden, p[0] - 136 * S, p[1], 22, "#FFB066", "right", 800, 2);
+    line([[p[0] - 20 * S, p[1]], [p[0] - 128 * S, p[1]]], "#FFB066", 1.5 * S); g.globalAlpha = 1;
+  }
+  // Days counter.
+  if (i === 3) {
+    const d = Math.min(3, 1 + Math.floor(u / TIM[3].dur * 3));
+    text(TX.day + " " + d, 64 * S, 96 * S, 64, INK, "left", 800, 4);
+    const bar = clamp(u / TIM[3].dur, 0, 1);
+    g.fillStyle = "rgba(255,255,255,0.15)"; g.fillRect(64 * S, 140 * S, 300 * S, 6 * S);
+    g.fillStyle = FIRE; g.fillRect(64 * S, 140 * S, 300 * S * bar, 6 * S);
+  }
+  // Flames (scene 4 onward until the map).
+  if (i >= 4 && i < 6) {
+    const k = i === 4 ? ease((u - 1.4) / 1.2) : 1;
+    [[ESC.x, 2], [ESC.x - 0.25, 1.8], [ESC.x + 0.2, 1.6], [TREE.x, TREE.z]].forEach(([fx, fz], s) => {
+      const kk = s === 3 ? ease((u - 2.4) / 1) * (i === 4 ? 1 : 1) : k;
+      if (kk <= 0) return;
+      for (let q = 0; q < 26; q++) {
+        const life = (t * 1.3 + rnd(s * 50 + q)) % 1, jx = (rnd(s * 9 + q * 3) - 0.5) * 0.3;
+        const p = P(fx + jx * (1 - life * 0.5), hgt(fx, fz) + life * 0.9 * kk, fz);
+        const col = life < 0.3 ? "#FFE08A" : life < 0.65 ? FIRE : "rgba(200,40,20,0.8)";
+        g.globalAlpha = (1 - life) * kk; dot(p, (14 - life * 10) * S, col, 24 * S);
+      }
+    });
+    g.globalAlpha = 1;
+  }
+  // Lightning (scene 0) and storm strikes over the map (scene 6).
+  if (i === 0) {
+    const s0 = 1.0;
+    if (u > s0 && u < s0 + 0.7) {
+      const a = 1 - (u - s0) / 0.7;
+      g.fillStyle = `rgba(200,240,255,${0.35 * a})`; g.fillRect(0, 0, W, H);
+      bolt(7, TREE.x + 0.6, 4.2, TREE.x, hgt(TREE.x, TREE.z) + 0.9, a);
+    }
+    if (u > s0 + 0.15) { const p = P(TREE.x, hgt(TREE.x, TREE.z) + 0.9, TREE.z); dot(p, 6 * S, "#FFE08A", 30 * S); }
+  }
+  if (i === 6) {
+    for (let s = 0; s < 6; s++) {
+      const ts = 0.25 + s * 0.35, a = 1 - (u - ts) / 0.4;
+      if (a > 0 && a <= 1) {
+        const c = ORDER[s * 3];
+        bolt(40 + s, c.cx + 0.4, 3.5, c.cx, hgt(c.cx, c.cz), a);
+      }
+    }
+  }
+
+  // Numbers panel (scene 5).
+  if (i === 5) {
+    const k = ease(u / 1.6), x = W - 470 * S;
+    g.fillStyle = "rgba(14,19,32,0.82)"; g.strokeStyle = "rgba(255,122,26,0.5)"; g.lineWidth = 1.5 * S;
+    g.fillRect(x, 70 * S, 420 * S, 330 * S); g.strokeRect(x, 70 * S, 420 * S, 330 * S);
+    const fmt = (n) => Math.round(n).toLocaleString(LANG === "uk" ? "uk-UA" : "en-US");
+    text(fmt(1233 * k), x + 30 * S, 120 * S, 52, INK, "left", 800); text(TX.fires, x + 30 * S, 160 * S, 20, MUTE);
+    text(fmt(326 * k), x + 30 * S, 225 * S, 52, FIRE, "left", 800); text(TX.slept, x + 30 * S, 265 * S, 20, MUTE);
+    text(TX.median, x + 30 * S, 315 * S, 20, MUTE); text(fmt(67 * k) + (LANG === "uk" ? " год" : " h"), x + 30 * S, 358 * S, 46, "#FFB066", "left", 800);
+    text(TX.src, W / 2, H - 150 * S, 15, MUTE, "center", 500);
+  }
+  // Scene 7 numbers: 19.3% land → 77% of sleeping fires.
+  if (i === 7) {
+    const k = ease((u - 0.8) / 1.4), x = 64 * S;
+    g.globalAlpha = ease(u / 0.6);
+    g.fillStyle = "rgba(14,19,32,0.82)"; g.fillRect(x, 70 * S, 360 * S, 200 * S);
+    text((19.3 * k).toFixed(1).replace(".", LANG === "uk" ? "," : ".") + "%", x + 26 * S, 120 * S, 48, "#FFD8A8", "left", 800);
+    text(TX.land, x + 26 * S, 158 * S, 20, MUTE);
+    text(Math.round(77 * k) + "%", x + 26 * S, 210 * S, 48, FIRE, "left", 800);
+    text(TX.caught + " (30/39)", x + 26 * S, 248 * S, 20, MUTE);
+    g.globalAlpha = 1;
+  }
+  // End card: own flame logo (same path as the site's logo).
+  if (endCard) {
+    const k = ease((u - 0.4) / 0.9);
+    g.save(); g.globalAlpha = k; g.translate(W / 2 - 88 * S, H * 0.36 - 88 * S); g.scale(5.5 * S, 5.5 * S);
+    const lg = g.createLinearGradient(0, 32, 0, 0); lg.addColorStop(0, "#c92a2a"); lg.addColorStop(0.55, "#e8590c"); lg.addColorStop(1, "#ffa94d");
+    g.shadowColor = FIRE; g.shadowBlur = 30;
+    g.fillStyle = lg; g.fill(new Path2D("M14 3c1.2 4.6 7.5 7.4 7.5 14.5a7.5 7.5 0 0 1-15 0c0-3.8 2.2-6 3.3-9 2 1.3 3.3 3.4 3.3 5.8 1.6-3.3 1.9-7.1.9-11.3z"));
+    g.shadowBlur = 0; g.strokeStyle = "#fff4e6"; g.lineWidth = 1.5; g.lineCap = "round";
+    g.stroke(new Path2D("M10.6 19.6q1.3 1.2 2.6 0M15.4 19.6q1.3 1.2 2.6 0"));
+    g.strokeStyle = "#e8590c"; g.lineWidth = 1.6; g.lineJoin = "round"; g.stroke(new Path2D("M22.5 5.5h4l-4 4.5h4"));
+    g.restore();
+    g.globalAlpha = k; text("Sleeping Fire", W / 2, H * 0.6, 64, INK, "center", 800, 2);
+    text(TX.tag, W / 2, H * 0.6 + 62 * S, 28, "#FFB066", "center", 600); g.globalAlpha = 1;
+  }
+
+  // Burned-in subtitles.
+  const say = TIM[i].say;
+  if (say && !endCard) {
+    g.save(); g.font = "600 " + 30 * S + "px 'Segoe UI', Arial, sans-serif";
+    const words = say.split(" "), lines = []; let cur = "";
+    words.forEach((w) => { const tr = cur ? cur + " " + w : w; if (g.measureText(tr).width > W * 0.78) { lines.push(cur); cur = w; } else cur = tr; });
+    lines.push(cur);
+    const lh = 40 * S, y0 = H - 40 * S - lines.length * lh;
+    const wmax = Math.max(...lines.map((l) => g.measureText(l).width));
+    g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(W / 2 - wmax / 2 - 20 * S, y0 - 8 * S, wmax + 40 * S, lines.length * lh + 16 * S);
+    g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "top";
+    lines.forEach((l, k) => g.fillText(l, W / 2, y0 + k * lh));
+    g.restore();
+  }
+};
+if (!window.TIMING) { let t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 1000) % 60); requestAnimationFrame(loop); })(); }
+</script></body></html>
