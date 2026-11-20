@@ -332,9 +332,21 @@ def texts(st):
     en = dict(
         lv_t="Caught live", lv=en_lv,
         nav_home="Home", nav_map="Map", nav_about="About", nav_settings="Settings",
-        hero_t="Find the wildfires that are <em>still asleep</em>",
-        hero_s="Lightning can smoulder inside a root or peat for days before a wildfire breaks out. "
-               "Sleeping Fire combines satellite lightning, weather and terrain to show <b>which areas to check first</b> after a storm.",
+        kicker="Student research project · Ukraine · GENIUS Olympiad 2027",
+        hero_t="Where lightning is <em>still smouldering</em>",
+        hero_s="After a dry thunderstorm, some strikes smoulder in roots and peat for days before a wildfire breaks out. "
+               "Sleeping Fire ranks the struck land so crews know <b>where to look first</b>.",
+        who_t="Who it is for",
+        who1t="Wildfire dispatchers", who1="The morning after dry lightning: where to send the first reconnaissance flight or crew.",
+        who2t="Drone and aerial patrols", who2="Flight hours are limited. A ranked list of squares with coordinates and a GPX file for the drone.",
+        who3t="Rangers and fire lookouts", who3="Which strike areas to watch for the next 3–5 days, while a sleeping fire can still wake up.",
+        scen_t="One concrete morning",
+        scen=f"16–17 July 2024, western US: lightning hit {d['cells']:,} land squares of 10 × 10 km. Nobody can check them all. "
+             f"Checking only our orange and red zones — about {round(d['cells'] * lift2['area'] / 100):,} squares, {lift2['area']}% of the land — "
+             f"would have covered <b>{round(lift2['sleeping'] * ts['sleeping'] / 100)} of the {ts['sleeping']}</b> sleeping fires that broke out in the next 12 days.",
+        not_t="What it is not",
+        not_="It does not detect fires — satellites and lookouts do that. It ranks <i>where a fire nobody has seen yet is most likely</i>, "
+             "so the search starts in the right place. Outside the regions the model learned on, the map marks zones as an untested estimate.",
         cta_map="Open the map", cta_how="How it works",
         proof_t="Tested on a real storm",
         proof=f"On 16–17 July 2024 lightning hit {d['cells']:,} land squares in the western US. "
@@ -348,10 +360,10 @@ def texts(st):
         s2t="Conditions", s2="For each 10 km square: rain during the storm, soil moisture, heat and dry air for the next 3 days, elevation and relief.",
         s3t="Risk zones", s3=f"A model trained on {num(fires_all, ',')} real lightning fires turns this into zones where a strike is most likely still smouldering.",
         why_t="Why it matters",
-        why="About a third of lightning fires in our data were found more than a day after the storm — on average almost 3 days later. "
-            "By then crews have moved on. Knowing where to look turns days of searching into one drone flight.",
+        why_body="About a third of lightning fires in our data were found more than a day after the storm — on average almost 3 days later. "
+            "By then crews have moved on. Knowing where to look first saves search time while the fire is still small.",
         try_t="See it for yourself", try_s="Open the demo storm, tap a zone and compare with the fires that really started.",
-        foot="Sleeping Fire · student science project · all code in Python",
+        foot="Sleeping Fire · student research project · Python · data: NOAA GOES GLM, NIFC WFIGS, CWFIS, Open-Meteo, AWS Terrain",
         # мапа
         ds_demo="Storm · 16–17 Jul 2024", ds_live="Live · Americas", layers="Layers",
         l_zones="Risk zones", l_sleep="Sleeping fires", l_quick="Quick fires", l_none="Fires with no strike nearby",
@@ -423,9 +435,21 @@ def texts(st):
     )
     uk = dict(
         nav_home="Головна", nav_map="Мапа", nav_about="Про проєкт", nav_settings="Налаштування",
-        hero_t="Знайди пожежі, які <em>ще сплять</em>",
-        hero_s="Блискавка може днями тліти в корені чи торфі, перш ніж спалахне пожежа. "
-               "«Сплячий вогонь» поєднує супутникові блискавки, погоду й рельєф і показує, <b>які ділянки перевірити першими</b> після грози.",
+        kicker="Учнівський дослідницький проєкт · Україна · олімпіада GENIUS 2027",
+        hero_t="Де блискавка <em>ще тліє</em>",
+        hero_s="Після сухої грози деякі удари днями тліють у коренях і торфі, перш ніж спалахне пожежа. "
+               "«Сплячий вогонь» ранжує уражену землю, щоб рятувальники знали, <b>де шукати першими</b>.",
+        who_t="Кому це потрібно",
+        who1t="Диспетчерам лісових пожеж", who1="Ранок після сухої грози: куди першим відправити розвідувальний політ чи бригаду.",
+        who2t="Командам дронів і авіапатрулям", who2="Години польоту обмежені. Список квадратів за ризиком, з координатами й файлом GPX для дрона.",
+        who3t="Лісникам і спостерігачам на вежах", who3="За якими ділянками стежити наступні 3–5 днів, поки спляча пожежа ще може прокинутись.",
+        scen_t="Один конкретний ранок",
+        scen=f"16–17 липня 2024, захід США: блискавки влучили в {ua(d['cells'])} квадратів суходолу 10 × 10 км. Перевірити всі неможливо. "
+             f"Якби перевіряли лише наші помаранчеві й червоні зони — близько {ua(round(d['cells'] * lift2['area'] / 100))} квадратів, {ua(lift2['area'])}% землі, — "
+             f"то охопили б <b>{round(lift2['sleeping'] * ts['sleeping'] / 100)} з {ts['sleeping']}</b> сплячих пожеж, що спалахнули за наступні 12 днів.",
+        not_t="Чим це НЕ є",
+        not_="Воно не виявляє пожежі — це роблять супутники й спостерігачі. Воно ранжує, <i>де найімовірніше пожежа, якої ще ніхто не бачив</i>, "
+             "щоб пошук починався з правильного місця. Поза регіонами, де модель вчилась, зони позначені як неперевірена оцінка.",
         cta_map="Відкрити мапу", cta_how="Як це працює",
         lv_t="Спіймані наживо", lv=uk_lv,
         proof_t="Перевірено на справжній грозі",
@@ -440,10 +464,10 @@ def texts(st):
         s2t="Умови", s2="Для кожного квадрата 10 км: дощ під час грози, вологість ґрунту, спека й сухе повітря на 3 доби, висота й рельєф.",
         s3t="Зони ризику", s3=f"Модель, навчена на {num(fires_all, ' ')} {uk_plural(fires_all, 'справжній пожежі', 'справжніх пожежах', 'справжніх пожежах')} від блискавок, перетворює це на зони, де удар найімовірніше ще тліє.",
         why_t="Навіщо це",
-        why="Третину пожеж від блискавок у наших даних знайшли пізніше ніж за добу після грози — в середньому майже через 3 дні. "
-            "Пожежники вже поїхали. Знаючи, де шукати, замість днів пошуку досить одного польоту дрона.",
+        why_body="Третину пожеж від блискавок у наших даних знайшли пізніше ніж за добу після грози — в середньому майже через 3 дні. "
+            "Пожежники вже поїхали. Знаючи, де шукати першими, можна знайти вогонь, поки він ще малий.",
         try_t="Перевір сам", try_s="Відкрий демо-грозу, натисни на зону й порівняй із пожежами, які справді почались.",
-        foot="Сплячий вогонь · учнівський науковий проєкт · увесь код на Python",
+        foot="Сплячий вогонь · учнівський дослідницький проєкт · Python · дані: NOAA GOES GLM, NIFC WFIGS, CWFIS, Open-Meteo, AWS Terrain",
         ds_demo="Гроза · 16–17 лип 2024", ds_live="Наживо · Америка", layers="Шари",
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
         l_unt="Оцінка без перевірки (модель тут не перевірена)", unt_t="Оцінка без перевірки", unt_s="Тут модель ніколи не перевіряли. Лише груба здогадка: блискавка влучила в сухе паливо (сухе повітря, низька вологість, мало дощу з грозою). Вологі місця відкинуто.",
@@ -521,56 +545,60 @@ def texts(st):
 
 
 CSS = """
-:root{--bg:#f7f3ec;--card:#fffdf9;--ink:#1f1b15;--mute:#6d6458;--line:#e4dccf;--accent:#c2410c;--btn:#c2410c;--accent2:#c92a2a;
- --sea:#c9dbe4;--land:#f3eee4;--border:#9a9082;--nav:#fffdf9ee}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#e8590c;--bg:#15120e;--card:#1f1b15;--ink:#f1ebe0;--mute:#a99f8f;
- --line:#332c23;--sea:#1b2a33;--land:#2a251e;--border:#5d5548;--nav:#1f1b15ee}}
-:root[data-theme="dark"]{--accent:#e8590c;--bg:#15120e;--card:#1f1b15;--ink:#f1ebe0;--mute:#a99f8f;--line:#332c23;--sea:#1b2a33;--land:#2a251e;
- --border:#5d5548;--nav:#1f1b15ee}
+:root{--bg:#F3F1EC;--card:#FBFAF7;--ink:#17191C;--mute:#5C6168;--line:#D6D2C9;--accent:#B5400F;--btn:#17191C;--btnt:#F3F1EC;--accent2:#c92a2a;
+ --sea:#c9d6dd;--land:#efece5;--border:#9a958c;--nav:#F3F1ECee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#F07A3A;--bg:#121417;--card:#191C20;--ink:#ECEAE5;--mute:#9AA0A8;
+ --line:#2C3036;--sea:#18232a;--land:#22262b;--border:#5a5f66;--nav:#121417ee;--btn:#ECEAE5;--btnt:#121417}}
+:root[data-theme="dark"]{--accent:#F07A3A;--bg:#121417;--card:#191C20;--ink:#ECEAE5;--mute:#9AA0A8;--line:#2C3036;--sea:#18232a;--land:#22262b;
+ --border:#5a5f66;--nav:#121417ee;--btn:#ECEAE5;--btnt:#121417}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--accent)}
-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:4px;padding:8px 16px;background:var(--nav);
+.mono,.nums b{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:2px;padding:6px 16px;background:var(--nav);
  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
-nav .brand{font-weight:800;font-size:18px;margin-right:auto;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px}
-nav .brand b{color:var(--accent)}
-nav a.l{color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
-@media (max-width:480px){nav .brand span{display:none}nav{gap:0;padding:8px 10px}nav a.l{padding:6px 7px;font-size:13px}}
-nav a.l.on{color:var(--ink);background:var(--line)}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px}
-h1{font-size:clamp(30px,7vw,52px);line-height:1.08;margin:42px 0 14px;letter-spacing:-.02em}
+nav .brand{font-weight:600;font-size:17px;margin-right:auto;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;letter-spacing:-.01em}
+nav .brand b{color:var(--ink);font-weight:600}
+.mark{width:12px;height:12px;background:var(--accent);display:inline-block;flex:none}
+nav a.l{color:var(--mute);text-decoration:none;padding:6px 10px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border-bottom:2px solid transparent}
+@media (max-width:480px){nav .brand span{display:none}nav{gap:0;padding:6px 10px}nav a.l{padding:6px 7px;font-size:13px}}
+nav a.l.on{color:var(--ink);border-bottom-color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.kicker{font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:44px 0 0}
+h1{font-size:clamp(34px,7vw,56px);font-weight:600;line-height:1.05;margin:12px 0 14px;letter-spacing:-.025em}
 h1 em{font-style:normal;color:var(--accent)}
-h2{font-size:24px;margin:40px 0 10px}
-.lead{font-size:18px;color:var(--mute);max-width:640px}
-.btn{display:inline-block;padding:12px 20px;border-radius:12px;background:var(--btn);color:#fff;text-decoration:none;font-weight:700;margin:8px 8px 0 0}
+h2{font-size:13px;font-weight:600;margin:52px 0 14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);
+ padding-top:14px;border-top:1px solid var(--ink)}
+.lead{font-size:19px;line-height:1.5;color:var(--ink);max-width:640px;opacity:.85}
+.btn{display:inline-block;padding:11px 18px;border-radius:4px;background:var(--btn);color:var(--btnt);text-decoration:none;font-weight:600;margin:10px 8px 0 0;font-size:15px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0}
-.proof{border-left:5px solid var(--accent)}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
-.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.nums b{display:block;font-size:28px;letter-spacing:-.01em}.nums span{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:14px 0}
+.proof{border-left:3px solid var(--accent)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;margin:18px 0;border-top:1px solid var(--line)}
+.nums div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.nums b{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em}.nums span{color:var(--mute);font-size:14px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.who div{border-top:2px solid var(--ink);padding-top:10px}.who h3{margin:0 0 6px;font-size:17px;font-weight:600}.who p{margin:0;color:var(--mute);font-size:15px}
+ol.how{padding-left:0;list-style:none;counter-reset:h;margin:0}
+ol.how li{counter-increment:h;display:grid;grid-template-columns:44px 1fr;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+ol.how li::before{content:"0" counter(h);font:500 14px "IBM Plex Mono",monospace;color:var(--accent);padding-top:3px}
+ol.how b{display:block;font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.steps .card{margin:0}.steps i{font-style:normal;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}.steps i .si{width:26px;height:26px}
+.steps .card{margin:0}.steps i{font-style:normal;display:inline-grid;place-items:center;width:40px;height:40px;color:var(--accent)}.steps i .si{width:24px;height:24px}
 .si{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.ctl .si{color:var(--accent)}#sg .si{color:#fff}
-.steps h3{margin:6px 0 4px;font-size:18px}.steps p{margin:0;color:var(--mute);font-size:15px}
-footer{color:var(--mute);font-size:13px;padding:40px 16px;text-align:center}
+.steps h3{margin:6px 0 4px;font-size:17px}.steps p{margin:0;color:var(--mute);font-size:15px}
+footer{color:var(--mute);font-size:13px;padding:24px 20px 48px;text-align:left;max-width:860px;margin:56px auto 0;border-top:1px solid var(--line)}
 ul{padding-left:20px}li{margin:4px 0}
-img.fig{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+img.fig{width:100%;border-radius:4px;border:1px solid var(--line);background:#fff}
 html[lang=uk] img.fig[data-l=en],html:not([lang=uk]) img.fig[data-l=uk]{display:none}
 label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-select{font:inherit;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
+select{font:inherit;min-height:44px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .toast{position:fixed;z-index:3000;left:50%;top:170px;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;
- border-radius:10px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
+ border-radius:4px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
 """
 
-FLAME = ('<svg class="logo" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">'
-         '<defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c92a2a"/>'
-         '<stop offset=".55" stop-color="#e8590c"/><stop offset="1" stop-color="#ffa94d"/></linearGradient></defs>'
-         '<path fill="url(#lg)" d="M14 3c1.2 4.6 7.5 7.4 7.5 14.5a7.5 7.5 0 0 1-15 0c0-3.8 2.2-6 3.3-9 2 1.3 3.3 3.4 3.3 5.8 1.6-3.3 1.9-7.1.9-11.3z"/>'
-         '<path d="M10.6 19.6q1.3 1.2 2.6 0M15.4 19.6q1.3 1.2 2.6 0" fill="none" stroke="#fff4e6" stroke-width="1.5" stroke-linecap="round"/>'
-         '<path d="M22.5 5.5h4l-4 4.5h4" fill="none" stroke="#e8590c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
-         '<path d="M26.5 11.8h2.6l-2.6 2.9h2.6" fill="none" stroke="#e8590c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></svg>')
+FLAME = '<i class="mark" aria-hidden="true"></i>'
 
 COMMON_JS = r"""
 const DEF={lang:(navigator.language||'en').startsWith('uk')?'uk':'en',units:'metric',theme:'auto',start:'live',v16:2,
@@ -628,7 +656,9 @@ def _page(name, title, body, extra_head="", scripts=""):
                     for p, k in [("index", "home"), ("map", "map"), ("about", "about"), ("settings", "settings")])
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title}</title><style>{CSS}</style>{extra_head}
+<title>{title}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>{CSS}</style>{extra_head}
 <script>const I={I};{COMMON_JS}</script></head><body>
 <nav><a class="brand" href="index.html">{FLAME}<span>Sleeping&nbsp;<b>Fire</b></span></a>{links}</nav>
 {body}{scripts}</body></html>"""
@@ -637,19 +667,24 @@ def _page(name, title, body, extra_head="", scripts=""):
 def home(st):
     d = st["demo"]
     body = """<main class="wrap">
+<p class="kicker" data-t="kicker"></p>
 <h1 data-t="hero_t"></h1><p class="lead" data-t="hero_s"></p>
 <a class="btn" href="map.html" data-t="cta_map"></a><a class="btn ghost" href="about.html" data-t="cta_how"></a>
-<div class="card proof"><h3 style="margin:0 0 6px" data-t="proof_t"></h3><div data-t="proof"></div></div>
-<a class="card proof" href="map.html#ds=live" style="display:block;color:inherit;text-decoration:none;border-left:4px solid #ffd43b"><h3 style="margin:0 0 6px" data-t="lv_t"></h3><div data-t="lv"></div></a>
+<h2 data-t="proof_t"></h2><p data-t="proof"></p>
 <div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
 <div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div>
-<h2 data-t="how_t"></h2><div class="steps">
-<div class="card"><i>⚡</i><h3 data-t="s1t"></h3><p data-t="s1"></p></div>
-<div class="card"><i>🌧️</i><h3 data-t="s2t"></h3><p data-t="s2"></p></div>
-<div class="card"><i>🔥</i><h3 data-t="s3t"></h3><p data-t="s3"></p></div></div>
-<h2 data-t="why_t"></h2><p data-t="why"></p>
-<div class="card"><h3 style="margin:0" data-t="try_t"></h3><p style="margin:6px 0;color:var(--mute)" data-t="try_s"></p>
-<a class="btn" href="map.html" data-t="cta_map"></a></div></main><footer data-t="foot"></footer>"""
+<h2 data-t="who_t"></h2><div class="who">
+<div><h3 data-t="who1t"></h3><p data-t="who1"></p></div><div><h3 data-t="who2t"></h3><p data-t="who2"></p></div>
+<div><h3 data-t="who3t"></h3><p data-t="who3"></p></div></div>
+<h2 data-t="scen_t"></h2><p data-t="scen"></p>
+<h2 data-t="how_t"></h2><ol class="how">
+<li><div><b data-t="s1t"></b><span data-t="s1"></span></div></li>
+<li><div><b data-t="s2t"></b><span data-t="s2"></span></div></li>
+<li><div><b data-t="s3t"></b><span data-t="s3"></span></div></li></ol>
+<h2 data-t="why_t"></h2><p data-t="why_body"></p>
+<h2 data-t="not_t"></h2><p data-t="not_"></p>
+<h2 data-t="lv_t"></h2><p><a href="map.html#ds=live" style="color:inherit" data-t="lv"></a></p>
+<p><a class="btn" href="map.html" data-t="cta_map"></a></p></main><footer data-t="foot"></footer>"""
     return page("index", "Sleeping Fire", body)
 
 
