@@ -217,6 +217,9 @@ but its exact percentages are not reliable.
 - Data covers only one storm season (15–25 July 2024): whether the percentages hold in
   another season is not tested yet.
 - Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
+- The GLM lightning satellite sees only up to ~56° N (and ~49° S), so Alaska is not in the model
+  and northern Canada on the map means "not seen", not "safe": the boxes are cut to the coverage
+  edge (`glm_coverage.py` → `results/glm_coverage.json`).
 - Where we can work: today only **the two Americas** (GOES satellites, GLM instrument).
   Europe, Africa and the Middle East are possible with Meteosat-12 (LI instrument) — the code
   is ready and waits for an EUMETSAT account. **Asia and Australia have no open satellite

@@ -39,11 +39,31 @@ REGIONS = {
     "canada": ((-135.0, 49.0, -100.0, 62.0), BUCKET, "nfdb", None, "Western Canada (BC, AB, SK, NT)"),
     "canada_east": ((-100.0, 45.0, -57.0, 62.0), "https://noaa-goes16.s3.amazonaws.com", "nfdb", None,
                     "Eastern Canada (MB, ON, QC)"),
-    "alaska": ((-170.0, 54.0, -130.0, 71.0), BUCKET, "wfigs", ["US-AK"], "Alaska"),
     "east_us": ((-102.0, 24.0, -66.0, 49.5), "https://noaa-goes16.s3.amazonaws.com", "wfigs", None,
                 "Eastern US"),
 }
-DIRS = {k: ("data_" + k, "results_" + k) for k in REGIONS}
+# 21.11 (СВ-край-GLM-чесно): GLM sees only up to ~56N (results/glm_coverage.json): Alaska got
+# 6 flashes in 10 days and 14 of 14 fires were outside coverage. It is NOT a training region and
+# the map must not promise it; kept here only so glm_coverage.py can still measure the edge.
+GLM_BLIND = {
+    "alaska": ((-170.0, 54.0, -130.0, 71.0), BUCKET, "wfigs", ["US-AK"], "Alaska"),
+}
+DIRS = {k: ("data_" + k, "results_" + k) for k in list(REGIONS) + list(GLM_BLIND)}
+
+
+def glm_box(name, box):
+    """Map box cut to the part GLM actually sees (flash_lat_min/max from results/glm_coverage.json,
+    rounded outward to 0.5 deg). North of ~56N zones are always empty: that is "not seen", not "safe"."""
+    import json as _json, math as _m
+    f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "results", "glm_coverage.json")
+    if not _os.path.exists(f):
+        return list(box)
+    r = _json.load(open(f, encoding="utf-8")).get(name)
+    W, S, E, N = box
+    if r and r.get("flash_lat_max") is not None and r.get("box_blind_share", 0) >= 0.1:  # real edge, not a mask
+        N = min(N, _m.ceil(r["flash_lat_max"] * 2) / 2)
+        S = max(S, _m.floor(r["flash_lat_min"] * 2) / 2)
+    return [W, S, E, N]
 
 # Version 6 (16.11, СВ-інший-місяць): the same place in ANOTHER month, so calib.py can test
 # "does it hold in another season" (train on July, test on August). Not in REGIONS on purpose:
@@ -103,7 +123,7 @@ elif REGION_NAME in SEASONS:
     BBOX, BUCKET, FIRES, STATES, _ = REGIONS[_base]
     DATA, RESULTS = "data_" + REGION_NAME, "results_" + REGION_NAME
 elif REGION_NAME != "west":
-    BBOX, BUCKET, FIRES, STATES, _ = REGIONS[REGION_NAME]
+    BBOX, BUCKET, FIRES, STATES, _ = {**REGIONS, **GLM_BLIND}[REGION_NAME]
     DATA, RESULTS = DIRS[REGION_NAME]
 
 

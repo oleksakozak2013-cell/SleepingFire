@@ -10,7 +10,7 @@ import os
 
 import pandas as pd
 
-from config import REGIONS, FIRMS_REGIONS
+from config import REGIONS, FIRMS_REGIONS, GLM_BLIND
 
 EDGE_MARGIN = 0.5  # degrees: a fire this close to the last seen flash still counts as "covered"
 
@@ -51,6 +51,7 @@ def region_report(name, box):
 def main():
     boxes = {k: v[0] for k, v in REGIONS.items()}
     boxes.update({k: v[0] for k, v in FIRMS_REGIONS.items()})
+    boxes.update({k: v[0] for k, v in GLM_BLIND.items()})
     res = {}
     for name, box in boxes.items():
         r = region_report(name, box)

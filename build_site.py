@@ -30,8 +30,8 @@ def uk_plural(n, one, few, many):
 
 def trains():
     """Рамки «де модель вчилась»: захід США + кожен регіон, для якого вже є клітинки (як у predict.py)."""
-    from config import REGIONS, DIRS
-    return [list(v[0]) for k, v in REGIONS.items()
+    from config import REGIONS, DIRS, glm_box
+    return [glm_box(k, v[0]) for k, v in REGIONS.items()
             if k == "west" or os.path.exists(os.path.join(DIRS[k][1], "cells.csv"))]
 
 
@@ -39,7 +39,7 @@ def thin():
     """Region boxes in the same order zones.py uses (first matching box wins), with the number of
     sleeping fires behind them and whether the x2 lift is proven (lower 95% bound > 1, lift_boot.py).
     The map warns in a zone card when its region is not proven."""
-    from config import REGIONS
+    from config import REGIONS, glm_box
     from zones import ORDER
     f = os.path.join("results", "lift_boot.csv")
     if not os.path.exists(f):
@@ -50,9 +50,9 @@ def thin():
     for r in ORDER:
         row = lb.get("results_" + r)
         if r in REGIONS and row:
-            out.append([list(REGIONS[r][0]), int(row["fires"]), float(row["lo95"]) > 1])
+            out.append([glm_box(r, REGIONS[r][0]), int(row["fires"]), float(row["lo95"]) > 1])
         elif r in REGIONS:
-            out.append([list(REGIONS[r][0]), None, True])   # no check yet: other warnings cover it
+            out.append([glm_box(r, REGIONS[r][0]), None, True])   # no check yet: other warnings cover it
     return out
 
 IMP_NAMES = {  # feature -> (English, Ukrainian) in plain words

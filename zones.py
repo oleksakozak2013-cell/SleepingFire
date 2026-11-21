@@ -39,7 +39,7 @@ FIRE_BASE = json.load(open("model.json"))["fire"]["base_rate"]
 LEVELS = [2, 4, 8]
 # Own-region base: x2 = twice the average chance of a struck cell in THIS region (own_base.py).
 OWN = json.load(open("own_base.json")) if os.path.exists("own_base.json") else {}
-ORDER = ["west", "canada", "canada_east", "east_us", "alaska"]  # first matching box wins
+ORDER = ["west", "canada", "canada_east", "east_us"]  # first matching box wins
 # "Untested estimate" layer (SV1v, Oleksa 06.11): outside the trained regions we only draw cells
 # whose fuel is dry enough to burn at all. Thresholds from the training cells (untested_check.py):
 # they keep 91-100% of real fires in west US / Canada / east Canada and 78% in east US, but drop
