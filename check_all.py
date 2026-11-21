@@ -39,7 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
          "test_zone_build.py", "test_calib.py", "test_boot.py", "test_why.py", "test_why_labels.py", "test_how_files.py",
-         "test_explain_numbers.py", "test_pack.py", "summary_png.py"]
+         "test_explain_numbers.py", "test_pack.py", "test_code_map.py", "summary_png.py"]
 
 
 WARNINGS = []  # "WARNING" lines collected from the tests' output
