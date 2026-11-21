@@ -217,6 +217,13 @@ but its exact percentages are not reliable.
 - Data covers only one storm season (15–25 July 2024): whether the percentages hold in
   another season is not tested yet.
 - Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
+- Where we can work: today only **the two Americas** (GOES satellites, GLM instrument).
+  Europe, Africa and the Middle East are possible with Meteosat-12 (LI instrument) — the code
+  is ready and waits for an EUMETSAT account. **Asia and Australia have no open satellite
+  lightning**: Himawari carries no lightning instrument, China's FY-4 LMI needs registration
+  and its open archive ends in 2023, ground networks (WWLLN, ENTLN, GLD360) are paid or
+  academic, Blitzortung is non-commercial only and needs permission. So the map is empty
+  there rather than made up. Details: [WORLD.md](WORLD.md) (Ukrainian).
 
 ## What next
 
