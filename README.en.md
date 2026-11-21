@@ -142,6 +142,10 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
 4. Logistic regression: which factors raise the risk of any fire and of a sleeping fire.
    Quality is measured between regions: train on the others, test on a region the
    model has never seen (AUC); `calib.py` then corrects the percentages (Platt scaling).
+   Tried and **not kept**: night-time humidity (`rh_night_check.py` →
+   `results/rh_night_check.json`; 3 night windows fixed in advance). Sleeping-fire AUC
+   rose in the western US (0.665 → 0.689) but fell beyond noise in Canada and eastern
+   Canada, so it failed the "worse nowhere" rule and the model is unchanged.
 5. What matters most (`feat_importance.py`): in a region the model never saw, shuffle
    one feature and see how much the AUC drops. For sleeping fires the most important is
    **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)

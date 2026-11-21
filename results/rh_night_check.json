@@ -1,0 +1,98 @@
+{
+ "n_boot": 200,
+ "target": "holdover",
+ "windows_fixed_in_advance": [
+  "n0_6_3d",
+  "n22_6_3d",
+  "n0_6_1d"
+ ],
+ "rule": "west beyond noise in loro AND strict_time, worse beyond noise nowhere",
+ "verdict": {
+  "n0_6_3d": {
+   "west_beyond_noise": {
+    "loro": true,
+    "strict_time": false
+   },
+   "better_beyond_noise": [
+    {
+     "mode": "loro",
+     "region": "west"
+    },
+    {
+     "mode": "loro",
+     "region": "east_us"
+    }
+   ],
+   "worse_beyond_noise": [
+    {
+     "mode": "strict_time",
+     "region": "canada_east"
+    }
+   ],
+   "keep": false
+  },
+  "n22_6_3d": {
+   "west_beyond_noise": {
+    "loro": true,
+    "strict_time": true
+   },
+   "better_beyond_noise": [
+    {
+     "mode": "loro",
+     "region": "west"
+    },
+    {
+     "mode": "loro",
+     "region": "east_us"
+    },
+    {
+     "mode": "strict_time",
+     "region": "west"
+    }
+   ],
+   "worse_beyond_noise": [
+    {
+     "mode": "loro",
+     "region": "canada"
+    },
+    {
+     "mode": "strict_time",
+     "region": "canada"
+    },
+    {
+     "mode": "strict_time",
+     "region": "canada_east"
+    }
+   ],
+   "keep": false
+  },
+  "n0_6_1d": {
+   "west_beyond_noise": {
+    "loro": true,
+    "strict_time": true
+   },
+   "better_beyond_noise": [
+    {
+     "mode": "loro",
+     "region": "west"
+    },
+    {
+     "mode": "loro",
+     "region": "east_us"
+    },
+    {
+     "mode": "strict_time",
+     "region": "west"
+    }
+   ],
+   "worse_beyond_noise": [
+    {
+     "mode": "strict_time",
+     "region": "canada_east"
+    }
+   ],
+   "keep": false
+  }
+ },
+ "keep": []
+}
