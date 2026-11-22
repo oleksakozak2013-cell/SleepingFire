@@ -1097,6 +1097,20 @@ function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===i
  const c=z.geometry.coordinates.flat(Infinity);let a=[180,90,-180,-90];
  for(let i=0;i<c.length;i+=2)a=[Math.min(a[0],c[i]),Math.min(a[1],c[i+1]),Math.max(a[2],c[i]),Math.max(a[3],c[i+1])];
  map.fitBounds([[a[0],a[1]],[a[2],a[3]]],{maxZoom:8,padding:{top:30,left:20,right:20,bottom:Math.round(innerHeight*.4)}});zoneCard(z,{lat:z.properties.peak[0],lng:z.properties.peak[1]})}
+function spotCard(ll){const c=cellRows(ll.lat,ll.lng);sheet(`<h3>${T('spot')}</h3><div class="sub">${ll2(ll.lat,ll.lng)}</div>`+(c?`<table>${c}</table>`:`<p>${T('nothing')}</p>`))}
+// A shared marker link carries coordinates, not a list index: indexes move with every data update.
+// c = a fire from the caught log (any sighting of that place), f = a NASA fire. If the marker is gone,
+// show the spot; a fire link waits for the hourly server list, which can arrive after the first draw.
+let WAITF=null;
+const markHash=(k,p)=>k+'='+p[0].toFixed(4)+','+p[1].toFixed(4);
+function goMark(k,v){const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v||'');if(!m)return;
+ const lat=+m[1],lng=+m[2];if(Math.abs(lat)>85||Math.abs(lng)>180)return;
+ const same=p=>Math.abs(p[0]-lat)<.0001&&Math.abs(p[1]-lng)<.0001;
+ const i=k==='c'?CPLACE.findIndex(g=>g.some(same)):(DATA[cur].active||[]).findIndex(same);
+ map.jumpTo({center:[lng,lat],zoom:8});map.panBy([0,Math.round(innerHeight*.2)],{duration:0});
+ WAITF=null;if(i>=0){(k==='c'?CCARD:ACARD)[i]();return}
+ if(k==='f')WAITF=v;
+ src('pin',FC([PT(lat,lng)]));spotCard({lat:lat,lng:lng})}
 function sheet(h){const s=document.getElementById('sheet');s.innerHTML=`<button class="x" onclick="this.parentNode.style.display='none'" aria-label="close">✕</button>`+h;s.style.display='block'}
 function thinTxt(la,lo){const r=THIN.find(t=>lo>=t[0][0]&&lo<t[0][2]&&la>=t[0][1]&&la<t[0][3]);
  return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1]).replace('{f}',plural(r[1],T('thin_f')))}</div>`:''}
@@ -1118,7 +1132,7 @@ function fireCard(f){const e=T('e_'+f.kind).replace('{d}',f.delay_h==null?'':U.d
  <p style="margin:6px 0">${e}</p><table>${tr('found',U.d(f.found))+tr('size',U.ac(f.acres))+
  tr('in_zone',f.zone?`<span class="pill" style="background:${COL[f.zone]}">${T('lv'+f.zone)}</span>`:T('outside'))}
  ${f.kind!=='no_strike'?`<tr><td colspan="2" style="text-align:left;font-weight:400;color:var(--mute)">${T(f.this_storm?'storm_yes':'storm_no')}</td></tr>`:''}</table>`)}
-let FLT=[],TP=1440,TT=null,TMIN=0,ZF=[],UF=[],FIRES=[],ACARD=[],CCARD=[],ANIM=[],VIS={};
+let FLT=[],TP=1440,TT=null,TMIN=0,ZF=[],UF=[],FIRES=[],ACARD=[],CCARD=[],CPLACE=[],ANIM=[],VIS={};
 const GL={zones:['zones-f','zones-l'],flash:['flash'],quick:['quick'],no_strike:['no_strike'],sleeping:['sleeping'],active:['active'],caught:['caught'],untested:['unt-f','unt-l'],storm:[]},AK={animF:'f',animS:'s'};
 const src=(id,d)=>map.getSource(id).setData(d);
 function setVis(k,on){VIS[k]=on;(GL[k]||[]).forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',on?'visible':'none'));
@@ -1171,7 +1185,7 @@ function build(){if(!READY)return;TP=1440;if(TT){clearInterval(TT);TT=null}const
  ['flash','zones-f','zones-l'].forEach(l=>map.setFilter(l,null));
  map.setPaintProperty('flash','circle-color','#3b8fd9');map.setPaintProperty('flash','circle-radius',R(1.2));map.setPaintProperty('flash','circle-opacity',.45);
  // 08.11 (Олекса: «ніби пекло»): усі пожежі — дрібні точки; анімовані значки — лише ті, що не налазять один на одного.
- ANIM=[];CCARD=[];ACARD=[];
+ ANIM=[];CCARD=[];ACARD=[];CPLACE=[];
  // Олекса 11.11: «не вірю, що ту сплячу пожежу досі ніхто не погасив». Журнал — це історія: одна пожежа,
  // бачена кілька разів, — одна позначка; а «Зараз» звіряє з вогнем NASA за останні 24 год.
  // A place = the same or touching 0.1 degree cells, on any day: the rule of caught_chance.caught_places,
@@ -1184,11 +1198,11 @@ function build(){if(!READY)return;TP=1440;if(TT){clearInterval(TT);TT=null}const
   return out};
  const near=(a,b)=>Math.abs(a[0]-b[0])<.03&&Math.abs(a[1]-b[1])<.035,cf=[],af=[];
  places(D.caught||[]).forEach((g,i)=>{const c=g[0],l=g[g.length-1],burn=(DATA.live.active||[]).some(a=>g.some(s=>near(a,s)));
-  const card=()=>sheet(`<h3>🔥 ${T('c_t')}</h3><div class="sub">${ll2(c[0],c[1])}</div><p style="margin:6px 0">${T('c_s').replace('{h}',U.dur(c[7]))}</p><p style="margin:6px 0;font-weight:700;color:${burn?'#c92a2a':'var(--mute)'}">${T('c_now')}: ${T(burn?'c_burn':'c_out')}</p><table>${tr('c_zone','#'+c[4]+' · '+T('lv'+c[5]))}${tr('c_strike',U.d(c[6]))}${tr('c_first',U.d(c[3]))}${g.length>1?tr('c_last',U.d(l[3]))+tr('c_times',g.length+' '+T('c_x')):''}${tr('c_after',U.dur(c[7]))}</table>`+acts(c[0],c[1],'c='+i));
-  CCARD.push(card);cf.push(PT(c[0],c[1],{i:i,burn:burn}));
+  const card=()=>sheet(`<h3>🔥 ${T('c_t')}</h3><div class="sub">${ll2(c[0],c[1])}</div><p style="margin:6px 0">${T('c_s').replace('{h}',U.dur(c[7]))}</p><p style="margin:6px 0;font-weight:700;color:${burn?'#c92a2a':'var(--mute)'}">${T('c_now')}: ${T(burn?'c_burn':'c_out')}</p><table>${tr('c_zone','#'+c[4]+' · '+T('lv'+c[5]))}${tr('c_strike',U.d(c[6]))}${tr('c_first',U.d(c[3]))}${g.length>1?tr('c_last',U.d(l[3]))+tr('c_times',g.length+' '+T('c_x')):''}${tr('c_after',U.dur(c[7]))}</table>`+acts(c[0],c[1],markHash('c',c)));
+  CCARD.push(card);CPLACE.push(g);cf.push(PT(c[0],c[1],{i:i,burn:burn}));
   if(burn)ANIM.push({ll:[c[0],c[1]],w:1e9,g:'caught',k:'f',i:i,card:card})});
  src('caught',FC(cf));
- (D.active||[]).forEach((a,i)=>{const card=()=>sheet(`<h3>🔥 ${T('a_t')}</h3><div class="sub">${ll2(a[0],a[1])}</div><p style="margin:6px 0">${T('a_s')}</p><table>${tr('a_n',a[2])}${tr('a_frp',nf(a[3],0)+' MW')}${tr('a_time',U.d(a[4]))}</table>`+acts(a[0],a[1],'f='+i));
+ (D.active||[]).forEach((a,i)=>{const card=()=>sheet(`<h3>🔥 ${T('a_t')}</h3><div class="sub">${ll2(a[0],a[1])}</div><p style="margin:6px 0">${T('a_s')}</p><table>${tr('a_n',a[2])}${tr('a_frp',nf(a[3],0)+' MW')}${tr('a_time',U.d(a[4]))}</table>`+acts(a[0],a[1],markHash('f',a)));
   ACARD.push(card);af.push(PT(a[0],a[1],{i:i}));
   if(i<600)ANIM.push({ll:[a[0],a[1]],w:a[3],g:'active',k:'f',i:i,card:card})});
  src('active',FC(af));
@@ -1220,14 +1234,14 @@ function tpInit(){TMIN=FLT.length?Math.floor(FLT.reduce((a,b)=>a<b?a:b,1e9)/60)*
  r.oninput=()=>{stop();tpShow(+r.value)};
  b.onclick=()=>{if(TT){stop();return}if(TP>=1440)tpShow(TMIN);b.textContent='⏸FE0E';TT=setInterval(()=>{if(TP>=1440){stop();return}tpShow(Math.min(1440,TP+15))},120)}})();
 const CL=['animF','animS','caught','sleeping','no_strike','quick','active'];
-map.on('click',e=>{document.getElementById('lyp').style.display='none';if(!READY)return;const p=e.point,ll={lat:e.lngLat.lat,lng:e.lngLat.lng};
+map.on('click',e=>{document.getElementById('lyp').style.display='none';if(!READY)return;WAITF=null;const p=e.point,ll={lat:e.lngLat.lat,lng:e.lngLat.lng};
  const f=map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:CL}).sort((a,b)=>CL.indexOf(a.layer.id)-CL.indexOf(b.layer.id))[0];
  if(f){const q=f.properties,id=f.layer.id;if(id==='animF'||id==='animS')ANIM[q.ai].card();else if(id==='caught')CCARD[q.i]();else if(id==='active')ACARD[q.i]();else fireCard(FIRES[q.fi]);return}
  const z=map.queryRenderedFeatures(p,{layers:['zones-f']})[0];if(z){zoneCard(ZF[z.properties.zi],ll);return}
  const u=map.queryRenderedFeatures(p,{layers:['unt-f']})[0];if(u){const q=UF[u.properties.ui].properties;sheet(`<h3>${T('unt_t')} <span class="pill" style="background:#7048e8">${T('lv'+q.level)}</span></h3><div class="sub">${ll2(ll.lat,ll.lng)}</div><p style="margin:6px 0">${T('unt_s')}</p>`);return}
- const c=cellRows(ll.lat,ll.lng);sheet(`<h3>${T('spot')}</h3><div class="sub">${ll2(ll.lat,ll.lng)}</div>`+(c?`<table>${c}</table>`:`<p>${T('nothing')}</p>`))});
+ spotCard(ll)});
 CL.concat(['zones-f','unt-f']).forEach(l=>{map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
-document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;document.getElementById('sheet').style.display='none';build();
+document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{WAITF=null;cur=b.dataset.k;document.getElementById('sheet').style.display='none';build();
  if(cur==='live')map.flyTo({center:[-85,15],zoom:2});
  if(cur==='demo')map.flyTo({center:[-121.5,41.6],zoom:5});
  history.replaceState(null,'','#ds='+cur)});
@@ -1258,10 +1272,11 @@ const VEIL=(function(){const v=document.getElementById('veil'),t0=performance.no
  const off=()=>{if(done)return;done=true;ANIMON=true;if(v){v.classList.add('off');setTimeout(()=>v.remove(),1800)}};
  setTimeout(off,9000);return()=>setTimeout(()=>requestAnimationFrame(off),Math.max(0,700-(performance.now()-t0)))})();
 map.on('load',()=>initLayers().then(()=>{READY=true;build();if(cur==='live')map.jumpTo({center:[-85,15],zoom:2});
- if(HS.get('z'))goZone(+HS.get('z'));map.once('idle',VEIL)}));
+ if(HS.get('z'))goZone(+HS.get('z'));else for(const k of ['c','f'])if(HS.get(k)){goMark(k,HS.get(k));break}
+ map.once('idle',VEIL)}));
 // Пожежі NASA наживо з сервера Picardo (оновлює щогодини; Олекса 09.11: «у прямому часі»). На claude.ai запит заблоковано — лишаються вбудовані.
 fetch('https://mellow-vibrancy-production-991c.up.railway.app/sf/fires').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cells||!j.cells.length)return;
- DATA.live.active=j.cells;if(cur==='live')build()}).catch(()=>{});
+ DATA.live.active=j.cells;if(cur==='live'&&READY){build();if(WAITF)goMark('f',WAITF)}}).catch(()=>{});
 (function(){const o=document.getElementById('intro'),b=o.querySelector('.ib'),d=o.querySelector('.idots'),nx=document.getElementById('inx');let i=0;
  const ic=[`🌩️`,`🎨`,`👆`],bar='<div class="bar">'+LV.map(l=>`<span style="--c:${COL[l]}">${T('lv'+l)}</span>`).join('')+'</div>';
  const draw=()=>{b.innerHTML=`<div class="ie">${ic[i]}</div><h3>${T('in'+(i+1)+'t')}</h3><p>${T('in'+(i+1))}</p>`+(i===1?bar:'');
@@ -1272,7 +1287,7 @@ fetch('https://mellow-vibrancy-production-991c.up.railway.app/sf/fires').then(r=
  o.onclick=e=>{if(e.target===o)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on'))close()});
  document.getElementById('legq').onclick=e=>{e.stopPropagation();show()};
  let seen=false;try{seen=localStorage.getItem('sf_intro')==='1'}catch(e){}
- if(!seen&&!HS.get('z'))show()})();
+ if(!seen&&!['z','c','f'].some(k=>HS.get(k)))show()})();
 """
 
 
