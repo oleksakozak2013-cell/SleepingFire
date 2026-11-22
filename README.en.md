@@ -215,8 +215,13 @@ but its exact percentages are not reliable.
 - ERA5 is a ~25 km grid, it smooths out small local downpours.
 - Eastern Canada has only 22 cells with a fire, so its AUC is noisy (wide bracket);
   it is also wetter and flatter, so the strongest western signals (dry days, relief) barely work there.
-- Data covers only one storm season (15–25 July 2024): whether the percentages hold in
-  another season is not tested yet.
+- The model is trained only on 15–25 July 2024, and **it is weaker in another month**. On August 2024
+  (15–25 August, western US only, never used to train the live model): AUC for any fire is
+  0.662 [0.639–0.684] against 0.743 [0.725–0.761] in July in the same west; for sleeping fires
+  0.655 [0.614–0.692] against 0.714 [0.683–0.748], where the brackets overlap.
+  The average chance is close (0.73% promised, 0.85% burned), but the highest percentages cannot
+  be trusted: the top 1% of cells were promised 6.3% and burned 3.0%
+  (`calib.py` → `season_holdout` in `results/calibration.json`). Other regions and seasons are untested.
 - Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
 - The GLM lightning satellite sees only up to ~56° N (and ~49° S), so Alaska is not in the model
   and northern Canada on the map means "not seen", not "safe": the boxes are cut to the coverage
@@ -232,7 +237,7 @@ but its exact percentages are not reliable.
 ## What next
 
 - Add fuel type (forest / grass / shrub) from an open land-cover raster.
-- Download a second month (August 2024) and check that the percentages hold in another season.
+- Reduce the overestimate of the highest percentages in another month and test one more season.
 - Score outside trained regions honestly (a separate layer: "the model is not tested here").
 - Repeat the live "zones vs chance" check in fire season: for 07–22 Nov 2026 the zones held
   9 of 88 fires against 8.0 expected by chance — no proven advantage yet (`caught_chance.py`).

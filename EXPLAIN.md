@@ -1,7 +1,9 @@
 # Sleeping Fire — the model in 5 steps
 
 Every number below is copied from a file in `results/` (checked by
-`python test_explain_numbers.py`). Data: lightning 15–25 July 2024, one season only.
+`python test_explain_numbers.py`). The model learns from lightning of 15–25 July 2024.
+A test on August 2024 (western US only) showed it is weaker in another month and
+overestimates its highest percentages there: see "Honest limitations" in `README.en.md`.
 
 **1. Data.** Lightning flashes from the GOES satellite (GLM), lightning-caused fires
 from US (WFIGS) and Canadian (NFDB) fire records, weather from Open-Meteo and

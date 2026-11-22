@@ -620,44 +620,127 @@
  },
  "season_holdout": {
   "months_in_data": [
-   "2024-07"
+   "2024-07",
+   "2024-08"
   ],
-  "note": "only one month of data: season holdout impossible, week holdout used instead",
+  "note": "",
   "by_period": {
-   "w3": {
-    "cells": 199741,
-    "days": "2024-07-15..2024-07-21",
+   "2024-07": {
+    "cells": 298354,
+    "days": "2024-07-15..2024-07-25",
     "fire": {
-     "fires": 636,
-     "brier": 0.00311,
-     "brier_lazy": 0.00318,
-     "skill": 0.0211,
-     "auc_region_mean": 0.6991
+     "fires": 1155,
+     "brier": 0.00382,
+     "brier_lazy": 0.00388,
+     "skill": 0.0153,
+     "auc_region_mean": 0.6764,
+     "forecast_mean": 0.00616,
+     "burned_share": 0.00387,
+     "top1pct_forecast": 0.04497,
+     "top1pct_burned": 0.05364,
+     "auc_by_region": {
+      "results_west": 0.7136,
+      "results_canada": 0.7091,
+      "results_canada_east": 0.5597,
+      "results_east_us": 0.7231
+     },
+     "auc_ci95_by_region": {
+      "results_west": [
+       0.695,
+       0.73
+      ],
+      "results_canada": [
+       0.681,
+       0.741
+      ],
+      "results_canada_east": [
+       0.451,
+       0.676
+      ],
+      "results_east_us": [
+       0.506,
+       0.91
+      ]
+     }
     },
     "holdover": {
-     "fires": 232,
-     "brier": 0.00116,
-     "brier_lazy": 0.00116,
-     "skill": 0.0028,
-     "auc_region_mean": 0.6912
+     "fires": 412,
+     "brier": 0.00138,
+     "brier_lazy": 0.00138,
+     "skill": 0.003,
+     "auc_region_mean": 0.5804,
+     "forecast_mean": 0.00218,
+     "burned_share": 0.00138,
+     "top1pct_forecast": 0.01268,
+     "top1pct_burned": 0.01542,
+     "auc_by_region": {
+      "results_west": 0.68,
+      "results_canada": 0.6725,
+      "results_canada_east": 0.5965,
+      "results_east_us": 0.3726
+     },
+     "auc_ci95_by_region": {
+      "results_west": [
+       0.648,
+       0.71
+      ],
+      "results_canada": [
+       0.624,
+       0.72
+      ],
+      "results_canada_east": [
+       0.495,
+       0.711
+      ],
+      "results_east_us": [
+       0.216,
+       0.496
+      ]
+     }
     }
    },
-   "w4": {
-    "cells": 98613,
-    "days": "2024-07-22..2024-07-25",
+   "2024-08": {
+    "cells": 73599,
+    "days": "2024-08-15..2024-08-25",
     "fire": {
-     "fires": 519,
-     "brier": 0.00511,
-     "brier_lazy": 0.00524,
-     "skill": 0.0254,
-     "auc_region_mean": 0.7835
+     "fires": 625,
+     "brier": 0.00841,
+     "brier_lazy": 0.00844,
+     "skill": 0.0032,
+     "auc_region_mean": 0.6621,
+     "forecast_mean": 0.00725,
+     "burned_share": 0.00849,
+     "top1pct_forecast": 0.06279,
+     "top1pct_burned": 0.02993,
+     "auc_by_region": {
+      "results_west_aug": 0.6621
+     },
+     "auc_ci95_by_region": {
+      "results_west_aug": [
+       0.639,
+       0.684
+      ]
+     }
     },
     "holdover": {
-     "fires": 180,
-     "brier": 0.00181,
-     "brier_lazy": 0.00182,
-     "skill": 0.005,
-     "auc_region_mean": 0.708
+     "fires": 187,
+     "brier": 0.00253,
+     "brier_lazy": 0.00254,
+     "skill": 0.0014,
+     "auc_region_mean": 0.6551,
+     "forecast_mean": 0.00234,
+     "burned_share": 0.00254,
+     "top1pct_forecast": 0.01661,
+     "top1pct_burned": 0.01361,
+     "auc_by_region": {
+      "results_west_aug": 0.6551
+     },
+     "auc_ci95_by_region": {
+      "results_west_aug": [
+       0.614,
+       0.692
+      ]
+     }
     }
    }
   }

@@ -18,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from train import FEATS, REGIONS, fit
-from config import keep_own_country
+from config import keep_own_country, SEASONS
 import os
 from sklearn.linear_model import LogisticRegression
 from sklearn.isotonic import IsotonicRegression
@@ -120,9 +120,9 @@ def platt(z, y):
 
 def season_holdout(parts):
     # DOES IT HOLD IN ANOTHER TIME? Like "leave one region out", but leave one MONTH
-    # out: train on all other months, test on it. Our lightning data is only July 2024,
-    # so a real season test is impossible; we say so and, as a weaker stand-in, leave
-    # one WEEK out (train on the other weeks of all regions, test on this week).
+    # out: train on all other months, test on it. The second month is August 2024 in the
+    # western US (config.SEASONS); it is used here only, the live model never sees it.
+    # With one month of data we say so and, as a weaker stand-in, leave one WEEK out.
     allc = pd.concat([p.assign(region=d) for d, p in parts.items()], ignore_index=True)
     day = allc["day"].astype(str).str[:10]
     months = sorted(day.str[:7].unique())
@@ -143,11 +143,19 @@ def season_holdout(parts):
             y = te[t].values.astype(float)
             lazy = float(np.mean((m["base_rate"] - y) ** 2))
             brier = float(np.mean((p - y) ** 2))
-            per = [roc_auc_score(y[te["region"] == d], p[te["region"] == d]) for d in parts
-                   if 0 < y[te["region"] == d].sum() < (te["region"] == d).sum()]
+            per, ci = {}, {}
+            for d in parts:
+                here = (te["region"] == d).values
+                if 0 < y[here].sum() < here.sum():
+                    per[d] = float(roc_auc_score(y[here], p[here]))
+                    ci[d] = boot_ci(y[here], p[here])
+            top = np.argsort(p)[-max(1, len(p) // 100):]   # the 1% of cells the map would paint brightest
             row[t] = {"fires": int(y.sum()), "brier": round(brier, 5), "brier_lazy": round(lazy, 5),
                       "skill": round(1 - brier / lazy, 4) if lazy else None,
-                      "auc_region_mean": round(float(np.mean(per)), 4) if per else None}
+                      "auc_region_mean": round(float(np.mean(list(per.values()))), 4) if per else None,
+                      "forecast_mean": round(float(p.mean()), 5), "burned_share": round(float(y.mean()), 5),
+                      "top1pct_forecast": round(float(p[top].mean()), 5), "top1pct_burned": round(float(y[top].mean()), 5),
+                      "auc_by_region": {d: round(v, 4) for d, v in per.items()}, "auc_ci95_by_region": ci}
         res[k] = row
     out["by_period"] = res
     return out
@@ -359,7 +367,11 @@ def main():
     fig.tight_layout()
     os.makedirs("results", exist_ok=True)
     fig.savefig("results/calibration.png", dpi=120)
-    report["season_holdout"] = season_holdout(parts)
+    # Other months of the same places: only for the month test, never for training the live model.
+    seasons = {d: add_extra(pd.read_csv(os.path.join(d, "cells.csv")), "data" + d[7:]).dropna(subset=FEATS)
+               for d in ("results_" + name for name in SEASONS)
+               if os.path.exists(os.path.join(d, "cells.csv")) and os.path.exists(os.path.join("data" + d[7:], "weather_extra.csv"))}
+    report["season_holdout"] = season_holdout({**parts, **seasons})
     # 3) Save a, b (learned on ALL held-out predictions) into model.json; predict.py
     # applies them. train.py rewrites model.json, so run calib.py again after training.
     model = json.load(open("model.json"))
@@ -377,7 +389,7 @@ def main():
     json.dump(model, open("model.json", "w"), indent=1)
     print("season holdout:", json.dumps(report["season_holdout"]))
     for t, r in report.items():
-        if t == "season_holdout":
+        if t not in ("fire", "holdover"):
             continue
         print(t, "lazy", r["brier_lazy"], "a,b", r["calib_a_b"])
         for name in ("raw", "calibrated", "simple", "platt_region", "isotonic", "capped", "platt_sq"):

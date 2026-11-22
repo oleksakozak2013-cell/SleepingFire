@@ -28,7 +28,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-from config import MATCH_KM, MAX_DELAY_DAYS, HOLDOVER_HOURS, CELL_DEG, DATA, BBOX, RESULTS
+from config import MATCH_KM, MAX_DELAY_DAYS, HOLDOVER_HOURS, CELL_DEG, DATA, BBOX, RESULTS, REGION_NAME, STORM_START
 
 OUT = RESULTS
 R_EARTH = 6371.0
@@ -190,7 +190,8 @@ def main():
         plt.scatter(g.lon, g.lat, s=14, c=col[k], label=f"{k} ({len(g)})", edgecolors="k", linewidths=0.3)
     plt.xlim(BBOX[0], BBOX[2]); plt.ylim(BBOX[1], BBOX[3])
     plt.legend(loc="lower left", fontsize=8)
-    plt.title("Блискавки (синє) і пожежі від них, захід США, липень 2024")
+    plt.title(f"Блискавки (синє) і пожежі від них, {REGION_NAME}, {STORM_START:%m.%Y}" if REGION_NAME != "west"
+              else "Блискавки (синє) і пожежі від них, захід США, липень 2024")
     plt.tight_layout(); plt.savefig(os.path.join(OUT, "map.png"), dpi=130); plt.close()
 
     # 3) модель ризику

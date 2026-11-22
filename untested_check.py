@@ -20,11 +20,14 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
+from config import SEASONS
 from zones import FUEL_DRY, fuel_dry
 
 out = dict(fuel_dry=FUEL_DRY, train={})
 for f in sorted(glob.glob(os.path.join("results_*", "cells.csv"))):
     reg = os.path.basename(os.path.dirname(f))[len("results_"):]
+    if reg in SEASONS:   # another month kept for the season test, the model is not trained on it
+        continue
     d = pd.read_csv(f, usecols=["fire", "vpd_after", "rhmin_after", "rain_storm_mm"])
     y = d.fire > 0
     g = fuel_dry(d.vpd_after, d.rhmin_after, d.rain_storm_mm)

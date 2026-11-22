@@ -13,7 +13,7 @@ sometimes it "sleeps" in a log or roots for days and wakes up later
 | **Open-Meteo** weather archive | Rain, temperature, humidity, wind, days without rain |
 | Terrain (height and roughness of the ground) | Hills and slopes |
 
-Period: **15–25 July 2024** only. Regions: Western USA, Western Canada,
+Training period: **15–25 July 2024** only. Regions: Western USA, Western Canada,
 Eastern Canada, Eastern USA.
 
 ## 2. Cells
@@ -82,7 +82,9 @@ checks whether NASA saw fire inside them ("caught live").
 
 ## Honest limits
 
-- Only **11 days of one July (2024)**. Another season is not tested yet.
+- Trained on only **11 days of one July (2024)**. Tested on August 2024 in the western
+  US: weaker there, and the highest percentages come out about twice too high.
+  Other regions and seasons are not tested in another month.
 - **Eastern Canada and Eastern USA** have very few fires (19 and 3 sleeping
   ones), so their numbers are noisy — wide ranges.
 - No forest/grass map yet: the model does not know what fuel is in a square.
