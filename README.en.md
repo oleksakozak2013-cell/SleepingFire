@@ -234,5 +234,5 @@ but its exact percentages are not reliable.
 - Add fuel type (forest / grass / shrub) from an open land-cover raster.
 - Download a second month (August 2024) and check that the percentages hold in another season.
 - Score outside trained regions honestly (a separate layer: "the model is not tested here").
-- After two weeks of history, compare "caught live" fires (NASA FIRMS inside risk zones)
-  with chance.
+- Repeat the live "zones vs chance" check in fire season: for 07–22 Nov 2026 the zones held
+  9 of 88 fires against 8.0 expected by chance — no proven advantage yet (`caught_chance.py`).

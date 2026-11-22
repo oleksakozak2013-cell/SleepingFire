@@ -244,6 +244,25 @@ WHY = {   # feature: (en hi, en lo, uk hi, uk lo)
 }
 
 
+def chance_txt():
+    """Live zones against a random pick (caught_chance.py -> results/caught_chance.json), one sentence per language."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "caught_chance.json")
+    if not os.path.exists(f):
+        return None
+    r = json.load(open(f, encoding="utf-8"))
+    c, day = r["cells"], lambda d: f"{d[8:10]}.{d[5:7]}"
+    dec = lambda x: f"{x:.1f}".replace(".", ",")
+    period = f"{day(r['since'])}–{day(r['until'])}"
+    better = r["better_than_chance"]
+    en = (f"Check against chance, {period}: of {c['fires']} struck 10 km squares where NASA later saw fire (any cause), "
+          f"<b>{c['in_zones']}</b> were in our zones; a random pick of the same size would get <b>{c['expected']:.1f}</b>. "
+          + ("That is more than luck explains." if better else "So the live zones have <b>not</b> yet been shown to beat chance."))
+    uk = (f"Перевірка випадком, {period}: квадратів 10 км з ударом, де NASA потім бачила вогонь (з будь-якої причини), — "
+          f"{c['fires']}; у наших зонах з них <b>{c['in_zones']}</b>, а випадковий вибір такої ж площі дав би <b>{dec(c['expected'])}</b>. "
+          + ("Це більше, ніж пояснює випадок." if better else "Отже, наживо зони поки <b>не</b> довели, що кращі за випадок."))
+    return dict(en=en, uk=uk)
+
+
 def texts(st):
     """Усі написи сайту двома мовами. Цифри — справжні, з stats.json."""
     d = st["demo"]
@@ -323,12 +342,15 @@ def texts(st):
     strict_txt = strict_text()
     imp_txt = imp_text()
     uk_n = f"{c['n']} " + uk_plural(c["n"], "вогонь", "вогні", "вогнів")
+    chance = chance_txt()
     en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
              f"1–12 days after the lightning (fastest: {c['fast']} h). "
-             f"{c['days']} day{'s' if c['days'] != 1 else ''} of zones collected — too early for a verdict; we'll compare with chance after two weeks.")
+             + ("One fire can be listed on several days. " + chance["en"] if chance else
+                f"{c['days']} day{'s' if c['days'] != 1 else ''} of zones collected — too early for a verdict; we'll compare with chance after two weeks."))
     uk_lv = (f"З {sd} ми щодня зберігаємо зони ризику. Супутники NASA помітили <b>{uk_n}</b> у наших зонах ризику "
              f"через 1–12 діб після блискавки (найшвидше — за {c['fast']} год). "
-             f"Зібрано зон за {c['days']} дн. — для висновку ще рано; через два тижні порівняємо з випадковістю.")
+             + ("Один вогонь може бути в списку кілька днів. " + chance["uk"] if chance else
+                f"Зібрано зон за {c['days']} дн. — для висновку ще рано; через два тижні порівняємо з випадковістю."))
     en = dict(
         lv_t="Caught live", lv=en_lv,
         nav_home="Home", nav_map="Map", nav_about="About", nav_settings="Settings",
@@ -424,7 +446,8 @@ def texts(st):
              "<li>Dry air in the following days → <b>higher</b></li><li>Very hot low deserts → <b>lower</b> (little fuel)</li>",
         ab_l_t="Honest limits",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
-             "<li>Trained on one wave of summer storms (July 2024); weather grid is ~25 km.</li>",
+             "<li>Trained on one wave of summer storms (July 2024); weather grid is ~25 km.</li>"
+             + (f"<li>{chance['en']}</li>" if chance else ""),
         ab_who_t="Who made it",
         ab_who="A student from Ukraine, for the GENIUS Olympiad. Everything — downloading data, the model and this website — is written in Python.",
         # налаштування
@@ -526,7 +549,8 @@ def texts(st):
              "<li>Сухе повітря в наступні дні → <b>вищий</b></li><li>Гарячі низинні пустелі → <b>нижчий</b> (мало палива)</li>",
         ab_l_t="Чесні обмеження",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
-             "<li>Навчено на одній хвилі літніх гроз (липень 2024); сітка погоди ~25 км.</li>",
+             "<li>Навчено на одній хвилі літніх гроз (липень 2024); сітка погоди ~25 км.</li>"
+             + (f"<li>{chance['uk']}</li>" if chance else ""),
         ab_who_t="Хто зробив",
         ab_who="Учень з України, для олімпіади GENIUS. Усе — завантаження даних, модель і цей сайт — написано на Python.",
         st_t="Налаштування", st_lang="Мова", st_units="Одиниці", u_metric="Метричні (°C, км, м)", u_imp="США (°F, милі, фути)",

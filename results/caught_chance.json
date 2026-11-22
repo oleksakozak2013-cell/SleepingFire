@@ -1,0 +1,136 @@
+{
+ "since": "2026-11-07",
+ "until": "2026-11-22",
+ "days": 16,
+ "dropped_hot_before": 29,
+ "days_capped_at_3000": [
+  "2026-11-08",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-14",
+  "2026-11-15",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20"
+ ],
+ "cells": {
+  "fires": 88,
+  "in_zones": 9,
+  "expected": 8.0,
+  "in_zones_pct": 10.2,
+  "chance_pct": 9.1,
+  "ratio": 1.13,
+  "p": 0.366
+ },
+ "sites": {
+  "fires": 72,
+  "in_zones": 8,
+  "expected": 6.9,
+  "in_zones_pct": 11.1,
+  "chance_pct": 9.6,
+  "ratio": 1.15,
+  "p": 0.346
+ },
+ "by_day": {
+  "2026-11-07": {
+   "struck": 272,
+   "zone_pct": 73.5,
+   "fires": 2,
+   "in_zones": 1
+  },
+  "2026-11-08": {
+   "struck": 183,
+   "zone_pct": 83.1,
+   "fires": 6,
+   "in_zones": 6
+  },
+  "2026-11-09": {
+   "struck": 137,
+   "zone_pct": 46.0,
+   "fires": 1,
+   "in_zones": 0
+  },
+  "2026-11-10": {
+   "struck": 50,
+   "zone_pct": 2.0,
+   "fires": 7,
+   "in_zones": 1
+  },
+  "2026-11-11": {
+   "struck": 72,
+   "zone_pct": 9.7,
+   "fires": 1,
+   "in_zones": 0
+  },
+  "2026-11-12": {
+   "struck": 53,
+   "zone_pct": 9.4,
+   "fires": 1,
+   "in_zones": 0
+  },
+  "2026-11-13": {
+   "struck": 32,
+   "zone_pct": 0.0,
+   "fires": 0,
+   "in_zones": 0
+  },
+  "2026-11-14": {
+   "struck": 2019,
+   "zone_pct": 1.5,
+   "fires": 31,
+   "in_zones": 1
+  },
+  "2026-11-15": {
+   "struck": 1692,
+   "zone_pct": 0.3,
+   "fires": 8,
+   "in_zones": 0
+  },
+  "2026-11-16": {
+   "struck": 659,
+   "zone_pct": 0.0,
+   "fires": 27,
+   "in_zones": 0
+  },
+  "2026-11-17": {
+   "struck": 196,
+   "zone_pct": 2.0,
+   "fires": 2,
+   "in_zones": 0
+  },
+  "2026-11-18": {
+   "struck": 959,
+   "zone_pct": 6.8,
+   "fires": 0,
+   "in_zones": 0
+  },
+  "2026-11-19": {
+   "struck": 207,
+   "zone_pct": 4.3,
+   "fires": 0,
+   "in_zones": 0
+  },
+  "2026-11-20": {
+   "struck": 411,
+   "zone_pct": 10.7,
+   "fires": 2,
+   "in_zones": 0
+  },
+  "2026-11-21": {
+   "struck": 301,
+   "zone_pct": 0.7,
+   "fires": 0,
+   "in_zones": 0
+  },
+  "2026-11-22": {
+   "struck": 971,
+   "zone_pct": 9.2,
+   "fires": 0,
+   "in_zones": 0
+  }
+ },
+ "better_than_chance": false
+}
