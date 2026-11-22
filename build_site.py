@@ -956,7 +956,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#veil{transition:opacity .3s}#veil svg{animation:none}}
 .maplibregl-map{font:inherit;background:var(--sea)}
 #tp{top:182px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 10px;width:min(92vw,420px)}
-#tp.on{display:flex}#tp button{border:0;background:var(--btn);color:#fff;border-radius:10px;width:44px;height:44px;flex:none;font-size:16px;cursor:pointer}
+#tp.on{display:flex}#tp button{border:0;background:var(--btn);color:var(--btnt);border-radius:10px;width:44px;height:44px;flex:none;font-size:16px;cursor:pointer}
 #tp input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent)}#tp span{font-size:12px;color:var(--mute);min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
 .ctl{position:absolute;z-index:900;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;
  box-shadow:0 2px 10px #0002;font-size:14px}
@@ -965,7 +965,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #ds button.on{background:#c2410c;color:#fff}
 #srch{top:100px;left:56px;right:130px;max-width:340px;display:flex;gap:4px;padding:3px}
 #srch input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:6px 8px;outline:none}
-#srch button{border:0;background:var(--btn);color:#fff;border-radius:9px;padding:0 10px;min-width:44px;min-height:44px;flex:none;font-size:14px;cursor:pointer}
+#srch button{border:0;background:var(--btn);color:var(--btnt);border-radius:9px;padding:0 10px;min-width:44px;min-height:44px;flex:none;font-size:14px;cursor:pointer}
 #srch #me{background:transparent;color:var(--ink);font-size:17px}
 #lyb{top:64px;right:12px;padding:8px 12px;cursor:pointer;border:1px solid var(--line)}
 #tpb{top:64px;left:56px;padding:8px 12px;cursor:pointer;font-weight:600}
@@ -1031,7 +1031,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .idots span.on{background:var(--accent)}
 .ia{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 .ia button{font:inherit;border:0;border-radius:10px;padding:9px 14px;min-height:44px;min-width:44px;cursor:pointer;background:transparent;color:var(--mute)}
-.ia button.pri{background:var(--btn);color:#fff;font-weight:600}
+.ia button.pri{background:var(--btn);color:var(--btnt);font-weight:600}
 """
 
 MAP_JS = r"""
@@ -1174,9 +1174,16 @@ function build(){if(!READY)return;TP=1440;if(TT){clearInterval(TT);TT=null}const
  ANIM=[];CCARD=[];ACARD=[];
  // Олекса 11.11: «не вірю, що ту сплячу пожежу досі ніхто не погасив». Журнал — це історія: одна пожежа,
  // бачена кілька разів, — одна позначка; а «Зараз» звіряє з вогнем NASA за останні 24 год.
- const CG={};(D.caught||[]).forEach(c=>{const k=c[4]+'|'+c[6];(CG[k]=CG[k]||[]).push(c)});
+ // A place = the same or touching 0.1 degree cells, on any day: the rule of caught_chance.caught_places,
+ // so the map has as many markers as the counter on the home page.
+ const places=log=>{const cells=new Map(),out=[];
+  log.forEach(c=>{const x=Math.floor(c[1]*10),y=Math.floor(c[0]*10),k=x+','+y;if(!cells.has(k))cells.set(k,{x:x,y:y,g:[]});cells.get(k).g.push(c)});
+  for(const [k,first] of cells){cells.delete(k);const group=[first];
+   for(const f of group)for(let a=f.x-1;a<=f.x+1;a++)for(let b=f.y-1;b<=f.y+1;b++){const n=a+','+b;if(cells.has(n)){group.push(cells.get(n));cells.delete(n)}}
+   out.push(group.flatMap(f=>f.g).sort((p,q)=>p[3]<q[3]?-1:p[3]>q[3]?1:0))}
+  return out};
  const near=(a,b)=>Math.abs(a[0]-b[0])<.03&&Math.abs(a[1]-b[1])<.035,cf=[],af=[];
- Object.values(CG).map(g=>g.sort((a,b)=>a[3]<b[3]?-1:1)).forEach((g,i)=>{const c=g[0],l=g[g.length-1],burn=(DATA.live.active||[]).some(a=>near(a,c));
+ places(D.caught||[]).forEach((g,i)=>{const c=g[0],l=g[g.length-1],burn=(DATA.live.active||[]).some(a=>g.some(s=>near(a,s)));
   const card=()=>sheet(`<h3>🔥 ${T('c_t')}</h3><div class="sub">${ll2(c[0],c[1])}</div><p style="margin:6px 0">${T('c_s').replace('{h}',U.dur(c[7]))}</p><p style="margin:6px 0;font-weight:700;color:${burn?'#c92a2a':'var(--mute)'}">${T('c_now')}: ${T(burn?'c_burn':'c_out')}</p><table>${tr('c_zone','#'+c[4]+' · '+T('lv'+c[5]))}${tr('c_strike',U.d(c[6]))}${tr('c_first',U.d(c[3]))}${g.length>1?tr('c_last',U.d(l[3]))+tr('c_times',g.length+' '+T('c_x')):''}${tr('c_after',U.dur(c[7]))}</table>`+acts(c[0],c[1],'c='+i));
   CCARD.push(card);cf.push(PT(c[0],c[1],{i:i,burn:burn}));
   if(burn)ANIM.push({ll:[c[0],c[1]],w:1e9,g:'caught',k:'f',i:i,card:card})});
