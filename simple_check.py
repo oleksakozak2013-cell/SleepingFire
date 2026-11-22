@@ -9,6 +9,7 @@ Input:  results*/cells.csv (same data and clamping as calib.py).
 Output: results/simple_check.csv — AUC per region, "leave one region out"
         (train on the other regions, test on this one), full vs simple model.
 Read-only: model.json is NOT touched, train.py is NOT changed.
+Run: python simple_check.py
 """
 import os
 

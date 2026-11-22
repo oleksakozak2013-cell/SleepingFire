@@ -4,6 +4,7 @@ Leave-one-region-out check (train on all other regions, test on the unseen one)
 for several regularisation strengths C (sklearn default C=1 is what train.py uses).
 Small C = stronger pull of weights to zero (simpler model), big C = weaker.
 Only READS data; model.json is never touched.
+Input:  results*/cells.csv (+ data*/ weather extras)
 Output: results/reg_sweep.csv (region, target, C, auc).
 Run: python reg_sweep.py
 """

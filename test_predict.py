@@ -1,7 +1,9 @@
 """Offline sanity test for model.json + predict.prob (no network).
 
 Run after every `python train.py` + `python calib.py`:
-    python test_predict.py   ->  prints "OK" or the failed checks.
+    python test_predict.py
+Input:  model.json
+Output: "OK" or the failed checks.
 
 Checks:
   1. model.json is complete: shared lo/hi have the same length as "features",

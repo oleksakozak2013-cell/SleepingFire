@@ -5,6 +5,7 @@ Output: results/region_gap.csv - per region: number of cells, fire share,
         mean of every feature, and the AUC of each feature alone for "fire"
         inside that region (0.5 = useless). If a feature that works in the west
         is near 0.5 in the east, that is where the gap comes from.
+Run: python region_gap.py
 """
 import os
 import pandas as pd

@@ -2,6 +2,11 @@
 
 Numbers with a decimal point (or 4+ digits) are checked; small integers like
 step numbers, x2/x4/x8 and "24 hours" are skipped.
+EXPLAIN.uk.md is checked the same way, and both READMEs must use the glossary words.
+
+Input:  EXPLAIN.md, EXPLAIN.uk.md, README.md, README.en.md, results/*.json, results/*.csv
+Output: "ok: ..." lines, or the first problem; exit code 0 / 1
+Run:    python test_explain_numbers.py
 """
 import glob
 import re

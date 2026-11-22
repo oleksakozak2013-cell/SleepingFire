@@ -1,5 +1,6 @@
 """Build the knowledge base for the future "Ask Sleeping Fire" assistant.
 
+Input:  results/calibration.json, site/data/stats.json, site/data/zones_live.json
 Output: site/data/kb.json (en + uk). Every number is read from the result files
 (results/calibration.json, site/data/stats.json, site/data/zones_live.json),
 nothing is typed in by hand, so the assistant cannot repeat a stale number.

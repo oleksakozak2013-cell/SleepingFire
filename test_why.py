@@ -1,6 +1,8 @@
 """Offline test for predict.why() — the "why is the risk high here" line on the map (no network).
 
-    python test_why.py   ->  prints "OK" or the failed checks.
+Input:  model.json
+Output: "OK" or the failed checks.
+Run:    python test_why.py
 
 site/demo.json keeps only rounded rain/tmax/elev, not all model features, so the test makes
 20 random cells inside the model's own lo..hi range (fixed seed) and uses their average as ref,

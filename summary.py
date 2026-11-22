@@ -6,6 +6,7 @@ Reads only (trains nothing):
   site/data/caught_log.json        - live NASA fires that appeared inside our zones
   site/data/history/zones_*.json   - how many days of live zones we have
 Writes: results/summary.md (English, one plain sentence per row).
+Run: python summary.py
 """
 import csv
 import glob

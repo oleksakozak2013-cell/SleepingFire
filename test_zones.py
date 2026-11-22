@@ -11,6 +11,8 @@ zone_threshold_region.py, then checks for the western US, for the "simple" sleep
      than results_west/cells.csv (rerun python own_base.py);
   4. "top 15 % riskiest cells per day" covers 15 % +- 1 of struck cells
      (top_share_day in zone_threshold_region.py), and so does the whole-period version.
+Input:  results*/cells.csv, own_base.json
+Output: "zones OK ..." or "FAIL: ..."
 Exit code: 0 if all checks pass, 1 otherwise.
 Run: python test_zones.py
 """

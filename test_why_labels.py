@@ -1,6 +1,8 @@
 """Offline test: every reason on a zone card has a human label in English and Ukrainian.
 
-    python test_why_labels.py   ->  prints "OK" or the missing labels.
+Input:  model.json, site/data/zones_*.json, site/data/history/zones_*.json
+Output: "OK" or the missing labels.
+Run:    python test_why_labels.py
 
 predict.why() writes reasons like "soil_before:hi" or "relief_m:lo" for any feature the map
 model uses. The map shows build_site.WHY words for them; a missing word would show the raw

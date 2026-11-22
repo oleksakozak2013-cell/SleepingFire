@@ -5,7 +5,9 @@ held-out region compares the Brier score of
   raw        - sigmoid(z), the model as trained on the other regions
   calibrated - sigmoid(a*z + b), a, b learned on the OTHER regions' held-out z (honest)
   lazy       - always the training base rate
-Lower Brier = better. Reads only results*/cells.csv; writes results/platt_by_region.json.
+Lower Brier = better.
+Input:  results*/cells.csv (+ data*/ weather extras).
+Output: results/platt_by_region.json and a printed table.
 Nothing is trained into model.json.
 
 Usage:  python platt_by_region.py

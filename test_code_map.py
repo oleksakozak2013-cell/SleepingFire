@@ -4,6 +4,8 @@ Two rules, so the code map for the GENIUS jury never goes stale:
   1. every script named in CODE_MAP.md (`*.py`, `*.sh`, `*.js`, `*.html`) exists;
   2. every *.py file in the root of this folder is named in CODE_MAP.md
      (a new script without its line in the map is an error).
+Input:  CODE_MAP.md and the file names in this folder
+Output: "OK ..." or what is missing
 Run: python test_code_map.py   (exit 1 on any problem)
 """
 import glob

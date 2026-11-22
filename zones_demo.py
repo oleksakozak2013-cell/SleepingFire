@@ -7,6 +7,7 @@ Three panels:
   1. cells       - risk ratio of each 0.1 deg cell (chance / region base);
   2. blurred     - the normalised blur zones.py makes (same STEP and SIGMA);
   3. zones       - the x2 / x4 / x8 zones zones.build() really returns.
+Input:  no region data (the made-up world from test_zone_build.py)
 Output: results/zones_demo.png
 Run: python zones_demo.py
 """

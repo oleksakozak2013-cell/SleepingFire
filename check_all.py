@@ -19,8 +19,11 @@ What it does:
                                so stale numbers after calib.py / lift_boot.py are caught).
  13. Runs test_pack.py       (map borders: pack() in build_site + JS unpack() keep every
                                point within 0.0005 deg / 0.05 deg).
- 14. Runs summary_png.py      (redraws results/summary.png from the json files;
+ 14. Runs test_code_map.py   (CODE_MAP.md names every root .py and only real scripts).
+ 15. Runs test_docstrings.py (every root .py says in English: what, input, output, run).
+ 16. Runs summary_png.py      (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
+Input:  the files of this folder (code, model.json, results, site data); no network.
 Output: one line per check, then every WARNING line the tests printed (stale demo,
         stale own_base.json ...) in one block, so it is not lost, and a summary "N of N OK".
 Exit code: 0 if everything passed, 1 if anything failed.
@@ -39,7 +42,8 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "test_zones.py",
          "test_zone_build.py", "test_calib.py", "test_boot.py", "test_why.py", "test_why_labels.py", "test_how_files.py",
-         "test_explain_numbers.py", "test_pack.py", "test_code_map.py", "summary_png.py"]
+         "test_explain_numbers.py", "test_pack.py", "test_code_map.py",
+         "test_docstrings.py", "summary_png.py"]
 
 
 WARNINGS = []  # "WARNING" lines collected from the tests' output

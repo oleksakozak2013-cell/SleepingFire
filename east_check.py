@@ -7,6 +7,7 @@ What it does: drop_check.py (13.11) showed the holdover (sleeping fire) model on
      (single-feature AUC: > 0.5 means "more of it -> more sleeping fires").
   If the signs disagree, the east simply behaves differently for that feature.
 Input:  results*/cells.csv (same data and clamping as train.py). Only reads, writes nothing.
+Output: printed table (weight and single-feature AUC of every feature).
 Run: python east_check.py
 """
 import os

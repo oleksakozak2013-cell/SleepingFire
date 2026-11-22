@@ -1,6 +1,8 @@
 """Every script named in the "Files" table of HOW_IT_WORKS.md must exist.
 
 Keeps the one-page explanation for the GENIUS jury honest when files are renamed.
+Input:  HOW_IT_WORKS.md and the file names in this folder
+Output: "OK ..." or the missing files
 Run: python test_how_files.py   (exit 1 if a named file is missing)
 """
 import os

@@ -14,6 +14,7 @@ Careful: features that move together (humidity, heat, VPD) share one effect.
 The model gives most of it to one of them (humidity) and small "corrections"
 to the others, so a small weight with an odd sign is not a separate effect.
 For "what matters most" see feat_importance.py (AUC drop when shuffled).
+Run: python features_fig.py
 """
 import json
 

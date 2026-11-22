@@ -2,8 +2,10 @@
 
 GLM (on GOES-16/18) only covers roughly 54-56 degrees of latitude. Fires beyond that edge
 can never be matched to a flash, so the model has no lightning there at all.
-Writes results/glm_coverage.json: per region the flash latitude range and how many
-fires lie outside it. Run: python glm_coverage.py
+Input:  data_<region>/flashes.csv and fires.csv
+Output: results/glm_coverage.json: per region the flash latitude range and how many
+fires lie outside it.
+Run: python glm_coverage.py
 """
 import json
 import os

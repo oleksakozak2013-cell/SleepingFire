@@ -17,6 +17,8 @@ Expected:
      and all zones together are at most 3x the spot area;
   5. a world with only low risk gives no zones at all.
 zones.py itself is not changed.
+Input:  no region data (the made-up world above)
+Output: "zone build OK ..." or the failed checks
 Exit code: 0 if all checks pass, 1 otherwise.
 Run: python test_zone_build.py
 """

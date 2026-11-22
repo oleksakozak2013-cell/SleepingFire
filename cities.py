@@ -3,6 +3,7 @@ What: a list of big cities in the Americas in English and Ukrainian, so the map 
   a city without calling an online geocoder (claude.ai pages cannot reach Nominatim).
 Input: none (data inside the file)
 Output: CITIES = [english name, ukrainian name, latitude, longitude], used by build_site.py
+Run: not run by itself, build_site.py imports it
 
 Вбудований пошук міст (08.11): на claude.ai сторінка не може ходити до Nominatim, тож великі міста
 Америки — тут, англійською й українською. [англ., укр., широта, довгота]. Решта — Nominatim (працює поза claude.ai)."""

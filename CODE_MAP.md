@@ -73,7 +73,7 @@ What each experiment found, in full, is in `EXPLAIN.md` and in the notes of `PIL
 
 `test_predict.py` · `test_site_numbers.py` · `test_readme_numbers.py` · `test_zones.py` ·
 `test_zone_build.py` · `test_calib.py` · `test_boot.py` · `test_why.py` · `test_why_labels.py` ·
-`test_how_files.py` · `test_explain_numbers.py` · `test_pack.py` · `test_code_map.py` (this map matches the real scripts) · `phone_check.js` (website on a 390 px phone).
+`test_how_files.py` · `test_explain_numbers.py` · `test_pack.py` · `test_code_map.py` (this map matches the real scripts) · `test_docstrings.py` (every script explains itself) · `phone_check.js` (website on a 390 px phone).
 
 ## 5. Old
 

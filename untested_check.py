@@ -8,6 +8,7 @@
      risk with and without the rule on trained cells (cells the rule drops count as 0);
    - Amazon (lat -20..5, lon -75..-45): share of storm cells that the rule keeps
      (rainy season -> should be almost empty).
+Input:  results_*/cells.csv, site/risk.json
 Output: results/untested_check.json
 
 Run: python untested_check.py

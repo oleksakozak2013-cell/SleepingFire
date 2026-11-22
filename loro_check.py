@@ -1,12 +1,15 @@
 """LEAVE-ONE-REGION-OUT CHECK (СВ-АМ3, English summary for the GENIUS final)
 What it does: for every region, train on ALL OTHER regions and test on this one.
   This is the honest question "would the model work in a place it never saw?".
-Regions: the 5 North-American ones (labels from fire databases, weight 1) plus any
+Regions: the 4 North-American ones (labels from fire databases, weight 1) plus any
   FIRMS region (config.FIRMS_REGIONS) whose results_<name>/cells.csv already exists
   (labels from satellite hotspots, weaker -> weight FIRMS_WEIGHT).
 Rule from PILOT.md: a new region with AUC < 0.6 stays in the "untested" map layer only;
   old regions must not get worse (west >= 0.73 for "fire").
+Input:  results_<region>/cells.csv (+ data_<region>/ weather extras).
 Output: results/loro.json. Does NOT touch model.json.
+Run: python loro_check.py             (all regions that have cells.csv)
+     python loro_check.py --no-firms  (database regions only -> results/loro_nofirms.json)
 
 Перевірка «залиш-один-регіон»: вчимо на всіх інших, міряємо на цьому.
 Запуск: python loro_check.py            (лише перевірка)

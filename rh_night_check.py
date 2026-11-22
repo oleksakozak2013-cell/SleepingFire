@@ -12,6 +12,8 @@ Two tests, both with the logistic model, base features vs base + window:
 Keep rule (PILOT.md СВ-ШІ3): a window goes into the model only if, for the sleeping
 fire, the paired 95% AUC-difference interval is above 0 in the west in BOTH tests and
 below 0 (worse beyond noise) in no region in either test.
+Input:  results*/cells.csv (+ data*/ weather extras),
+        data*/weather.csv
 Output: results/rh_night_check.csv, results/rh_night_check.json
 Run:   python rh_night_check.py            (minutes; run in background with a log)
        python rh_night_check.py --selftest

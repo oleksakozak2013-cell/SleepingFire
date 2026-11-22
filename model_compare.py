@@ -14,6 +14,7 @@ Measures per region: AUC for any fire and for sleeping fire (holdover) with a
 Noise rule (from PILOT.md): a model replaces logistic only if its AUC is higher
   with the paired-bootstrap 95% interval of the difference above 0 in >= 3 of 4
   regions. Otherwise logistic stays - "boosting is not better" is a result too.
+Input:  results*/cells.csv (+ data*/ weather extras)
 Output: results/model_compare.csv, results/model_compare.json, results/model_compare.png
 Run:   python model_compare.py   (a few minutes; ran in background with a log)
 """

@@ -13,6 +13,8 @@ Honest test (same as model_compare.py): leave-one-region-out with the logistic m
 For every feature: base features vs base + this feature, AUC difference with a paired
 95% bootstrap interval. A feature is KEPT only if the interval is above 0 for the
 sleeping fire in >= 3 of 4 regions (PILOT.md rule "beyond noise").
+Input:  results*/cells.csv (+ data*/ weather extras),
+        data*/weather.csv and terrain.csv
 Output: results/feat_new.csv, results/feat_new.json
 Run:   python feat_new.py           (minutes; run in background with a log)
        python feat_new.py --selftest

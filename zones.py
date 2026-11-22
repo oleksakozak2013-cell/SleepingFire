@@ -2,6 +2,7 @@
 What it does: turns many 10 km risk squares into smooth zones a person can read
   ("check this valley first"), like isobars on a weather map.
 Input:  cells with risk (from predict.py / the demo storm), land mask (land.py).
+Run: python zones.py (demo + live) or python zones.py --live (live only)
 Output: site/data/zones_*.json, fires_demo.json, flashes_demo.json, stats.json for the map.
 Zone levels: x2, x4, x8 = how many times the risk is above the average of the SAME region
   (own_base.json from own_base.py; x1 was dropped 13.11: it covered 69% of the western US).

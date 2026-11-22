@@ -4,6 +4,8 @@ What it does: takes the lightning of the last day and gives each ~10 km cell a
 Input:  model.json (from train.py), live lightning from GOES satellites,
   weather forecast from Open-Meteo (rain during the storm, soil moisture, heat, dry air).
 Output: site/risk.json - one point per cell with its fire and holdover chance; the map draws it.
+Run: python predict.py                     (last 24 h)
+     python predict.py --at 2024-07-17T06  (replay of a past storm, the demo)
 
 Крок 6. Прогноз «зараз»: які удари блискавки останньої доби можуть стати пожежею.
 

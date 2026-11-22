@@ -4,6 +4,7 @@ What: one place for all project settings: region box, storm dates, how close and
   Change a value here and every step uses it. SF_REGION=canada switches the region.
 Input: environment variable SF_REGION (west by default)
 Output: constants imported by every other script
+Run: not run by itself, the other scripts import it
 
 Налаштування: яка гроза і де. Міняєш тут — працює весь проєкт."""
 from datetime import datetime, timezone

@@ -5,6 +5,7 @@ Input:  results*/cells.csv for every region (made by analyze.py) + extra daily
   weather (dry days before the storm, wind after) from get_weather_extra.py.
 Output: model.json - plain numbers (means, scales, coefficients) so the website
   and predict.py can use the model without any ML library.
+Run: python train.py  (then runs calib.py itself; --no-calib skips that)
 Honest check: train on one region, test on another (AUC: 0.5 = coin flip, 1 = perfect).
 
 Крок 5. Навчити модель на історичній грозі й зберегти її в model.json.
