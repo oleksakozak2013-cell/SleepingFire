@@ -1093,7 +1093,18 @@ function topCard(){const z=topZones();let h=`<h3>🎯 ${T('top')}</h3><div class
  z.forEach((f,i)=>{const p=f.properties;h+=`<div class="row" onclick="goZone(${p.id})"><b class="n">${i+1}</b><span class="pill" style="background:${COL[p.level]}">×${nf(p.risk_max,1)}</span>
   <div class="m"><b>${T('zone')} #${p.id}</b>${p.trained===false||p.weather===false?` ⚠`:''} · ${U.a(p.area_km2)}<br>${ll2(p.peak[0],p.peak[1])} · ${U.d(p.last)}</div></div>`});
  if(z.length)h+=`<div class="acts"><button onclick="exportGPX()">⬇ ${T('gpx')}</button><button onclick="exportCSV()">⬇ ${T('csv')}</button></div>`;sheet(h)}
-function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===id);if(!z)return;
+function goZone(id){const z=DATA[cur].zones.features.find(f=>f.properties.id===id);if(z)showZone(z)}
+// A shared zone link is z=lat,lng,level of the peak: the id is only a rank and moves with every update.
+// Order: same peak and level (smoothing can leave a peak just outside its outline), then the same level
+// around that point, then the strongest zone around it. Zones are nested, so the point alone is not enough.
+// No zone there any more: show the spot. An old z=<number> link opens nothing rather than a wrong zone.
+const zoneHash=p=>markHash('z',p.peak)+','+p.level;
+function openZoneLink(v){const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(\d+)$/.exec(v||'');if(!m)return;
+ const lat=+m[1],lng=+m[2],L=+m[3];if(Math.abs(lat)>85||Math.abs(lng)>180)return;
+ const F=DATA[cur].zones.features,around=F.filter(f=>inZone(lng,lat,f)).sort((a,b)=>b.properties.level-a.properties.level);
+ const z=F.find(({properties:p})=>p.level===L&&samePt(p.peak,lat,lng))||around.find(f=>f.properties.level===L)||around[0];
+ if(z)showZone(z);else goSpot(lat,lng)}
+function showZone(z){
  const c=z.geometry.coordinates.flat(Infinity);let a=[180,90,-180,-90];
  for(let i=0;i<c.length;i+=2)a=[Math.min(a[0],c[i]),Math.min(a[1],c[i+1]),Math.max(a[2],c[i]),Math.max(a[3],c[i+1])];
  map.fitBounds([[a[0],a[1]],[a[2],a[3]]],{maxZoom:8,padding:{top:30,left:20,right:20,bottom:Math.round(innerHeight*.4)}});zoneCard(z,{lat:z.properties.peak[0],lng:z.properties.peak[1]})}
@@ -1102,15 +1113,19 @@ function spotCard(ll){const c=cellRows(ll.lat,ll.lng);sheet(`<h3>${T('spot')}</h
 // c = a fire from the caught log (any sighting of that place), f = a NASA fire. If the marker is gone,
 // show the spot; a fire link waits for the hourly server list, which can arrive after the first draw.
 let WAITF=null;
+const samePt=(p,lat,lng)=>Math.abs(p[0]-lat)<.0001&&Math.abs(p[1]-lng)<.0001;
 const markHash=(k,p)=>k+'='+p[0].toFixed(4)+','+p[1].toFixed(4);
 function goMark(k,v){const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v||'');if(!m)return;
  const lat=+m[1],lng=+m[2];if(Math.abs(lat)>85||Math.abs(lng)>180)return;
- const same=p=>Math.abs(p[0]-lat)<.0001&&Math.abs(p[1]-lng)<.0001;
+ const same=p=>samePt(p,lat,lng);
  const i=k==='c'?CPLACE.findIndex(g=>g.some(same)):(DATA[cur].active||[]).findIndex(same);
- map.jumpTo({center:[lng,lat],zoom:8});map.panBy([0,Math.round(innerHeight*.2)],{duration:0});
+ moveTo(lat,lng);
  WAITF=null;if(i>=0){(k==='c'?CCARD:ACARD)[i]();return}
  if(k==='f')WAITF=v;
- src('pin',FC([PT(lat,lng)]));spotCard({lat:lat,lng:lng})}
+ pinSpot(lat,lng)}
+function moveTo(lat,lng){map.jumpTo({center:[lng,lat],zoom:8});map.panBy([0,Math.round(innerHeight*.2)],{duration:0})}
+function pinSpot(lat,lng){src('pin',FC([PT(lat,lng)]));spotCard({lat:lat,lng:lng})}
+function goSpot(lat,lng){moveTo(lat,lng);pinSpot(lat,lng)}
 function sheet(h){const s=document.getElementById('sheet');s.innerHTML=`<button class="x" onclick="this.parentNode.style.display='none'" aria-label="close">✕</button>`+h;s.style.display='block'}
 function thinTxt(la,lo){const r=THIN.find(t=>lo>=t[0][0]&&lo<t[0][2]&&la>=t[0][1]&&la<t[0][3]);
  return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1]).replace('{f}',plural(r[1],T('thin_f')))}</div>`:''}
@@ -1120,13 +1135,13 @@ function plural(n,forms){const f=forms.split('|');if(f.length<3)return f[n===1?0
 function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  const inside=F.filter(f=>inZone(f.lon,f.lat,z)),cnt=k=>inside.filter(f=>f.kind===k).length;
  let h=`<h3>${T('zone')} #${p.id} <span class="pill" style="background:${COL[p.level]}">${T('lv'+p.level)}</span></h3>
- <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.why&&p.why.length?`<div class="sub why">${T('why')}: ${p.why.map((k,i)=>T('w_'+k)+(p.why_push&&p.why_push[i]!=null?' <b>+'+nf(p.why_push[i],2)+'</b>':'')).join(' · ')}</div>${p.why_push&&p.why_push.length?`<div class="sub hint">${T('why_h')}</div>`:''}`:''}${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],'z='+p.id)}<table>`+
+ <div class="sub">${ll2(p.peak[0],p.peak[1])}</div>${p.why&&p.why.length?`<div class="sub why">${T('why')}: ${p.why.map((k,i)=>T('w_'+k)+(p.why_push&&p.why_push[i]!=null?' <b>+'+nf(p.why_push[i],2)+'</b>':'')).join(' · ')}</div>${p.why_push&&p.why_push.length?`<div class="sub hint">${T('why_h')}</div>`:''}`:''}${p.trained===false?`<div class="exp">⚠ ${T('exp')}</div>`:''}${p.weather===false?`<div class="exp">⚠ ${T('no_w')}</div>`:''}${thinTxt(p.peak[0],p.peak[1])}${acts(p.peak[0],p.peak[1],zoneHash(p))}<table>`+
  tr('area',U.a(p.area_km2))+tr('flashes',p.flashes.toLocaleString(loc))+tr('peak','×'+nf(p.risk_max,1)+' '+T('avg').replace('× ',''))+
  tr('p_sleep',T('up_to')+' '+nf(p.sleep_p,2)+'%')+tr('p_fire',T('up_to')+' '+nf(p.fire_p,1)+'%')+
  tr('rain',T('mean')+' '+U.mm(p.rain_mm)+' · '+T('max')+' '+U.mm(p.rain_max))+tr('heat',U.t(p.tmax))+
  tr('elev',U.m(p.elev_min)+' – '+U.m(p.elev_max))+tr('last',U.d(p.last)+agoTxt(p.last))+tr('watch',watchTxt(p.last));
  if(F.length)h+=tr('later',`<span style="color:#c92a2a">● ${cnt('sleeping')}</span> &nbsp;<span style="color:#777">● ${cnt('quick')}</span>`);
- h+='</table>';history.replaceState(null,'','#ds='+cur+'&z='+p.id);const c=cellRows(ll.lat,ll.lng);if(c)h+=`<h4>${T('spot')}</h4><table>${c}</table>`;sheet(h)}
+ h+='</table>';history.replaceState(null,'','#ds='+cur+'&'+zoneHash(p));const c=cellRows(ll.lat,ll.lng);if(c)h+=`<h4>${T('spot')}</h4><table>${c}</table>`;sheet(h)}
 function fireCard(f){const e=T('e_'+f.kind).replace('{d}',f.delay_h==null?'':U.dur(f.delay_h));
  sheet(`<h3>🔥 ${f.name}</h3><div class="sub"><span class="pill" style="background:${FK[f.kind].c==='#fff'?'#888':FK[f.kind].c}">${T('k_'+f.kind)}</span> · ${f.state}</div>
  <p style="margin:6px 0">${e}</p><table>${tr('found',U.d(f.found))+tr('size',U.ac(f.acres))+
@@ -1272,7 +1287,7 @@ const VEIL=(function(){const v=document.getElementById('veil'),t0=performance.no
  const off=()=>{if(done)return;done=true;ANIMON=true;if(v){v.classList.add('off');setTimeout(()=>v.remove(),1800)}};
  setTimeout(off,9000);return()=>setTimeout(()=>requestAnimationFrame(off),Math.max(0,700-(performance.now()-t0)))})();
 map.on('load',()=>initLayers().then(()=>{READY=true;build();if(cur==='live')map.jumpTo({center:[-85,15],zoom:2});
- if(HS.get('z'))goZone(+HS.get('z'));else for(const k of ['c','f'])if(HS.get(k)){goMark(k,HS.get(k));break}
+ if(HS.get('z'))openZoneLink(HS.get('z'));else for(const k of ['c','f'])if(HS.get(k)){goMark(k,HS.get(k));break}
  map.once('idle',VEIL)}));
 // Пожежі NASA наживо з сервера Picardo (оновлює щогодини; Олекса 09.11: «у прямому часі»). На claude.ai запит заблоковано — лишаються вбудовані.
 fetch('https://mellow-vibrancy-production-991c.up.railway.app/sf/fires').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.cells||!j.cells.length)return;
