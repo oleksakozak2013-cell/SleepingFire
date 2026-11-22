@@ -104,6 +104,15 @@ def sites(fires):
     return out
 
 
+def caught_places(log):
+    """Places in the caught-live log: the same or touching 0.1 degree cells, on any day, are one place."""
+    cells = {}
+    for c in log:  # c = [lat, lon, power, seen at, ...]
+        key = (int(np.floor(c[1] * 10)), int(np.floor(c[0] * 10)))
+        cells[key] = min(cells.get(key, c[3]), c[3])
+    return len(sites([dict(cell=k, t=t) for k, t in cells.items()]))
+
+
 def score(fires):
     """Hits against chance; p = probability that luck alone gives this many hits or more."""
     prob = np.array([1.0])
@@ -131,6 +140,8 @@ def selftest():
     assert (r["fires"], r["in_zones"], r["expected"], dropped) == (2, 1, 0.5, 1), (r, dropped)
     assert abs(r["p"] - 0.4375) < 0.001, r  # 1 - 0.75^2
     assert score(sites(fires))["fires"] == 1
+    log = [[49.621, -126.004, 1, "17"], [49.626, -126.02, 1, "19"], [49.71, -126.11, 1, "18"], [47.2, -124, 1, "19"]]
+    assert caught_places(log) == 2 and caught_places([]) == 0
     print("selftest OK")
 
 

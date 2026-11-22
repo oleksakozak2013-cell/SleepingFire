@@ -271,7 +271,7 @@ def texts(st):
     ts = d["this_storm"]
     c = st.get("caught") or dict(n=0, zones=0, since="", days=0, fast=0)
     sd = c["since"][8:10] + "." + c["since"][5:7] if c["since"] else ""
-    en_n = "1 fire" if c["n"] == 1 else f"{c['n']} fires"
+    en_n = "1 place" if c["n"] == 1 else f"{c['n']} places"
     # AUC numbers come from calib.py (results/calibration.json), never typed by hand.
     cal = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "calibration.json")))
     regs = ["results_west", "results_canada", "results_canada_east"]
@@ -341,15 +341,15 @@ def texts(st):
     day_txt = day_auc_text()
     strict_txt = strict_text()
     imp_txt = imp_text()
-    uk_n = f"{c['n']} " + uk_plural(c["n"], "вогонь", "вогні", "вогнів")
+    uk_n = f"{c['n']} " + uk_plural(c["n"], "місці", "місцях", "місцях")
     chance = chance_txt()
-    en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted <b>{en_n}</b> inside our risk zones "
+    en_lv = (f"Since {sd} we save the risk zones every day. NASA satellites have spotted fire in <b>{en_n}</b> inside our risk zones "
              f"1–12 days after the lightning (fastest: {c['fast']} h). "
-             + ("One fire can be listed on several days. " + chance["en"] if chance else
+             + ("Sightings in the same or touching 10 km squares count as one place. " + chance["en"] if chance else
                 f"{c['days']} day{'s' if c['days'] != 1 else ''} of zones collected — too early for a verdict; we'll compare with chance after two weeks."))
-    uk_lv = (f"З {sd} ми щодня зберігаємо зони ризику. Супутники NASA помітили <b>{uk_n}</b> у наших зонах ризику "
+    uk_lv = (f"З {sd} ми щодня зберігаємо зони ризику. Супутники NASA помітили вогонь у <b>{uk_n}</b> в наших зонах ризику "
              f"через 1–12 діб після блискавки (найшвидше — за {c['fast']} год). "
-             + ("Один вогонь може бути в списку кілька днів. " + chance["uk"] if chance else
+             + ("Вогонь у тому самому чи сусідньому квадраті 10 км рахуємо як одне місце. " + chance["uk"] if chance else
                 f"Зібрано зон за {c['days']} дн. — для висновку ще рано; через два тижні порівняємо з випадковістю."))
     en = dict(
         lv_t="Caught live", lv=en_lv,
@@ -697,11 +697,11 @@ def _page(name, title, body, extra_head="", scripts=""):
 # Home as a "control centre" (Olexa 20.11: futuristic, animated): a dark first screen with the Americas,
 # where today's real flashes (site/flashes.json) strike one after another and the live risk zones glow.
 HOME_TX = {
-    "en": dict(hud_f="lightning flashes, last 24 h", hud_z="risk zones now", hud_c="fires caught live",
+    "en": dict(hud_f="lightning flashes, last 24 h", hud_z="risk zones now", hud_c="places with fire in our zones",
                hud_live="LIVE · GOES-18/19 · 24 h to {t} UTC", an1="Strike", an2="Smoulders in the roots",
                an3="Flares up days later", an_t="What we are looking for",
                vid_t="How a fire sleeps — in 50 seconds", vid_s="Lightning, roots, days of waiting, the flare-up — and the map that says where to check first."),
-    "uk": dict(hud_f="спалахів блискавки за добу", hud_z="зон ризику зараз", hud_c="пожеж упіймано наживо",
+    "uk": dict(hud_f="спалахів блискавки за добу", hud_z="зон ризику зараз", hud_c="місць із вогнем у наших зонах",
                hud_live="НАЖИВО · GOES-18/19 · доба до {t} UTC", an1="Удар", an2="Тліє в коренях",
                an3="Спалах через кілька днів", an_t="Що ми шукаємо",
                vid_t="Як вогонь спить — за 50 секунд", vid_s="Блискавка, коріння, доби очікування, спалах — і мапа, що каже, де перевірити першими."),
@@ -1326,10 +1326,11 @@ def caught_live():
 
 
 def caught_stats(log):
-    """Для головної: скільки вогнів спіймано, у скількох зонах, з якого дня, і скільки днів зон зібрано."""
+    """Для головної: у скількох місцях спіймано вогонь, у скількох зонах, з якого дня, і скільки днів зон зібрано."""
     import glob
     days = sorted(os.path.basename(f)[6:16] for f in glob.glob(os.path.join(D, "history", "zones_*.json")))
-    return dict(n=len(log), zones=len({c[4] for c in log}), since=days[0] if days else "", days=len(days),
+    from caught_chance import caught_places  # the log keeps every sighting, the site counts places
+    return dict(n=caught_places(log), zones=len({c[4] for c in log}), since=days[0] if days else "", days=len(days),
                 fast=min((c[7] for c in log), default=0))
 
 

@@ -14,6 +14,7 @@ import json
 import os
 
 import zones
+from caught_chance import caught_places
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = {"results_west": "Western US", "results_canada": "Western Canada",
@@ -90,9 +91,9 @@ def live_rows():
     return [
         ("Live: days of zones collected", f"{len(days)} (since {since})",
          "Every day the map is rebuilt from fresh GOES lightning; the history is kept to check it later."),
-        ("Live: NASA fires caught in zones", f"{len(log)} fires in {len({c[4] for c in log})} zone(s)",
-         "A NASA FIRMS fire appeared inside a zone 1-12 days after the strike. Too few days yet to compare "
-         "with chance."),
+        ("Live: NASA fires caught in zones", f"{caught_places(log)} places ({len(log)} sightings)",
+         "A NASA FIRMS fire (any cause) appeared inside a zone 1-12 days after the strike; touching 10 km "
+         "squares are one place. The comparison with chance is in results/caught_chance.json."),
     ]
 
 
