@@ -444,6 +444,9 @@ def texts(st):
         ab_f_t="What makes a strike fall asleep",
         ab_f="<li>Rain during the storm → <b>lower</b> risk</li><li>Rough mountain terrain (forest) → <b>higher</b></li>"
              "<li>Dry air in the following days → <b>higher</b></li><li>Very hot low deserts → <b>lower</b> (little fuel)</li>",
+        ab_x_t="What we tested and dropped",
+        ab_x="A new clue is added to the model only if it helps everywhere, not just in one place. Night humidity (dew at night keeps roots wet) looked promising in the western US, but in three honest checks — leaving a region out, a strict time split and another month — its 95% interval was not above zero everywhere. So the model does not use it.",
+        fig_rh="Each line is one check: the dot is how much the sleeping-fire AUC changed with night humidity, the line is the 95% interval. Added only if every line is right of zero.",
         ab_l_t="Honest limits",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
              "<li>Trained on one wave of summer storms (July 2024); weather grid is ~25 km.</li>"
@@ -547,6 +550,9 @@ def texts(st):
         ab_f_t="Що змушує удар «заснути»",
         ab_f="<li>Дощ під час грози → ризик <b>нижчий</b></li><li>Гори з лісом → <b>вищий</b></li>"
              "<li>Сухе повітря в наступні дні → <b>вищий</b></li><li>Гарячі низинні пустелі → <b>нижчий</b> (мало палива)</li>",
+        ab_x_t="Що ми перевіряли й відкинули",
+        ab_x="Нову підказку додаємо в модель, лише якщо вона допомагає скрізь, а не в одному місці. Нічна вологість (роса вночі зволожує коріння) виглядала обнадійливо на заході США, але в трьох чесних перевірках — залиш-один-регіон, строгий час і інший місяць — її 95% інтервал не скрізь вище нуля. Тому модель її не використовує.",
+        fig_rh="Кожна лінія — одна перевірка: точка — наскільки змінилась AUC сплячої пожежі з нічною вологістю, лінія — 95% інтервал. Додаємо, лише якщо всі лінії праворуч від нуля.",
         ab_l_t="Чесні обмеження",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
              "<li>Навчено на одній хвилі літніх гроз (липень 2024); сітка погоди ~25 км.</li>"
@@ -614,7 +620,7 @@ ol.how b{display:block;font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:24px 20px 48px;text-align:left;max-width:860px;margin:56px auto 0;border-top:1px solid var(--line)}
 ul{padding-left:20px}li{margin:4px 0}
 img.fig{width:100%;border-radius:4px;border:1px solid var(--line);background:#fff}
-html[lang=uk] img.fig[data-l=en],html:not([lang=uk]) img.fig[data-l=uk]{display:none}
+html[lang=uk] .fig[data-l=en],html:not([lang=uk]) .fig[data-l=uk],html[lang=uk] figure[data-l=en],html:not([lang=uk]) figure[data-l=uk]{display:none}
 label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 select{font:inherit;min-height:44px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
@@ -871,7 +877,7 @@ def home(st):
     return page("index", "Sleeping Fire", body, f"<style>{HOME_CSS}</style>", scripts)
 
 
-def jury_fig(name, cap_key, width=1200, max_kb=150):
+def jury_fig(name, cap_key, width=1200, max_kb=150, lang=None):
     """Shrink results/<name> to <width> px into site/web/img/ (palette PNG, <= max_kb) and return a captioned <figure>."""
     src = os.path.join("results", name)
     if not os.path.exists(src):
@@ -888,7 +894,8 @@ def jury_fig(name, cap_key, width=1200, max_kb=150):
         if os.path.getsize(out) <= max_kb * 1024:
             break
     b64 = base64.b64encode(open(out, "rb").read()).decode()
-    return (f'<figure style="margin:16px 0"><img class="fig" alt="" src="data:image/png;base64,{b64}">'
+    dl = f' data-l="{lang}"' if lang else ""
+    return (f'<figure{dl} style="margin:16px 0"><img class="fig"{dl} alt="" src="data:image/png;base64,{b64}">'
             f'<figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="{cap_key}"></figcaption></figure>')
 
 
@@ -910,11 +917,14 @@ def about():
     # Jury pictures (explain_auc.py, explain_lift.py): shrunk copies in site/web/img/, embedded below the AUC and lift numbers.
     jury = "".join(jury_fig(src, cap) for src, cap in
                    (("auc_explained.png", "fig_auc"), ("lift_explained.png", "fig_lift")))
+    # Rejected feature (night_rh_fig.py): one picture per language, CSS shows the one matching <html lang>.
+    rh = "".join(jury_fig(f"night_rh_{lang}.png", "fig_rh", lang=lang) for lang in ("en", "uk"))
     body = f"""<main class="wrap"><h1 data-t="ab_t" style="font-size:36px"></h1>
 <h2 data-t="ab_what_t"></h2><p data-t="ab_what"></p>{img}
 <h2 data-t="ab_data_t"></h2><ul data-t="ab_data"></ul>
 <h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul>{jury}{imp_img}
 <h2 data-t="ab_f_t"></h2><ul data-t="ab_f"></ul>
+<h2 data-t="ab_x_t"></h2><p data-t="ab_x"></p>{rh}
 <h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
 <h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>"""
     return page("about", "About · Sleeping Fire", body)

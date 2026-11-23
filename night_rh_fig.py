@@ -8,8 +8,10 @@ sleeping-fire AUC with a paired 95% bootstrap interval:
 Rule: the feature is added only if the whole interval is above 0 everywhere.
 
 Input:  results/rh_night_check.csv, results/rh_night_aug.json (no other data)
-Output: results/night_rh.png, results/night_rh.json (the exact numbers drawn)
-Run:    python night_rh_fig.py           (draw)
+Output: results/night_rh_en.png, results/night_rh_uk.png,
+        results/night_rh.json (the exact numbers drawn)
+Run:    python night_rh_fig.py           (draw both languages)
+        python night_rh_fig.py --lang uk (draw one language)
         python night_rh_fig.py --check   (picture numbers == source files)
 """
 import json
@@ -23,18 +25,42 @@ import pandas as pd
 
 CSV = os.path.join("results", "rh_night_check.csv")
 AUG = os.path.join("results", "rh_night_aug.json")
-PNG = os.path.join("results", "night_rh.png")
+LANGS = ("en", "uk")
+
+
+def png(lang):
+    return os.path.join("results", f"night_rh_{lang}.png")
+
+
 OUT = os.path.join("results", "night_rh.json")
 
-WINDOWS = {"n0_6_3d": "00–06 год, 3 доби",
-           "n22_6_3d": "22–06 год, 3 доби",
-           "n0_6_1d": "00–06 год, 1 доба"}
+WINDOWS = ("n0_6_3d", "n22_6_3d", "n0_6_1d")
 COLORS = {"n0_6_3d": "#4FD1FF", "n22_6_3d": "#FF7A1A", "n0_6_1d": "#B794F4"}
-REGIONS = {"west": "Захід США", "canada": "Канада", "canada_east": "Схід Канади",
-           "east_us": "Схід США", "west_aug": "Захід США, серпень"}
-PANELS = [("loro", "1. Залиш-один-регіон"),
-          ("strict_time", "2. Строгий час"),
-          ("aug", "3. Інший місяць")]
+PANELS = ("loro", "strict_time", "aug")
+TEXT = {
+    "en": dict(
+        windows={"n0_6_3d": "00–06 h, 3 nights", "n22_6_3d": "22–06 h, 3 nights",
+                 "n0_6_1d": "00–06 h, 1 night"},
+        regions={"west": "Western US", "canada": "Canada", "canada_east": "Eastern Canada",
+                 "east_us": "Eastern US", "west_aug": "Western US, August"},
+        panels={"loro": "1. Leave one region out", "strict_time": "2. Strict time split",
+                "aug": "3. Another month"},
+        sleeping="sleeping",
+        xlabel="change of sleeping-fire AUC with night humidity (dot) and 95% interval (line)",
+        title="Night humidity: added only if above 0 everywhere — ",
+        kept="added: ", none="not above 0 everywhere, feature NOT added"),
+    "uk": dict(
+        windows={"n0_6_3d": "00–06 год, 3 доби", "n22_6_3d": "22–06 год, 3 доби",
+                 "n0_6_1d": "00–06 год, 1 доба"},
+        regions={"west": "Захід США", "canada": "Канада", "canada_east": "Схід Канади",
+                 "east_us": "Схід США", "west_aug": "Захід США, серпень"},
+        panels={"loro": "1. Залиш-один-регіон", "strict_time": "2. Строгий час",
+                "aug": "3. Інший місяць"},
+        sleeping="сплячих",
+        xlabel="зміна AUC сплячої пожежі з нічною вологістю (точка) і 95% інтервал (лінія)",
+        title="Нічна вологість: додаємо, лише якщо вище 0 скрізь — ",
+        kept="додано: ", none="ніде не вийшло, ознаку НЕ додано"),
+}
 
 
 def collect():
@@ -62,10 +88,11 @@ def verdict(rows):
     return {w: all(r["above_zero"] for r in rows if r["window"] == w) for w in WINDOWS}
 
 
-def draw(rows):
+def draw(rows, lang):
+    t = TEXT[lang]
     fig, axes = plt.subplots(1, 3, figsize=(13, 5.2), sharex=True,
                              gridspec_kw=dict(width_ratios=[4, 3, 1.4]))
-    for ax, (panel, title) in zip(axes, PANELS):
+    for ax, panel in zip(axes, PANELS):
         sub = [r for r in rows if r["panel"] == panel]
         regions = list(dict.fromkeys(r["region"] for r in sub))
         for i, reg in enumerate(regions):
@@ -79,21 +106,20 @@ def draw(rows):
                         va="center", fontsize=7)
         ax.axvline(0, color="black", lw=1)
         ax.set_yticks(range(len(regions)))
-        ax.set_yticklabels([f"{REGIONS.get(g, g)}\n({sub[[x['region'] for x in sub].index(g)]['positives']} сплячих)"
+        ax.set_yticklabels([f"{t['regions'].get(g, g)}\n({sub[[x['region'] for x in sub].index(g)]['positives']} {t['sleeping']})"
                             for g in regions], fontsize=8)
         ax.invert_yaxis()
-        ax.set_title(title, fontsize=10)
+        ax.set_title(t["panels"][panel], fontsize=10)
         ax.grid(axis="x", alpha=0.3)
-    axes[1].set_xlabel("зміна AUC сплячої пожежі з нічною вологістю (точка) і 95% інтервал (лінія)")
-    handles = [plt.Line2D([], [], color=c, lw=2.4, label=WINDOWS[w]) for w, c in COLORS.items()]
+    axes[1].set_xlabel(t["xlabel"])
+    handles = [plt.Line2D([], [], color=c, lw=2.4, label=t["windows"][w]) for w, c in COLORS.items()]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=9)
     v = verdict(rows)
-    kept = [WINDOWS[w] for w, ok in v.items() if ok]
-    fig.suptitle("Нічна вологість: додаємо, лише якщо вище 0 скрізь — "
-                 + ("додано: " + ", ".join(kept) if kept else "ніде не вийшло, ознаку НЕ додано"),
+    kept = [t["windows"][w] for w, ok in v.items() if ok]
+    fig.suptitle(t["title"] + (t["kept"] + ", ".join(kept) if kept else t["none"]),
                  fontsize=11)
     fig.tight_layout(rect=(0, 0.07, 1, 0.95))
-    fig.savefig(PNG, dpi=130)
+    fig.savefig(png(lang), dpi=130)
     plt.close(fig)
 
 
@@ -103,9 +129,10 @@ def check():
     fresh = collect()
     assert saved["rows"] == fresh, "night_rh.json differs from source files"
     assert saved["verdict"] == verdict(fresh)
-    img = plt.imread(PNG)
-    assert img.shape[0] > 300 and img.shape[1] > 800, img.shape
-    print(f"OK: {len(fresh)} intervals, png {img.shape[1]}x{img.shape[0]}, verdict {saved['verdict']}")
+    for lang in LANGS:
+        img = plt.imread(png(lang))
+        assert img.shape[0] > 300 and img.shape[1] > 800, (lang, img.shape)
+    print(f"OK: {len(fresh)} intervals, png {img.shape[1]}x{img.shape[0]} x{len(LANGS)}, verdict {saved['verdict']}")
 
 
 if __name__ == "__main__":
@@ -113,8 +140,10 @@ if __name__ == "__main__":
         check()
         sys.exit(0)
     rows = collect()
-    draw(rows)
+    langs = [sys.argv[sys.argv.index("--lang") + 1]] if "--lang" in sys.argv else LANGS
+    for lang in langs:
+        draw(rows, lang)
     json.dump(dict(source=[CSV, AUG], rule="added only if lo > 0 in every check and region",
                    rows=rows, verdict=verdict(rows)),
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("saved", PNG, OUT, verdict(rows))
+    print("saved", [png(l) for l in langs], OUT, verdict(rows))
