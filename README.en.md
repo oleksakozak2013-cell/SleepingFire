@@ -22,7 +22,7 @@ python check_all.py
 Then open `site/web/map.html` in a browser (double-click the file; it is the same map
 as the website, with the storm days of July 2024).
 
-`check_all.py` runs 16 checks, one line each (about 15 seconds in total, no network, no API keys):
+`check_all.py` runs 17 checks, one line each (about 15 seconds in total, no network, no API keys):
 
 | # | Check | What it proves | Time |
 |---|---|---|---|
@@ -41,9 +41,10 @@ as the website, with the storm days of July 2024).
 | 13 | `test_pack.py` | map borders after pack() and the JS unpack move at most 0.0005° — the shape is not broken | ~2 s |
 | 14 | `test_code_map.py` | every script named in CODE_MAP.md exists and every root *.py is in CODE_MAP.md — a new script without its line fails | <1 s |
 | 15 | `test_docstrings.py` | every root *.py has an English docstring with what it does, input, output and how to run it | <1 s |
-| 16 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 16 | `test_fig_langs.py` | every language picture on the About page has its en/uk pair, with the same numbers | ~2 s |
+| 17 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"16 of 16 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"17 of 17 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 

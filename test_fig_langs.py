@@ -1,0 +1,75 @@
+"""Offline test: every language-specific picture on the About page has its pair, with the same numbers.
+
+Input:  site/web/about.html (built by build_site.py), results/night_rh.json and its sources
+Output: "OK ..." or the first problem; exit code 1 on a problem.
+Run:    python test_fig_langs.py
+
+The About page shows one picture per language (<img class="fig" data-l="en|uk">); CSS hides
+the other one. A jury member must never see a picture that exists in only one language,
+or an English and a Ukrainian picture that show different numbers. Checks:
+  1) the data-l pictures come in pairs: en, then uk, of the same size;
+  2) delay histogram (first pair): the coloured pixels (bars) are identical in both languages,
+     so the bars - the numbers - are the same; only the black text differs;
+  3) night humidity (second pair): `night_rh_fig.py --check` passes (night_rh.json == source
+     files, both png drawn from it), and the coloured pixels differ by < 8 % (axis labels in
+     Ukrainian are longer, so the plot area is a little narrower).
+"""
+import base64
+import io
+import re
+import subprocess
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
+
+import numpy as np
+from PIL import Image
+
+PAGE = "site/web/about.html"
+IMG = re.compile(r'<img class="fig" data-l="(\w+)"[^>]*src="data:image/png;base64,([^"]+)"')
+
+
+def colour_hist(img):
+    """Count saturated (non-grey) pixels by coarse colour: bars and dots, not black text."""
+    a = img.astype(int)
+    sat = a.max(2) - a.min(2) > 60
+    q = a[sat] // 32
+    keys, cnt = np.unique(q[:, 0] * 64 + q[:, 1] * 8 + q[:, 2], return_counts=True)
+    return dict(zip(keys.tolist(), cnt.tolist())), int(sat.sum())
+
+
+def main():
+    html = open(PAGE, encoding="utf-8").read()
+    pics = [(m.group(1), np.array(Image.open(io.BytesIO(base64.b64decode(m.group(2)))).convert("RGB")))
+            for m in IMG.finditer(html)]
+    langs = [l for l, _ in pics]
+    assert pics, "no data-l pictures on about.html"
+    assert len(pics) % 2 == 0 and langs == ["en", "uk"] * (len(pics) // 2), f"pictures not in en/uk pairs: {langs}"
+    pairs = [(pics[i][1], pics[i + 1][1]) for i in range(0, len(pics), 2)]
+    for n, (en, uk) in enumerate(pairs, 1):
+        assert en.shape == uk.shape, f"pair {n}: sizes differ {en.shape} vs {uk.shape}"
+    assert len(pairs) == 2, f"expected 2 pairs (delays, night humidity), got {len(pairs)} - update this test"
+
+    h_en, _ = colour_hist(pairs[0][0])
+    h_uk, _ = colour_hist(pairs[0][1])
+    assert h_en == h_uk, "delay histogram: bars differ between en and uk"
+
+    r = subprocess.run([sys.executable, "night_rh_fig.py", "--check"], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, "night_rh_fig.py --check failed: " + (r.stdout + r.stderr).strip()[-300:]
+    _, n_en = colour_hist(pairs[1][0])
+    _, n_uk = colour_hist(pairs[1][1])
+    gap = abs(n_en - n_uk) / max(n_en, n_uk)
+    assert gap < 0.08, f"night humidity: coloured pixels differ by {gap:.1%} between en and uk"
+
+    print(f"OK: {len(pairs)} en/uk picture pairs, delay bars identical, night humidity "
+          f"numbers == source files, colour gap {gap:.1%}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except AssertionError as e:
+        print("FAIL:", e)
+        sys.exit(1)
