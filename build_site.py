@@ -927,7 +927,31 @@ def about():
 <h2 data-t="ab_x_t"></h2><p data-t="ab_x"></p>{rh}
 <h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
 <h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>"""
-    return page("about", "About · Sleeping Fire", body)
+    return page("about", "About · Sleeping Fire", body, f"<style>{FIG_CSS}</style>", FIG_JS)
+
+
+# Figure viewer for phones: figure labels are small at 390 px, so a tap opens the
+# picture full screen. Tap the picture = zoom 2x (scroll to move), tap outside /
+# the close button / Esc = close. Own code, no libraries.
+FIG_CSS = """img.fig{cursor:zoom-in}
+#figbox{position:fixed;inset:0;z-index:100;background:rgba(7,10,18,.94);display:none;overflow:auto;
+-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#figbox.on{display:block}
+#figbox .w{min-height:100%;display:flex;align-items:center;justify-content:center;padding:56px 8px 16px;box-sizing:border-box}
+#figbox img{width:100%;max-width:1400px;height:auto;background:#fff;border-radius:4px;cursor:zoom-in}
+#figbox.z .w{display:block}#figbox.z img{width:220%;max-width:none;cursor:zoom-out}
+#figbox button{position:fixed;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:1px solid #fff4;
+background:#070A12cc;color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:101}"""
+
+FIG_JS = """<div id="figbox" role="dialog" aria-modal="true" aria-label="Figure"><button type="button" aria-label="Close">&times;</button><div class="w"><img alt=""></div></div>
+<script>(function(){const b=document.getElementById('figbox'),im=b.querySelector('img'),x=b.querySelector('button');
+let last=null;function close(){b.classList.remove('on','z');document.body.style.overflow='';im.removeAttribute('src');if(last)last.focus();}
+document.querySelectorAll('img.fig').forEach(f=>{f.tabIndex=0;f.setAttribute('role','button');
+const open=()=>{last=f;im.src=f.src;im.alt=f.alt;b.classList.add('on');b.scrollTo(0,0);document.body.style.overflow='hidden';x.focus();};
+f.addEventListener('click',open);f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
+im.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('z');});
+x.addEventListener('click',e=>{e.stopPropagation();close();});b.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&b.classList.contains('on'))close();});})();</script>"""
 
 
 def settings():
