@@ -14,7 +14,7 @@ Run: python zones.py && python build_site.py
 
 Запуск: python zones.py && python build_site.py  →  site/web/index.html, map.html, about.html, settings.html
 """
-import base64, json, os, re
+import base64, csv, json, os, re
 import sys
 if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
@@ -571,7 +571,43 @@ def texts(st):
     # plain-words hint for the "+0.85" numbers on the card (shown as text, so it works on a phone too)
     en["why_h"] = "Number = how much this reason raises the risk here compared with the rest of the storm; 1 = one typical spread of that measurement."
     uk["why_h"] = "Число — наскільки ця причина піднімає ризик тут порівняно з рештою грози; 1 = один звичайний розкид цієї ознаки."
+    en["gl_t"], uk["gl_t"] = "What the words mean", "Що означають слова"
+    en["gl"], uk["gl"] = glossary_text()
     return {"en": en, "uk": uk}
+
+
+def glossary_text():
+    """The 5-word glossary from EXPLAIN.md for the about page (en, uk).
+    Numbers: sleeping-fire AUC from results/calibration.json, x2 lift and its 95% interval
+    from results/lift_boot.csv (western US) - never typed by hand."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cal = json.load(open(os.path.join(here, "results", "calibration.json")))
+    auc = cal["holdover"]["calibrated"]["auc_by_region"]["results_west"]
+    row = next(r for r in csv.DictReader(open(os.path.join(here, "results", "lift_boot.csv")))
+               if r["region"] == "results_west" and r["level"] == "2")
+    area, lift, lo, hi = (float(row[k]) for k in ("area", "lift", "lo95", "hi95"))
+    n = int(row["resamples"])
+    c = lambda x, d: f"{x:.{d}f}".replace(".", ",")
+    tens = round(auc * 10)
+    en = (f"<li><b>AUC</b> — take one square that got a fire and one that did not; AUC is how often the model gives the fire square the higher risk. "
+          f"0.5 is a coin, 1.0 is perfect. Ours for a sleeping fire in the western US is {auc:.2f}: right about {tens} times in 10.</li>"
+          f"<li><b>Lift</b> — how many times more fires fall inside a zone than its share of land would give by luck. "
+          f"In the western US the ×2 zone covers {area * 100:.0f}% of struck land but catches {lift:.1f}× more sleeping fires than that.</li>"
+          "<li><b>Sleeping (holdover) fire</b> — lightning lights a root or peat, it smoulders unseen, and the fire is found more than 24 hours after the strike.</li>"
+          f"<li><b>Bootstrap</b> — we redraw the storm days at random {n} times and recompute the number each time; the middle 95% of results is the interval "
+          f"(lift {lo:.1f}–{hi:.1f}× for the western US ×2 zone). A wide interval means few data, not a sure answer.</li>"
+          "<li><b>Own base</b> — each region's average risk on struck squares. Zones count from it (×2 = twice the region's own base), "
+          "so a wet region is not compared with a dry one.</li>")
+    uk = (f"<li><b>AUC</b> — беремо один квадрат, де була пожежа, і один, де не було; AUC — як часто модель дає квадрату з пожежею вищий ризик. "
+          f"0,5 — монетка, 1,0 — ідеально. У нас для сплячої на заході США {c(auc, 2)}: вгадує приблизно {tens} разів із 10.</li>"
+          f"<li><b>Підсилення (lift)</b> — у скільки разів більше пожеж у зоні, ніж дала б її частка площі навмання. "
+          f"Зона ×2 на заході США займає {area * 100:.0f}% землі з ударами, а сплячих пожеж ловить у {c(lift, 1)} раза більше.</li>"
+          "<li><b>Спляча пожежа (holdover)</b> — блискавка підпалює корінь чи торф, він тліє непомітно, і пожежу знаходять понад добу після удару.</li>"
+          f"<li><b>Бутстреп</b> — {n} разів навмання перевибираємо дні грози й рахуємо число заново; середні 95% результатів — інтервал "
+          f"(підсилення {c(lo, 1)}–{c(hi, 1)}× для зони ×2 на заході США). Широкий інтервал — мало даних, а не певна відповідь.</li>"
+          "<li><b>Своя база регіону</b> — середній ризик квадратів з ударами в цьому регіоні. Зони рахуються від неї (×2 = удвічі вище за свою базу), "
+          "тож вологий регіон не порівнюють із сухим.</li>")
+    return en, uk
 
 
 CSS = """
@@ -926,6 +962,7 @@ def about():
 <h2 data-t="ab_f_t"></h2><ul data-t="ab_f"></ul>
 <h2 data-t="ab_x_t"></h2><p data-t="ab_x"></p>{rh}
 <h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
+<details class="gl"><summary data-t="gl_t"></summary><ul data-t="gl"></ul></details>
 <h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>"""
     return page("about", "About · Sleeping Fire", body, f"<style>{FIG_CSS}</style>", FIG_JS)
 
@@ -941,7 +978,10 @@ FIG_CSS = """img.fig{cursor:zoom-in}
 #figbox img{width:100%;max-width:1400px;height:auto;background:#fff;border-radius:4px;cursor:zoom-in}
 #figbox.z .w{display:block}#figbox.z img{width:220%;max-width:none;cursor:zoom-out}
 #figbox button{position:fixed;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:1px solid #fff4;
-background:#070A12cc;color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:101}"""
+background:#070A12cc;color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:101}
+details.gl{margin:28px 0;border:1px solid #4FD1FF44;border-radius:10px;padding:0 14px}
+details.gl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:18px}
+details.gl li{margin:8px 0;overflow-wrap:anywhere}"""
 
 FIG_JS = """<div id="figbox" role="dialog" aria-modal="true" aria-label="Figure"><button type="button" aria-label="Close">&times;</button><div class="w"><img alt=""></div></div>
 <script>(function(){const b=document.getElementById('figbox'),im=b.querySelector('img'),x=b.querySelector('button');
