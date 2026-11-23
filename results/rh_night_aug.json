@@ -1,0 +1,44 @@
+{
+ "target": "holdover",
+ "train": "all July regions",
+ "test": "west, 15-25 Aug 2024",
+ "train_cells": 298354,
+ "test_cells": 73599,
+ "test_positives": 187,
+ "n_boot": 1000,
+ "windows_fixed_in_advance": [
+  "n0_6_3d",
+  "n22_6_3d",
+  "n0_6_1d"
+ ],
+ "rule": "holds only if the paired 95% interval of the AUC difference on August is above 0",
+ "windows": {
+  "n0_6_3d": {
+   "auc_base": 0.6545,
+   "auc_with": 0.6521,
+   "diff_lo": -0.0093,
+   "diff_hi": 0.0042,
+   "holds_in_august": false,
+   "worse_beyond_noise": false
+  },
+  "n22_6_3d": {
+   "auc_base": 0.6545,
+   "auc_with": 0.652,
+   "diff_lo": -0.0102,
+   "diff_hi": 0.0041,
+   "holds_in_august": false,
+   "worse_beyond_noise": false
+  },
+  "n0_6_1d": {
+   "auc_base": 0.6545,
+   "auc_with": 0.6696,
+   "diff_lo": 0.0072,
+   "diff_hi": 0.0227,
+   "holds_in_august": true,
+   "worse_beyond_noise": false
+  }
+ },
+ "holds": [
+  "n0_6_1d"
+ ]
+}

@@ -148,6 +148,10 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    `results/rh_night_check.json`; 3 night windows fixed in advance). Sleeping-fire AUC
    rose in the western US (0.665 → 0.689) but fell beyond noise in Canada and eastern
    Canada, so it failed the "worse nowhere" rule and the model is unchanged.
+   A third check, another month (`rh_night_aug.py` → `results/rh_night_aug.json`: train on
+   July, test the west in August 2024): only the first night after the strike holds
+   (0.655 → 0.670, difference interval +0.007…+0.023), the other two windows are noise.
+   The first night is still worse in eastern Canada, so it was not added to the model.
 5. What matters most (`feat_importance.py`): in a region the model never saw, shuffle
    one feature and see how much the AUC drops. For sleeping fires the most important is
    **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)

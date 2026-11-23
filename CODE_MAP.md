@@ -44,6 +44,7 @@ Check that everything works: `python check_all.py`.
 | `feat_new.py` | Do new features (dry days after the strike, night humidity, slope) help? | `results/feat_new.json` — no feature kept (better outside noise in only 2 of 4 regions) |
 | `caught_chance.py` | Do the live zones catch more fires than a random pick? | `results/caught_chance.json` — not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) |
 | `rh_night_check.py` | Second check of night humidity | `results/rh_night_check.json` |
+| `rh_night_aug.py` | Night humidity in another month (August) | `results/rh_night_aug.json` |
 | `loro_check.py` | Leave-one-region-out: does the model work in a region it never saw? | `results/loro.json` — AUC fire/sleeping: west USA 0.701/0.665, Canada 0.762/0.710 |
 | `time_split.py` | Does the model depend on which days it learned from? | `results/time_split.json` |
 | `day_auc.py` | Is the model stable from day to day? | `results/day_auc.csv` |
