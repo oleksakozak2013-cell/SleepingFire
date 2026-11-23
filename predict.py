@@ -400,6 +400,8 @@ def main():
                               rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
                               # fuel dryness for the "untested estimate" layer (zones.fuel_dry, SV1v)
                               vpd=round(x["vpd_after"], 2), rhmin=round(x["rhmin_after"], 1),
+                              # multi-day dryness, logged for untested_check.py (Amazon in the rainy season)
+                              dry_days=round(float(x["dry_days"]), 1), soil=round(float(x["soil_before"]), 3),
                               last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat()))
 
     if feats:
