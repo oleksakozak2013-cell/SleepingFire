@@ -1,0 +1,254 @@
+{
+ "source": [
+  "results\\rh_night_check.csv",
+  "results\\rh_night_aug.json"
+ ],
+ "rule": "added only if lo > 0 in every check and region",
+ "rows": [
+  {
+   "panel": "loro",
+   "region": "west",
+   "window": "n0_6_3d",
+   "positives": 280,
+   "diff": 0.0034,
+   "lo": 0.0001,
+   "hi": 0.0067,
+   "above_zero": true
+  },
+  {
+   "panel": "loro",
+   "region": "west",
+   "window": "n22_6_3d",
+   "positives": 280,
+   "diff": 0.0238,
+   "lo": 0.0174,
+   "hi": 0.0305,
+   "above_zero": true
+  },
+  {
+   "panel": "loro",
+   "region": "west",
+   "window": "n0_6_1d",
+   "positives": 280,
+   "diff": 0.0075,
+   "lo": 0.0044,
+   "hi": 0.0104,
+   "above_zero": true
+  },
+  {
+   "panel": "loro",
+   "region": "canada",
+   "window": "n0_6_3d",
+   "positives": 110,
+   "diff": -0.0034,
+   "lo": -0.0082,
+   "hi": 0.0007,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "canada",
+   "window": "n22_6_3d",
+   "positives": 110,
+   "diff": -0.0078,
+   "lo": -0.0155,
+   "hi": -0.001,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "canada",
+   "window": "n0_6_1d",
+   "positives": 110,
+   "diff": 0.0028,
+   "lo": -0.0062,
+   "hi": 0.012,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "canada_east",
+   "window": "n0_6_3d",
+   "positives": 19,
+   "diff": 0.0008,
+   "lo": -0.009,
+   "hi": 0.0112,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "canada_east",
+   "window": "n22_6_3d",
+   "positives": 19,
+   "diff": 0.0013,
+   "lo": -0.0094,
+   "hi": 0.012,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "canada_east",
+   "window": "n0_6_1d",
+   "positives": 19,
+   "diff": -0.0011,
+   "lo": -0.0183,
+   "hi": 0.018,
+   "above_zero": false
+  },
+  {
+   "panel": "loro",
+   "region": "east_us",
+   "window": "n0_6_3d",
+   "positives": 3,
+   "diff": 0.0508,
+   "lo": 0.0239,
+   "hi": 0.0832,
+   "above_zero": true
+  },
+  {
+   "panel": "loro",
+   "region": "east_us",
+   "window": "n22_6_3d",
+   "positives": 3,
+   "diff": 0.0484,
+   "lo": 0.0202,
+   "hi": 0.0822,
+   "above_zero": true
+  },
+  {
+   "panel": "loro",
+   "region": "east_us",
+   "window": "n0_6_1d",
+   "positives": 3,
+   "diff": 0.0716,
+   "lo": 0.034,
+   "hi": 0.1298,
+   "above_zero": true
+  },
+  {
+   "panel": "strict_time",
+   "region": "west",
+   "window": "n0_6_3d",
+   "positives": 168,
+   "diff": 0.0046,
+   "lo": -0.0012,
+   "hi": 0.0107,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "west",
+   "window": "n22_6_3d",
+   "positives": 168,
+   "diff": 0.0185,
+   "lo": 0.0107,
+   "hi": 0.0264,
+   "above_zero": true
+  },
+  {
+   "panel": "strict_time",
+   "region": "west",
+   "window": "n0_6_1d",
+   "positives": 168,
+   "diff": 0.0179,
+   "lo": 0.0037,
+   "hi": 0.0342,
+   "above_zero": true
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada",
+   "window": "n0_6_3d",
+   "positives": 32,
+   "diff": -0.0117,
+   "lo": -0.0244,
+   "hi": -0.0,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada",
+   "window": "n22_6_3d",
+   "positives": 32,
+   "diff": -0.0116,
+   "lo": -0.0237,
+   "hi": -0.0007,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada",
+   "window": "n0_6_1d",
+   "positives": 32,
+   "diff": -0.0082,
+   "lo": -0.022,
+   "hi": 0.0026,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada_east",
+   "window": "n0_6_3d",
+   "positives": 3,
+   "diff": -0.0519,
+   "lo": -0.0943,
+   "hi": -0.003,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada_east",
+   "window": "n22_6_3d",
+   "positives": 3,
+   "diff": -0.0531,
+   "lo": -0.0869,
+   "hi": -0.0015,
+   "above_zero": false
+  },
+  {
+   "panel": "strict_time",
+   "region": "canada_east",
+   "window": "n0_6_1d",
+   "positives": 3,
+   "diff": -0.0629,
+   "lo": -0.1062,
+   "hi": -0.0044,
+   "above_zero": false
+  },
+  {
+   "panel": "aug",
+   "region": "west_aug",
+   "window": "n0_6_3d",
+   "positives": 187,
+   "diff": -0.0024,
+   "lo": -0.0093,
+   "hi": 0.0042,
+   "above_zero": false
+  },
+  {
+   "panel": "aug",
+   "region": "west_aug",
+   "window": "n22_6_3d",
+   "positives": 187,
+   "diff": -0.0025,
+   "lo": -0.0102,
+   "hi": 0.0041,
+   "above_zero": false
+  },
+  {
+   "panel": "aug",
+   "region": "west_aug",
+   "window": "n0_6_1d",
+   "positives": 187,
+   "diff": 0.0151,
+   "lo": 0.0072,
+   "hi": 0.0227,
+   "above_zero": true
+  }
+ ],
+ "verdict": {
+  "n0_6_3d": false,
+  "n22_6_3d": false,
+  "n0_6_1d": false
+ }
+}
