@@ -22,6 +22,21 @@
 - Зроблене: `- [x]`, коротка примітка з датою; знайдене нове — новий пункт.
   Вільних пунктів менше двох — додай корисні (точність моделі, мапа на
   телефоні, зрозумілість коду для фіналу GENIUS).
+- **Будова з 27.11** (Олекса: «розділи на фронтенд і бекенд, поскладай по поличках, main майже пустий»):
+  - кожен крок — `python -m sleeping_fire <крок>` (список: `python -m sleeping_fire`), з кореня теки;
+    `export PYTHONPATH=backend`, якщо пакет не встановлено (`pip install -e backend`);
+  - код кроків — `backend/sleeping_fire/` (джерела даних `sources/`, модель `model/`, зони `map/`,
+    сайт `site/`); новий дослід — `backend/research/<назва>.py`, картинка для журі — `backend/figures/`,
+    перевірка — `backend/tests/`; кожен новий файл — рядок у `docs/CODE_MAP.md` (інакше check_all FAIL);
+  - шляхи лише через `backend/sleeping_fire/paths.py` (`paths.data_dir(region)`, `paths.results_dir(region)`,
+    `paths.MODEL` …), ніяких «results/…» руками;
+  - `main()` — кілька рядків, що кличуть функції з назвами; логіку — у функції;
+  - дані регіону — `data/<region>/`, результати — `results/regions/<region>/`, модель — `backend/trained/`,
+    логи фонових завдань — `logs/`; новий регіон качає `bash backend/jobs/download_region.sh <region>`,
+    погоду — `backend/jobs/catch_up_weather.sh` (кличе daily.sh), готово = `data/<region>/WEATHER_READY`;
+  - сайт: вигляд (HTML/CSS/JS) — `frontend/src/`, дані для нього — `frontend/data/`, готові сторінки —
+    `frontend/dist/`; тексти з цифрами — `backend/sleeping_fire/site/texts.py`.
+  - Перевірка всього: `python backend/tests/check_all.py`.
 
 ## Світ — ЄДИНА робота лінії пілота (Олекса 27.11)
 
