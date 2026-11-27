@@ -50,6 +50,7 @@ Read top to bottom: this is the order the pipeline runs.
 |---|---|
 | `backend/jobs/daily.sh` | Every day: live fires → forecast → zones → website → all checks → git → picardoapp.com copy. |
 | `backend/jobs/download_region.sh` | Downloads a new region (fires, lightning, terrain): `bash backend/jobs/download_region.sh west_2023`. |
+| `backend/jobs/download_forest.sh` | Downloads the world forest map (Copernicus LC100, 1.7 GB, Zenodo), makes it coarse, recounts world coverage. |
 | `backend/jobs/catch_up_weather.sh` | Weather of new regions, a little every day (free API limit); writes `data/<region>/WEATHER_READY`. |
 
 ## 1c. Website — frontend/
@@ -107,6 +108,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/untested_check.py` | Is the "untested estimate" map layer sane? | `results/untested_check.json` |
 | `backend/research/glm_coverage.py` | How far north/south does the GLM sensor really see? | `results/glm_coverage.json` — only up to about 56° N |
 | `backend/research/world_coverage.py` | How much of the world's land do we cover (lightning seen / trained and checked / no check)? | `results/world_coverage.json` — 22% of land has GLM lightning, 8% is checked |
+| `backend/research/forest_grid.py` | Where are the forests of the world? Copernicus LC100 2019 map made coarse to 0.5° | `data/common/forest_05.npz` — forest share per cell |
 | `backend/research/prof_steps.py` | Where does loading + training time go? | printed in the console |
 
 What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of `docs/PILOT.md`.

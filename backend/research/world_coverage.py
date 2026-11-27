@@ -7,7 +7,8 @@ Counts on a 0.5 degree grid (cells weighted by their real area, cos of latitude)
   (b) "trained and checked" - land inside regions that passed leave-one-region-out
       (results/loro.json, fire AUC >= 0.6), cut to what GLM sees (config.glm_box).
   (c) "no check" - (a) minus (b): lightning is there, but the model was never tested there.
-Forests are NOT counted yet: there is no forest map in data/ (next step in PILOT.md).
+Forests: if data/common/forest_05.npz exists (backend/research/forest_grid.py), also the share
+of the world's forests inside (a)/(b)/(c).
 Input:  data/ne_50m_admin_0_countries.geojson, results/loro.json, results/glm_coverage.json
 Output: results/world_coverage.json (shares of all land and of land without Antarctica)
 Run:    python backend/research/world_coverage.py
@@ -82,6 +83,22 @@ def checked_regions():
     return out
 
 
+def forest_shares(w, km2, seen, checked, nocheck):
+    """Forest area of the world and its shares in (a)/(b)/(c); None if data/common/forest_05.npz is missing."""
+    f_path = paths.COMMON / "forest_05.npz"
+    if not f_path.exists():
+        return None
+    fw = np.load(f_path)["forest"].ravel() * w   # same 360 x 720 grid, lat from 90S, lon from 180W
+    total = fw.sum()
+
+    def part(mask):
+        return {"of_forests": round(float(fw[mask].sum() / total), 4),
+                "mkm2": round(float(fw[mask].sum() * km2 / 1e6), 2)}
+
+    return {"world_mkm2": round(float(total * km2 / 1e6), 1),
+            "lightning_seen": part(seen), "trained_checked": part(checked), "no_check": part(nocheck)}
+
+
 def main():
     lon, lat = grid()
     w = np.cos(np.radians(lat))
@@ -100,6 +117,7 @@ def main():
         return round(float(w[mask & of].sum() / w[of].sum()), 4)
 
     km2 = 4 * math.pi * 6371.0 ** 2 / w.sum()   # area of one weight unit on the sphere
+    forests = forest_shares(w, km2, seen, checked, nocheck)
     res = {
         "grid_deg": STEP,
         "land_mkm2": round(float(w[land].sum() * km2 / 1e6), 1),
@@ -110,8 +128,9 @@ def main():
                             "mkm2": round(float(w[checked].sum() * km2 / 1e6), 2)},
         "no_check": {"of_land": share(nocheck, land), "of_land_no_antarctica": share(nocheck, no_ant),
                      "mkm2": round(float(w[nocheck].sum() * km2 / 1e6), 2)},
-        "forests": None,
-        "note": "GLM only (Meteosat LI not counted, no key); forests not counted, no forest map yet",
+        "forests": forests,
+        "note": "GLM only (Meteosat LI not counted, no key); "
+                + ("forests: Copernicus LC100 2019, classes 111-126" if forests else "no forest map yet"),
     }
     os.makedirs(str(paths.RESULTS), exist_ok=True)
     with open(os.path.join(paths.RESULTS, "world_coverage.json"), "w", encoding="utf-8") as fh:
