@@ -4,26 +4,40 @@
   "west": {
    "cells": 80472,
    "label": "database",
-   "fire": 0.701,
-   "holdover": 0.665
+   "fire": 0.74,
+   "holdover": 0.703
   },
   "canada": {
    "cells": 18277,
    "label": "database",
-   "fire": 0.762,
-   "holdover": 0.71
+   "fire": 0.749,
+   "holdover": 0.706
   },
   "canada_east": {
    "cells": 23907,
    "label": "database",
-   "fire": 0.664,
-   "holdover": 0.643
+   "fire": 0.659,
+   "holdover": 0.674
   },
   "east_us": {
    "cells": 175698,
    "label": "database",
-   "fire": 0.709,
-   "holdover": 0.695
+   "fire": 0.72,
+   "holdover": 0.565
+  },
+  "west_aug": {
+   "cells": 73599,
+   "label": "season",
+   "fire": 0.675,
+   "holdover": 0.691,
+   "trusted": true
+  },
+  "canada_2023": {
+   "cells": 31401,
+   "label": "season",
+   "fire": 0.725,
+   "holdover": 0.724,
+   "trusted": true
   }
  }
 }
