@@ -76,6 +76,13 @@ SEASONS = {
     # (~360 a week inside the canada box); GOES-18 was already GOES-West then.
     "canada_2023": ("canada", datetime(2023, 7, 7, 18, tzinfo=timezone.utc), datetime(2023, 7, 18, 0, tzinfo=timezone.utc),
                     "2023-07-06", "2023-07-29"),
+    # СВІТ-2 (27.11): Western US, two more July seasons. Windows picked by WFIGS natural-fire counts
+    # (11 states): 2021 07-07..18 = 835 fires, 2023 07-19..30 = 578. In 2021 GOES-West was GOES-17,
+    # so that season carries its own bucket as an optional 6th element.
+    "west_2021": ("west", datetime(2021, 7, 7, 18, tzinfo=timezone.utc), datetime(2021, 7, 18, 0, tzinfo=timezone.utc),
+                  "2021-07-06", "2021-07-29", "https://noaa-goes17.s3.amazonaws.com"),
+    "west_2023": ("west", datetime(2023, 7, 19, 18, tzinfo=timezone.utc), datetime(2023, 7, 30, 0, tzinfo=timezone.utc),
+                  "2023-07-18", "2023-08-10"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
@@ -124,8 +131,9 @@ elif REGION_NAME in LI_REGIONS:
     BUCKET, FIRES, STATES = None, "firms", None   # no GOES bucket: lightning from get_li.py
     DATA, RESULTS = DIRS[REGION_NAME]
 elif REGION_NAME in SEASONS:
-    _base, STORM_START, STORM_END, FIRES_FROM, FIRES_TO = SEASONS[REGION_NAME]
+    _base, STORM_START, STORM_END, FIRES_FROM, FIRES_TO, *_bucket = SEASONS[REGION_NAME]
     BBOX, BUCKET, FIRES, STATES, _ = REGIONS[_base]
+    BUCKET = _bucket[0] if _bucket else BUCKET
     DATA, RESULTS = "data_" + REGION_NAME, "results_" + REGION_NAME
 elif REGION_NAME != "west":
     BBOX, BUCKET, FIRES, STATES, _ = {**REGIONS, **GLM_BLIND}[REGION_NAME]

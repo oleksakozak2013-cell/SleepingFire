@@ -25,8 +25,8 @@ git -c user.name="Oleksa Kozak" -c user.email="oleksa.kozak2013@gmail.com" commi
 cd /c/Home/Oleksa/AndroidStudio/AImentor
 node autopilot/tools/ship.js site 2>&1 | tail -4
 # СВ1б, СВ-інший-місяць: докачка погоди нового регіону/місяця — окремим процесом у фоні (довга, а мапа вже готова)
-cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash -c 'bash catchup.sh patagonia > catchup_patagonia.log 2>&1; [ -f CATCHUP_patagonia_READY ] && bash catchup.sh cerrado > catchup_cerrado.log 2>&1; [ -f CATCHUP_cerrado_READY ] && bash catchup.sh mexico_ca > catchup_mexico_ca.log 2>&1; [ -f CATCHUP_mexico_ca_READY ] && bash catchup.sh west_aug > catchup_west_aug.log 2>&1; [ -f CATCHUP_west_aug_READY ] && [ -f data_canada_2023/terrain.csv ] && bash catchup.sh canada_2023 > catchup_canada_2023.log 2>&1' > /dev/null 2>&1 &
+cd /c/Home/Oleksa/contra/sleeping-fire && nohup bash -c 'bash catchup.sh patagonia > catchup_patagonia.log 2>&1; [ -f CATCHUP_patagonia_READY ] && bash catchup.sh cerrado > catchup_cerrado.log 2>&1; [ -f CATCHUP_cerrado_READY ] && bash catchup.sh mexico_ca > catchup_mexico_ca.log 2>&1; [ -f CATCHUP_mexico_ca_READY ] && bash catchup.sh west_aug > catchup_west_aug.log 2>&1; [ -f CATCHUP_west_aug_READY ] && [ -f data_canada_2023/terrain.csv ] && bash catchup.sh canada_2023 > catchup_canada_2023.log 2>&1; [ -f data_west_2021/terrain.csv ] && bash catchup.sh west_2021 > catchup_west_2021.log 2>&1; [ -f data_west_2023/terrain.csv ] && bash catchup.sh west_2023 > catchup_west_2023.log 2>&1' > /dev/null 2>&1 &
 # СВ-АМ2: регіони по черзі (ліміт Open-Meteo спільний) — наступний лише коли попередній готовий.
 # 17.11: від меншого до більшого (точок погоди: patagonia 1181, cerrado 3874, mexico_ca 9323, west_aug 5061 — останнім, бо ціль «вся Америка»)
-echo "докачку patagonia → cerrado → mexico_ca → west_aug → canada_2023 запущено у фоні (catchup_*.log)"
+echo "докачку patagonia → cerrado → mexico_ca → west_aug → canada_2023 → west_2021 → west_2023 запущено у фоні (catchup_*.log)"
 echo ГОТОВО
