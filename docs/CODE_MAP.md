@@ -28,6 +28,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 3b | `backend/sleeping_fire/sources/weather_history.py` | Longer weather history before the strike (how dry the weeks were). |
 | 3c | `backend/sleeping_fire/sources/terrain.py` | Height and slope of every cell. |
 | 3d | `backend/sleeping_fire/geo/land.py` | Land mask: the sea does not burn, sea cells are dropped. |
+| 0c | `backend/sleeping_fire/geo/forest.py` | What grows in every 0.1° cell: share of forest, grass and tropical rainforest from the Copernicus 100 m land cover map (`python -m sleeping_fire forest` → `data/common/forest_01.npz`). |
 | 4 | `backend/sleeping_fire/cells.py` | Matches fires to strikes → `results/regions/<region>/cells.csv` (one row per cell, "did it burn, how late"). |
 | 5 | `backend/sleeping_fire/model/train.py` | Trains the logistic regression for "any fire" and "sleeping fire" → `backend/trained/model.json`. |
 | 5b | `backend/sleeping_fire/model/calibrate.py` | Checks and fixes the percentages (calibration), AUC with 95% bootstrap → `results/calibration.json`. |
@@ -86,6 +87,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/simple_check.py` | Is a simpler model just as good? | `results/simple_check.csv` |
 | `backend/research/model_compare.py` | Is a "smarter" model (boosting, neural net) better? | `results/model_compare.json` — no: logistic regression stays (not beaten outside noise in ≥ 3 of 4 regions) |
 | `backend/research/feat_new.py` | Do new features (dry days after the strike, night humidity, slope) help? | `results/feat_new.json` — no feature kept (better outside noise in only 2 of 4 regions) |
+| `backend/research/feat_forest.py` | Does the forest map help the model (share of forest / grass in the cell)? | `results/feat_forest.json` |
 | `backend/research/caught_chance.py` | Do the live zones catch more fires than a random pick? | `results/caught_chance.json` — not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) |
 | `backend/research/rh_night_check.py` | Second check of night humidity | `results/rh_night_check.json` |
 | `backend/research/rh_night_aug.py` | Night humidity in another month (August) | `results/rh_night_aug.json` |

@@ -1,0 +1,113 @@
+{
+ "n_boot": 200,
+ "rule": ">=3 of 4 database regions, paired 95% diff interval above 0",
+ "forest_share_mean": {
+  "west": {
+   "all": 0.249,
+   "fire": 0.562,
+   "sleeping": 0.593,
+   "fires_in_jungle_cells": 0,
+   "fires": 875
+  },
+  "canada": {
+   "all": 0.683,
+   "fire": 0.909,
+   "sleeping": 0.914,
+   "fires_in_jungle_cells": 0,
+   "fires": 249
+  },
+  "canada_east": {
+   "all": 0.821,
+   "fire": 0.897,
+   "sleeping": 0.885,
+   "fires_in_jungle_cells": 0,
+   "fires": 22
+  },
+  "east_us": {
+   "all": 0.573,
+   "fire": 0.431,
+   "sleeping": 0.0,
+   "fires_in_jungle_cells": 0,
+   "fires": 9
+  },
+  "west_aug": {
+   "all": 0.273,
+   "fire": 0.607,
+   "sleeping": 0.666,
+   "fires_in_jungle_cells": 0,
+   "fires": 625
+  },
+  "canada_2023": {
+   "all": 0.627,
+   "fire": 0.884,
+   "sleeping": 0.879,
+   "fires_in_jungle_cells": 0,
+   "fires": 362
+  },
+  "west_2021": {
+   "all": 0.22,
+   "fire": 0.467,
+   "sleeping": 0.473,
+   "fires_in_jungle_cells": 0,
+   "fires": 688
+  }
+ },
+ "verdict": {
+  "fire": {
+   "forest": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0121
+   },
+   "grass": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0209
+   },
+   "forest+grass": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.0052
+   },
+   "forest+forest_dry": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0073
+   }
+  },
+  "holdover": {
+   "forest": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0262
+   },
+   "grass": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 1,
+    "regions": 4,
+    "mean_diff": -0.0573
+   },
+   "forest+grass": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": 0.0122
+   },
+   "forest+forest_dry": {
+    "regions_better_beyond_noise": 2,
+    "regions_worse_beyond_noise": 0,
+    "regions": 4,
+    "mean_diff": -0.0293
+   }
+  }
+ },
+ "keep": {
+  "fire": [],
+  "holdover": []
+ }
+}

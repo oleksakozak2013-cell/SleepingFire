@@ -270,7 +270,7 @@ but its exact percentages are not reliable.
   The average chance is close (0.73% promised, 0.85% burned), but the highest percentages cannot
   be trusted: the top 1% of cells were promised 6.3% and burned 3.0%
   (`backend/sleeping_fire/model/calibrate.py` → `season_holdout` in `results/calibration.json`). Other regions and seasons are untested.
-- Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
+- Fuel type (forest / grass) is not in the model yet. We tested a forest map (Copernicus, 100 m): in the western US and Canada it lifts the sleeping-fire AUC from 0.69-0.70 to 0.77, but in the eastern US and Canada (only 9 and 22 fires) it does not help, because forest there is wet. It fails the "helps in >= 3 of 4 regions" rule, so the model does not use it yet (`backend/research/feat_forest.py`). The "untested" layer now leaves out tropical rainforest: the model has never seen it.
 - The GLM lightning satellite sees only up to ~56° N (and ~49° S), so Alaska is not in the model
   and northern Canada on the map means "not seen", not "safe": the boxes are cut to the coverage
   edge (`backend/research/glm_coverage.py` → `results/glm_coverage.json`).
@@ -284,7 +284,7 @@ but its exact percentages are not reliable.
 
 ## What next
 
-- Add fuel type (forest / grass / shrub) from an open land-cover raster.
+- More fires in the East (FIRMS satellite) to test the forest map fairly there too.
 - Reduce the overestimate of the highest percentages in another month and test one more season.
 - Score outside trained regions honestly (a separate layer: "the model is not tested here").
 - Repeat the live "zones vs chance" check in fire season: for 07–22 Nov 2026 the zones held

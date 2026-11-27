@@ -34,6 +34,7 @@ STEPS = {  # step name: (module, what it does)
     "knowledge":         ("site.knowledge", "facts for the 'Ask Sleeping Fire' helper"),
     "site":              ("site.build", "data for the website + the finished pages in frontend/dist/"),
     "land":              ("geo.land", "drop sea cells from ready forecast files"),
+    "forest":            ("geo.forest", "share of forest, grass and rainforest in every cell (world map)"),
 }
 
 

@@ -87,7 +87,7 @@ checks whether NASA saw fire inside them ("caught live").
   Other regions and seasons are not tested in another month.
 - **Eastern Canada and Eastern USA** have very few fires (19 and 3 sleeping
   ones), so their numbers are noisy — wide ranges.
-- No forest/grass map yet: the model does not know what fuel is in a square.
+- Forest is not a model feature yet: it helps a lot in the West and Canada but not in the wet East (too few fires there to prove it), so it fails the "3 of 4 regions" rule (`backend/research/feat_forest.py`).
 - Percentages for sleeping fire are rough; use the zones as "look here first",
   not as an exact chance.
 

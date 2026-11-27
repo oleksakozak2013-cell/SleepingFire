@@ -51,6 +51,22 @@ ORDER = ["west", "canada", "canada_east", "east_us"]  # first matching box wins
 FUEL_DRY = dict(vpd_min=0.35, rhmin_max=60.0, rain_max=15.0)
 
 
+# Tropical rainforest (evergreen broadleaf, Copernicus classes 112/122) is a plant cover the model
+# has never seen: 0 of 2 830 training fires and 4 of about 158 000 training cells are in it
+# (results/feat_forest.json, data/<region>/forest.csv). Where it covers at least half of the
+# cell's land, the "untested" layer stays empty instead of guessing.
+JUNGLE_MAX = 0.5
+
+
+def not_jungle(lat, lon):
+    """True where the cell is not mostly rainforest (no forest map yet -> True everywhere)."""
+    from sleeping_fire.geo.forest import load_grid
+    grid = load_grid()
+    if grid is None:
+        return np.ones(len(lat), bool)
+    return ~(grid.at(lat, lon, "jungle") >= JUNGLE_MAX)
+
+
 def fuel_dry(vpd, rhmin, rain):
     """True where the fuel is dry enough for a lightning fire (unknown weather -> False)."""
     vpd, rhmin, rain = (np.asarray(v, float) for v in (vpd, rhmin, rain))
@@ -240,12 +256,15 @@ def untested_layer(cells, props):
     Returns its stats; writes zones_untested.json."""
     un = cells[~cells.trained & cells.weather].reset_index(drop=True)
     dry = fuel_dry(un.vpd, un.rhmin, un.rain) if len(un) else np.zeros(0, bool)
-    un = un[dry].reset_index(drop=True)
+    rainforest = ~not_jungle(un.lat.values, un.lon.values) if len(un) else np.zeros(0, bool)
+    wet, jungle = int((~dry).sum()), int((dry & rainforest).sum())
+    un = un[dry & ~rainforest].reset_index(drop=True)
     uz, _ = build(un) if len(un) else ([], None)
     write_json("zones_untested.json", {"type": "FeatureCollection", "features": uz,
-                                       "properties": dict(props, untested=True, fuel_dry=FUEL_DRY, cells_wet=int((~dry).sum()))})
-    print("untested: клітинок сухих", len(un), "вологих відкинуто", int((~dry).sum()), "зон", len(uz))
-    return dict(cells=len(un), cells_wet=int((~dry).sum()), zones=len(uz))
+                                       "properties": dict(props, untested=True, fuel_dry=FUEL_DRY, cells_wet=wet,
+                                                          jungle_max=JUNGLE_MAX, cells_jungle=jungle)})
+    print("untested: клітинок сухих", len(un), "вологих відкинуто", wet, "дощового лісу відкинуто", jungle, "зон", len(uz))
+    return dict(cells=len(un), cells_wet=wet, cells_jungle=jungle, zones=len(uz))
 
 
 def save_cells(name, cells):
