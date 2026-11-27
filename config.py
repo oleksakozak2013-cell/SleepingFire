@@ -72,6 +72,10 @@ def glm_box(name, box):
 SEASONS = {
     "west_aug": ("west", datetime(2024, 8, 15, 18, tzinfo=timezone.utc), datetime(2024, 8, 26, 0, tzinfo=timezone.utc),
                  "2024-08-14", "2024-08-31"),
+    # СВІТ-1 (27.11): Western Canada, record 2023 season. NFDB lightning fires peak 03-23.07.2023
+    # (~360 a week inside the canada box); GOES-18 was already GOES-West then.
+    "canada_2023": ("canada", datetime(2023, 7, 7, 18, tzinfo=timezone.utc), datetime(2023, 7, 18, 0, tzinfo=timezone.utc),
+                    "2023-07-06", "2023-07-29"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
