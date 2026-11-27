@@ -214,6 +214,10 @@ but its exact percentages are not reliable.
 
 ## Honest limitations
 
+- **How much of the world is covered** (`python world_coverage.py` → `results/world_coverage.json`, 27 Nov 2026):
+  GLM lightning covers 22% of Earth's land (24% without Antarctica); the model is trained and checked
+  leave-one-region-out on 8% of land (12.1 million km²: the US and Canada up to ~56°N); another 14%
+  has lightning but no check. Forests are not counted separately yet.
 - "Found" time ≠ ignition time: a fire may have been noticed late. So the delay is an
   upper bound for ignition time and a lower bound for smouldering time after the last strike.
 - GLM sees in-cloud and cloud-to-ground flashes together; some flashes never touched the ground.

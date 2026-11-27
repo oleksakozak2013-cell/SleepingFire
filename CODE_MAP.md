@@ -54,6 +54,7 @@ Check that everything works: `python check_all.py`.
 | `platt_by_region.py` | Does the percentage fix help in every region? | `results/platt_by_region.json` |
 | `dry_check.py` | Does the model over-shoot after long drought / many strikes? | `results/dry_check.json` |
 | `region_gap.py` | Why is the model weaker in eastern Canada? | `results/region_gap.csv` |
+| `region_algo.py` | Does a separate algorithm per region beat one shared model? | printed table (strict time + leave-one-region-out) |
 | `east_weight.py` | Does eastern Canada help or hurt the west? | `results/east_weight.json` |
 | `east_check.py` | Why do two features hurt the sleeping model in the eastern USA? | printed in the console |
 | `lift_boot.py` | Is the zone lift (×2 / ×4) real or luck? | `results/lift_boot.csv` |
@@ -62,6 +63,7 @@ Check that everything works: `python check_all.py`.
 | `zone_threshold_region.py` | One threshold for all regions, or a share of area per region? | `results/zone_threshold_region.csv` |
 | `untested_check.py` | Is the "untested estimate" map layer sane? | `results/untested_check.json` |
 | `glm_coverage.py` | How far north/south does the GLM sensor really see? | `results/glm_coverage.json` — only up to about 56° N |
+| `world_coverage.py` | How much of the world's land do we cover (lightning seen / trained and checked / no check)? | `results/world_coverage.json` — 22% of land has GLM lightning, 8% is checked |
 | `prof_steps.py` | Where does loading + training time go? | printed in the console |
 
 What each experiment found, in full, is in `EXPLAIN.md` and in the notes of `PILOT.md`.

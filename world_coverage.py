@@ -1,0 +1,125 @@
+"""How much of the world's land does Sleeping Fire cover? One honest number for the jury.
+
+Counts on a 0.5 degree grid (cells weighted by their real area, cos of latitude), land only:
+  (a) "lightning seen" - land the GOES GLM sensors see (GOES-East 75.2W, GOES-West 137.2W;
+      edge measured in results/glm_coverage.json: about 56 degrees of latitude, about 58 degrees
+      of arc from the point under the satellite). Meteosat LI is not counted: no key yet.
+  (b) "trained and checked" - land inside regions that passed leave-one-region-out
+      (results/loro.json, fire AUC >= 0.6), cut to what GLM sees (config.glm_box).
+  (c) "no check" - (a) minus (b): lightning is there, but the model was never tested there.
+Forests are NOT counted yet: there is no forest map in data/ (next step in PILOT.md).
+Input:  data/ne_50m_admin_0_countries.geojson, results/loro.json, results/glm_coverage.json
+Output: results/world_coverage.json (shares of all land and of land without Antarctica)
+Run:    python world_coverage.py
+
+Скільки суші світу покриває Сплячий вогонь: (а) де є блискавки GLM, (б) де модель навчена
+й перевірена «залиш-один-регіон», (в) блискавки є, а перевірки немає. Ліси ще не рахуються.
+"""
+import json
+import math
+import os
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
+
+import numpy as np
+from matplotlib.path import Path
+
+import config
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STEP = 0.5
+GOES_LON = (-75.2, -137.2)   # GOES-East (16/19), GOES-West (17/18)
+GLM_MAX_ARC = 58.0           # degrees of arc from the sub-satellite point (canada edge 56.2N)
+GLM_MAX_LAT = 56.0           # measured flash_lat_max in results/glm_coverage.json
+AUC_MIN = 0.6
+
+
+def grid():
+    lats = np.arange(-90 + STEP / 2, 90, STEP)
+    lons = np.arange(-180 + STEP / 2, 180, STEP)
+    lon, lat = np.meshgrid(lons, lats)
+    return lon.ravel(), lat.ravel()
+
+
+def land_mask(lon, lat):
+    """True where the cell centre is inside a Natural Earth country outline."""
+    gj = json.load(open(os.path.join(HERE, "data", "ne_50m_admin_0_countries.geojson"), encoding="utf-8"))
+    pts = np.column_stack([lon, lat])
+    land = np.zeros(len(lon), bool)
+    for f in gj["features"]:
+        g = f["geometry"]
+        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        for poly in polys:
+            ring = np.array(poly[0])
+            x0, y0 = ring.min(0)
+            x1, y1 = ring.max(0)
+            near = ~land & (lon >= x0) & (lon <= x1) & (lat >= y0) & (lat <= y1)
+            if near.any():
+                land[near] |= Path(ring).contains_points(pts[near])
+    return land
+
+
+def glm_seen(lon, lat):
+    """True where at least one GOES GLM sees the cell (central angle and latitude edge)."""
+    seen = np.zeros(len(lon), bool)
+    for slon in GOES_LON:
+        c = np.cos(np.radians(lat)) * np.cos(np.radians(lon - slon))
+        seen |= np.degrees(np.arccos(np.clip(c, -1, 1))) <= GLM_MAX_ARC
+    return seen & (np.abs(lat) <= GLM_MAX_LAT)
+
+
+def checked_regions():
+    """Base regions (REGIONS keys) whose own or season row passed loro with fire AUC >= 0.6."""
+    rows = json.load(open(os.path.join(HERE, "results", "loro.json"), encoding="utf-8"))["regions"]
+    out = {}
+    for name, r in rows.items():
+        base = config.SEASONS[name][0] if name in config.SEASONS else name
+        if base in config.REGIONS and r.get("fire", 0) >= AUC_MIN:
+            out.setdefault(base, []).append(name)
+    return out
+
+
+def main():
+    lon, lat = grid()
+    w = np.cos(np.radians(lat))
+    land = land_mask(lon, lat)
+    seen = glm_seen(lon, lat) & land
+    regs = checked_regions()
+    checked = np.zeros(len(lon), bool)
+    for base in regs:
+        W, S, E, N = config.glm_box(base, config.REGIONS[base][0])
+        checked |= (lon >= W) & (lon <= E) & (lat >= S) & (lat <= N)
+    checked &= seen
+    nocheck = seen & ~checked
+    no_ant = land & (lat > -60)
+
+    def share(mask, of):
+        return round(float(w[mask & of].sum() / w[of].sum()), 4)
+
+    km2 = 4 * math.pi * 6371.0 ** 2 / w.sum()   # area of one weight unit on the sphere
+    res = {
+        "grid_deg": STEP,
+        "land_mkm2": round(float(w[land].sum() * km2 / 1e6), 1),
+        "checked_regions": regs,
+        "lightning_seen": {"of_land": share(seen, land), "of_land_no_antarctica": share(seen, no_ant),
+                           "mkm2": round(float(w[seen].sum() * km2 / 1e6), 2)},
+        "trained_checked": {"of_land": share(checked, land), "of_land_no_antarctica": share(checked, no_ant),
+                            "mkm2": round(float(w[checked].sum() * km2 / 1e6), 2)},
+        "no_check": {"of_land": share(nocheck, land), "of_land_no_antarctica": share(nocheck, no_ant),
+                     "mkm2": round(float(w[nocheck].sum() * km2 / 1e6), 2)},
+        "forests": None,
+        "note": "GLM only (Meteosat LI not counted, no key); forests not counted, no forest map yet",
+    }
+    os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
+    with open(os.path.join(HERE, "results", "world_coverage.json"), "w", encoding="utf-8") as fh:
+        json.dump(res, fh, ensure_ascii=False, indent=1)
+    for k in ("lightning_seen", "trained_checked", "no_check"):
+        print(k, res[k])
+    print("land, million km2:", res["land_mkm2"], "| checked:", regs)
+    print("written results/world_coverage.json")
+
+
+if __name__ == "__main__":
+    main()

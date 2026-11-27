@@ -1,0 +1,38 @@
+{
+ "grid_deg": 0.5,
+ "land_mkm2": 146.7,
+ "checked_regions": {
+  "west": [
+   "west",
+   "west_aug",
+   "west_2021"
+  ],
+  "canada": [
+   "canada",
+   "canada_2023"
+  ],
+  "canada_east": [
+   "canada_east"
+  ],
+  "east_us": [
+   "east_us"
+  ]
+ },
+ "lightning_seen": {
+  "of_land": 0.2231,
+  "of_land_no_antarctica": 0.2434,
+  "mkm2": 32.72
+ },
+ "trained_checked": {
+  "of_land": 0.0827,
+  "of_land_no_antarctica": 0.0902,
+  "mkm2": 12.13
+ },
+ "no_check": {
+  "of_land": 0.1404,
+  "of_land_no_antarctica": 0.1531,
+  "mkm2": 20.59
+ },
+ "forests": null,
+ "note": "GLM only (Meteosat LI not counted, no key); forests not counted, no forest map yet"
+}
