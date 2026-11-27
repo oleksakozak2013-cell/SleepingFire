@@ -1,10 +1,10 @@
-// Phone check for the map: opens site/web/map.html in headless Chrome as a
+// Phone check for the map: opens frontend/dist/map.html in headless Chrome as a
 // 390x844 phone (touch, DPR 2), light and dark theme, and reports:
 //   - console errors and page exceptions
 //   - horizontal overflow (page wider than the screen)
 //   - elements that stick out past the right edge
 // Screenshots go to the folder given as the first argument (default: .).
-// Usage: node phone_check.js <out_dir> [page]   (page: map.html by default; any other page,
+// Usage: node frontend/tools/phone_check.js <out_dir> [page]   (page: map.html by default; any other page,
 // e.g. about.html or index.html, gets the simple check: errors, overflow, img.fig width;
 // 'thin' opens map.html and checks the "barely tested" warning in zone cards in the east).
 const { spawn } = require('child_process');
@@ -14,7 +14,7 @@ const path = require('path');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = process.argv[2] || '.';
 const PAGE_NAME = process.argv[3] || 'map.html';
-const PAGE = 'file:///' + path.resolve(__dirname, 'site/web', PAGE_NAME === 'thin' ? 'map.html' : PAGE_NAME === 'slow' ? (process.argv[4] || 'map.html') : PAGE_NAME).replace(/\\/g, '/');
+const PAGE = 'file:///' + path.resolve(__dirname, '../dist', PAGE_NAME === 'thin' ? 'map.html' : PAGE_NAME === 'slow' ? (process.argv[4] || 'map.html') : PAGE_NAME).replace(/\\/g, '/');
 const PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -52,7 +52,7 @@ function client(url) {
 // Same start for every page: headless Chrome as a 390x844 phone in the given theme,
 // collecting console errors and exceptions into `problems`.
 async function open(theme, cpu = 1) {
-  // Fresh throwaway profile in the system temp folder (never inside site/web,
+  // Fresh throwaway profile in the system temp folder (never inside frontend/dist,
   // and never one an old Chrome process still holds locked).
   const prof = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sf_phone_' + theme + '_'));
   if (!fs.existsSync(CHROME)) throw new Error('chrome not found: ' + CHROME);
@@ -387,7 +387,7 @@ async function runSlow() {
     if (r.ml) ml = r.ml;
     if (r.ready && r.dcl) { firstView = r.now; break }
   }
-  const sizeMB = +(fs.statSync(path.resolve(__dirname, 'site/web', process.argv[4] || 'map.html')).size / 1048576).toFixed(2);
+  const sizeMB = +(fs.statSync(path.resolve(__dirname, '../dist', process.argv[4] || 'map.html')).size / 1048576).toFixed(2);
   c.ws.close(); chrome.kill();
   await sleep(500);
   if (firstView === null) problems.push('map not drawn within 30 s at CPU x4');

@@ -1,7 +1,7 @@
 # Sleeping Fire — the model in 5 steps
 
 Every number below is copied from a file in `results/` (checked by
-`python test_explain_numbers.py`). The model learns from lightning of 15–25 July 2024.
+`python backend/tests/test_explain_numbers.py`). The model learns from lightning of 15–25 July 2024.
 A test on August 2024 (western US only) showed it is weaker in another month and
 overestimates its highest percentages there: see "Honest limitations" in `README.en.md`.
 
@@ -19,7 +19,7 @@ useful one (`rhmin_after`) drops the sleeping-fire AUC by **0.0843**
 than 24 hours after the strike.
 
 **3. Logistic regression.** One weight per feature; the weighted sum becomes a
-probability (`train.py`). It is simple on purpose: a judge can read every weight.
+probability (`backend/sleeping_fire/model/train.py`). It is simple on purpose: a judge can read every weight.
 
 **4. Test on a region it never saw.** The model is trained on three regions and
 tested on the fourth, so it cannot memorise the place. AUC for a sleeping fire
@@ -53,7 +53,7 @@ proven (interval goes below 1), and the eastern US had only 3 sleeping fires.
 ## Glossary (for the jury)
 
 Each word below is used in `README.md` and `README.en.md` (checked by
-`python test_explain_numbers.py`).
+`python backend/tests/test_explain_numbers.py`).
 
 - **AUC** — take one square that got a fire and one that did not; AUC is how often
   the model gives the fire square the higher risk. 0.5 is a coin, 1.0 is perfect.

@@ -16,31 +16,32 @@ firefighters have left, because the storm was several days ago.
 
 ```
 pip install -r requirements.txt
-python check_all.py
+python backend/tests/check_all.py
 ```
 
-Then open `site/web/map.html` in a browser (double-click the file; it is the same map
+Then open `frontend/dist/map.html` in a browser (double-click the file; it is the same map
 as the website, with the storm days of July 2024).
 
-`check_all.py` runs 17 checks, one line each (about 15 seconds in total, no network, no API keys):
+`check_all.py` runs 17 checks, one line each (about 15 seconds in total, no network, no API keys).
+All checks live in `backend/tests/`:
 
 | # | Check | What it proves | Time |
 |---|---|---|---|
 | 1 | compile | every `.py` file has no syntax errors | 1 s |
-| 2 | `test_predict.py` | the saved model (`model.json`) is complete and gives sensible chances | 1 s |
+| 2 | `test_predict.py` | the saved model (`backend/trained/model.json`) is complete and gives sensible chances | 1 s |
 | 3 | `test_site_numbers.py` | every number on the website matches `results/calibration.json` and `stats.json` | 1 s |
 | 4 | `test_readme_numbers.py` | the AUC numbers in both READMEs match `results/calibration.json` | 1 s |
 | 5 | `test_zones.py` | danger zones catch fires better than chance (lift > 1) in the western US; the lowest map level (×2 of the region's own base) covers ≤ 40 % of the area and catches > 2× more fires than its share | ~5 s |
 | 6 | `test_zone_build.py` | the zone drawing works on made-up cells: a high-risk spot becomes a zone, sea and low risk do not | 1 s |
-| 7 | `test_calib.py` | the map percentages stay recalibrated: `model.json` has the fix from `calib.py` and it equals `results/calibration.json` (after `train.py`, run `python calib.py` again) | 1 s |
-| 8 | `test_boot.py` | the fast bootstrap in `calib.py` (AUC intervals) gives the same as `roc_auc_score`, ties included | 2 s |
+| 7 | `test_calib.py` | the map percentages stay recalibrated: `backend/trained/model.json` has the fix from `backend/sleeping_fire/model/calibrate.py` and it equals `results/calibration.json` (after `backend/sleeping_fire/model/train.py`, run `python -m sleeping_fire calibrate` again) | 1 s |
+| 8 | `test_boot.py` | the fast bootstrap in `backend/sleeping_fire/model/calibrate.py` (AUC intervals) gives the same as `roc_auc_score`, ties included | 2 s |
 | 9 | `test_why.py` | the "why is the risk high here" line: feature pushes add up to score(cell) − score(average cell), the 2 biggest are named | <1 s |
 | 10 | `test_why_labels.py` | every model feature has a "high/low" label in English and Ukrainian — no raw names on a zone card | <1 s |
 | 11 | `test_how_files.py` | every script in the "Files" table of HOW_IT_WORKS.md exists | <1 s |
-| 12 | `test_explain_numbers.py` | every decimal number in EXPLAIN.md is found in results/*.json or *.csv — stale numbers after calib.py are caught at once | <1 s |
+| 12 | `test_explain_numbers.py` | every decimal number in EXPLAIN.md is found in results/*.json or *.csv — stale numbers after calibrate.py are caught at once | <1 s |
 | 13 | `test_pack.py` | map borders after pack() and the JS unpack move at most 0.0005° — the shape is not broken | ~2 s |
-| 14 | `test_code_map.py` | every script named in CODE_MAP.md exists and every root *.py is in CODE_MAP.md — a new script without its line fails | <1 s |
-| 15 | `test_docstrings.py` | every root *.py has an English docstring with what it does, input, output and how to run it | <1 s |
+| 14 | `test_code_map.py` | every file named in docs/CODE_MAP.md exists and every *.py in `backend/` is in CODE_MAP.md — a new file without its line fails | <1 s |
+| 15 | `test_docstrings.py` | every *.py in `backend/` has an English docstring with what it does, input, output and how to run it | <1 s |
 | 16 | `test_fig_langs.py` | every language picture on the About page has its en/uk pair, with the same numbers | ~2 s |
 | 17 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
@@ -49,18 +50,56 @@ with code 1. The checks only read saved results, so they work offline; re-downlo
 data and re-training is described below in "Reproduce in 5 steps".
 
 Where the numbers live: `results/calibration.json` (AUC, Brier score, reliability, per
-region), `results/lift_boot.csv` (zone lift with 95 % intervals), `own_base.json` (each
-region's base chance), `model.json` (the trained model itself).
+region), `results/lift_boot.csv` (zone lift with 95 % intervals), `backend/trained/own_base.json` (each
+region's base chance), `backend/trained/model.json` (the trained model itself).
 
 Headline result (from `results/calibration.json`, `auc_region_mean`): trained on the
 other regions and tested on a region the model never saw, AUC is **0.715** for any
 lightning fire and **0.694** for a sleeping (holdover) fire. 0.5 = guessing, 1.0 = perfect.
-What AUC means in one picture: `results/auc_explained.png` (`python explain_auc.py`) —
+What AUC means in one picture: `results/auc_explained.png` (`python backend/figures/explain_auc.py`) —
 take a pair of cells, one burned and one did not; the model picks the more dangerous one
 correctly in about 7 of 10 pairs.
-What zone lift means in one picture: `results/lift_explained.png` (`python explain_lift.py`) —
+What zone lift means in one picture: `results/lift_explained.png` (`python backend/figures/explain_lift.py`) —
 the western US as 100 cells: x2 zones cover about a tenth of the land, yet hold roughly
 four times more lightning fires than random zones would (numbers from `results/lift_boot.csv`).
+
+## How the project is organised
+
+Two halves. The **backend** (Python) downloads the data, trains the model and makes the
+forecast. The **frontend** (HTML, CSS, JavaScript) shows it to people on the website.
+
+```
+sleeping-fire/
+├── backend/                  Python: data → model → forecast
+│   ├── sleeping_fire/        the main code, one file per step
+│   │   ├── sources/          where the data comes from: lightning, fires, weather, terrain
+│   │   ├── geo/              land and sea, cities
+│   │   ├── cells.py          fires + lightning → 10 km cells with labels
+│   │   ├── model/            training, honest percentages, today's forecast
+│   │   ├── map/              risk zones for the map, the storm player
+│   │   ├── site/             data and texts for the website, putting the pages together
+│   │   ├── config.py         which regions and storm dates
+│   │   └── paths.py          where every file lives (one place for all paths)
+│   ├── research/             experiments: each answers one question, never changes the model
+│   ├── figures/              pictures for the jury
+│   ├── tests/                17 checks, check_all.py runs them all
+│   ├── jobs/                 background jobs: the daily update, downloading a region
+│   └── trained/              the trained model (model.json) and the base rate of each region
+├── frontend/                 the website
+│   ├── src/                  pages (pages/), styles (css/), code (js/), icons
+│   ├── data/                 JSON the backend writes (zones, cells, numbers)
+│   ├── dist/                 the finished pages — this is what gets published
+│   └── media/, vendor/       explainer videos, the MapLibre map library
+├── results/                  every number and evidence picture (calibration.json, lift_boot.csv …)
+├── docs/                     explanations: HOW_IT_WORKS, CODE_MAP, EXPLAIN, WORLD
+├── video/                    the 3D video "how a fire sleeps"
+└── data/, cache/             downloaded data (big, not in git)
+```
+
+Every step runs with one command: `python -m sleeping_fire <step>`. Without a step it
+lists all the steps. Every code file starts with a short English description: what it
+does, what goes in, what comes out and how to run it. Map of all files:
+[docs/CODE_MAP.md](docs/CODE_MAP.md).
 
 ## Data (all open, no registration)
 
@@ -75,14 +114,14 @@ four times more lightning fires than random zones would (numbers from `results/l
 
 | Step | File | Output |
 |---|---|---|
-| 1. Lightning | `get_lightning.py` | GOES GLM flashes inside the region box → `data_<region>/` |
-| 2. Weather | `get_weather.py`, `get_weather_extra.py` | heat, humidity, VPD, dry days before the storm, wind after |
-| 3. Cells | `analyze.py` | ~10 km square × day with strikes, labels "fire" / "holdover" → `results_<region>/cells.csv` |
-| 4. Model | `train.py` | logistic regression, tested on a region it never saw → `model.json` |
-| 5. Honest percentages | `calib.py` | Platt correction, Brier, AUC per region → `results/calibration.json` (mean fire AUC **0.715**, western US 0.743) |
-| 6. Forecast now | `predict.py` | last day's strikes + weather → `site/risk.json` |
-| 7. Zones | `zones.py` | smooth ×2/×4/×8 zones from the region's own base rate; in the western US the ×2 zone is 11% of the area and holds 3.7× more holdover fires (`results/lift_boot.csv`, 95%: 2.5–4.3) |
-| 8. Site | `build_site.py` | map and pages → `site/web/` |
+| 1. Lightning | `backend/sleeping_fire/sources/lightning.py` | GOES GLM flashes inside the region box → `data/<region>/` |
+| 2. Weather | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | heat, humidity, VPD, dry days before the storm, wind after |
+| 3. Cells | `backend/sleeping_fire/cells.py` | ~10 km square × day with strikes, labels "fire" / "holdover" → `results/regions/<region>/cells.csv` |
+| 4. Model | `backend/sleeping_fire/model/train.py` | logistic regression, tested on a region it never saw → `backend/trained/model.json` |
+| 5. Honest percentages | `backend/sleeping_fire/model/calibrate.py` | Platt correction, Brier, AUC per region → `results/calibration.json` (mean fire AUC **0.715**, western US 0.743) |
+| 6. Forecast now | `backend/sleeping_fire/model/predict.py` | last day's strikes + weather → `results/forecast/risk.json` |
+| 7. Zones | `backend/sleeping_fire/map/zones.py` | smooth ×2/×4/×8 zones from the region's own base rate; in the western US the ×2 zone is 11% of the area and holds 3.7× more holdover fires (`results/lift_boot.csv`, 95%: 2.5–4.3) |
+| 8. Site | `backend/sleeping_fire/site/build.py` | map and pages → `frontend/dist/` |
 
 ## Reproduce in 5 steps
 
@@ -93,45 +132,45 @@ pip install -r requirements.txt
 ```
 
 **Step 1. Data for a region** (the region is chosen by the `SF_REGION` variable, default is
-the western USA; boxes and fire databases are in `config.py`, dict `REGIONS`; data →
-`data_<region>/`):
+the western USA; boxes and fire databases are in `backend/sleeping_fire/config.py`, dict `REGIONS`; data →
+`data/<region>/`):
 
 | Command | What it does | Time | Internet |
 |---|---|---|---|
-| `python get_fires.py` | lightning-caused fires (WFIGS USA or NFDB Canada) | seconds | < 10 MB |
-| `python get_lightning.py` | GOES-16/18 GLM flashes, filtered by the box | hours | ~10 GB per region (raw files are not kept) |
-| `python get_terrain.py` | cell elevation and relief (AWS Terrain Tiles) | minutes | ~100 MB |
-| `python get_weather.py` | hourly weather (Open-Meteo, ERA5) | minutes to days | **Open-Meteo limit**: ~10k points per day; a large region takes several days, the script resumes where it stopped |
-| `python get_weather_extra.py` | dry days before the storm, wind after (0.5° grid) | minutes | **same limit** |
+| `python -m sleeping_fire fires-usa` | lightning-caused fires (WFIGS USA or NFDB Canada) | seconds | < 10 MB |
+| `python -m sleeping_fire lightning` | GOES-16/18 GLM flashes, filtered by the box | hours | ~10 GB per region (raw files are not kept) |
+| `python -m sleeping_fire terrain` | cell elevation and relief (AWS Terrain Tiles) | minutes | ~100 MB |
+| `python -m sleeping_fire weather` | hourly weather (Open-Meteo, ERA5) | minutes to days | **Open-Meteo limit**: ~10k points per day; a large region takes several days, the script resumes where it stopped |
+| `python -m sleeping_fire weather-history` | dry days before the storm, wind after (0.5° grid) | minutes | **same limit** |
 
-Example for eastern Canada: `SF_REGION=canada_east python get_fires.py` (same for every
-command). A ready night script for all five commands is `night_canada_east.sh`.
+Example for eastern Canada: `SF_REGION=canada_east python -m sleeping_fire fires-usa` (same for every
+command). A ready night script for all five commands is `backend/jobs/download_region.sh canada_east`.
 
-**Step 2. Analyse the region** — `python analyze.py` (same `SF_REGION`): links fires to
-lightning, splits the grid into cells ~10 km × 1 day → `results_<region>/cells.csv`,
+**Step 2. Analyse the region** — `python -m sleeping_fire cells` (same `SF_REGION`): links fires to
+lightning, splits the grid into cells ~10 km × 1 day → `results/regions/<region>/cells.csv`,
 charts and `summary.txt`. Minutes, offline.
 
-**Step 3. Train on all regions** — `python train.py` (no `SF_REGION`) → `model.json` and
+**Step 3. Train on all regions** — `python -m sleeping_fire train` (no `SF_REGION`) → `backend/trained/model.json` and
 the check "train on other regions → test on this one" (AUC in the output). Then
-**always** `python calib.py` → probability correction in `model.json`,
+**always** `python -m sleeping_fire calibrate` → probability correction in `backend/trained/model.json`,
 `results/calibration.png`, `results/calibration.json` (Brier, AUC per region).
-`train.py` overwrites `model.json`, so `calib.py` always runs after it. Minutes.
+`backend/sleeping_fire/model/train.py` overwrites `backend/trained/model.json`, so `backend/sleeping_fire/model/calibrate.py` always runs after it. Minutes.
 
-**Step 4. Forecast "now"** — `python get_firms.py` (NASA FIRMS fires for the last 24 h,
-seconds) → `python predict.py` (lightning of the last day + weather → `site/risk.json`;
-~100 MB, minutes) → `python zones.py --live` (smooth risk zones → `site/data/`).
+**Step 4. Forecast "now"** — `python -m sleeping_fire fires-live` (NASA FIRMS fires for the last 24 h,
+seconds) → `python -m sleeping_fire predict` (lightning of the last day + weather → `results/forecast/risk.json`;
+~100 MB, minutes) → `python -m sleeping_fire zones --live` (smooth risk zones → `frontend/data/`).
 
-**Step 5. Website** — `python build_site.py` → `site/web/` (index, map, about, settings —
-plain files, no server needed; open `site/web/index.html` in a browser).
-`python test_site_numbers.py` checks that the numbers on the site match
+**Step 5. Website** — `python -m sleeping_fire site` → `frontend/dist/` (index, map, about, settings —
+plain files, no server needed; open `frontend/dist/index.html` in a browser).
+`python backend/tests/test_site_numbers.py` checks that the numbers on the site match
 `stats.json` and `calibration.json`.
 
-Steps 4–5 are run daily by `bash daily.sh`. On GitHub, `.github/workflows/update.yml` does
+Steps 4–5 are run daily by `bash backend/jobs/daily.sh`. On GitHub, `.github/workflows/update.yml` does
 the same on a schedule and publishes the site to GitHub Pages.
 
-Extra studies (they only read finished `results*/`, train nothing):
-`holdover_feats.py` (what makes a fire a sleeping one), `region_gap.py` (why eastern
-Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `dry_check.py`.
+Extra studies (they only read finished `results/regions/*/`, train nothing):
+`backend/research/holdover_feats.py` (what makes a fire a sleeping one), `backend/research/region_gap.py` (why eastern
+Canada is weaker), `backend/research/coef_boot.py` (coefficient stability), `backend/research/simple_check.py`, `backend/research/dry_check.py`.
 
 ## Method
 
@@ -144,47 +183,47 @@ Canada is weaker), `coef_boot.py` (coefficient stability), `simple_check.py`, `d
    elevation and relief.
 4. Logistic regression: which factors raise the risk of any fire and of a sleeping fire.
    Quality is measured between regions: train on the others, test on a region the
-   model has never seen (AUC); `calib.py` then corrects the percentages (Platt scaling).
-   Tried and **not kept**: night-time humidity (`rh_night_check.py` →
+   model has never seen (AUC); `backend/sleeping_fire/model/calibrate.py` then corrects the percentages (Platt scaling).
+   Tried and **not kept**: night-time humidity (`backend/research/rh_night_check.py` →
    `results/rh_night_check.json`; 3 night windows fixed in advance). Sleeping-fire AUC
    rose in the western US (0.665 → 0.689) but fell beyond noise in Canada and eastern
    Canada, so it failed the "worse nowhere" rule and the model is unchanged.
-   A third check, another month (`rh_night_aug.py` → `results/rh_night_aug.json`: train on
+   A third check, another month (`backend/research/rh_night_aug.py` → `results/rh_night_aug.json`: train on
    July, test the west in August 2024): only the first night after the strike holds
    (0.655 → 0.670, difference interval +0.007…+0.023), the other two windows are noise.
    The first night is still worse in eastern Canada, so it was not added to the model.
-5. What matters most (`feat_importance.py`): in a region the model never saw, shuffle
+5. What matters most (`backend/research/feat_importance.py`): in a region the model never saw, shuffle
    one feature and see how much the AUC drops. For sleeping fires the most important is
    **dry air after the strike** (AUC −0.084), then dry days before the storm (−0.024)
    and hilly ground (−0.021).
-   Model weights (`features_fig.py` → `results/features.png`; features are scaled to the
+   Model weights (`backend/figures/features_fig.py` → `results/features.png`; features are scaled to the
    same step, so weights can be compared): the strongest push down is **humid air after
    the strike** (−2.15 for any fire, −1.68 for a sleeping fire) and rain during the storm;
    lightning energy, dry days before the storm and hills push the risk up. Honestly: heat
    and VPD get small negative weights and soil moisture a positive one; they move together
    with air humidity, so these are "corrections", not separate effects.
    Wind after the strike (−0.43) and heat after it (−0.19) also push down. Checked with
-   `coef_boot.py` (200 bootstrap re-fits, 95% range; correlations in `results/feat_corr.csv`):
+   `backend/research/coef_boot.py` (200 bootstrap re-fits, 95% range; correlations in `results/feat_corr.csv`):
    both signs stay negative even without afternoon humidity (wind −0.48…−0.26, heat
    −0.39…−0.25), while VPD flips to + without it — so VPD is a correction, but wind and heat
    are not a humidity artefact. Wind goes with dry soil (r = −0.60), so we read it as
    "windy, open, sparse-fuel places", not "wind stops fires" — a pattern in 11 days, not physics.
 
-6. Map zones (`zones.py`): levels ×2, ×4, ×8 of the average risk of the region **itself**
-   (`own_base.json`), smoothly blurred. How much more often a zone catches fires than its
-   share of the area (lift), with a 95 % interval — `lift_boot.py` → `results/lift_boot.csv`.
+6. Map zones (`backend/sleeping_fire/map/zones.py`): levels ×2, ×4, ×8 of the average risk of the region **itself**
+   (`backend/trained/own_base.json`), smoothly blurred. How much more often a zone catches fires than its
+   share of the area (lift), with a 95 % interval — `backend/research/lift_boot.py` → `results/lift_boot.csv`.
 
 ### How the map explains a zone
 
 The model adds up feature pushes: **push = feature weight × (value here − value in the
 average struck cell of the same storm) / feature spread**, and the sum of pushes is how
-much riskier this place is than the rest of the storm (`predict.why()`; `test_why.py`
+much riskier this place is than the rest of the storm (`predict.why()`; `backend/tests/test_why.py`
 checks the sum). A zone card names the two biggest upward pushes in its riskiest cell;
 tiny pushes (below 0.05) are not shown. We compare with this storm, not with all the data:
 otherwise every zone would say "dry air after the strike", because the whole storm was dry.
-Example — the largest demo zone (`site/data/zones_demo.json`, southern Oregon): its highest
+Example — the largest demo zone (`frontend/data/zones_demo.json`, southern Oregon): its highest
 fire chance is 13.1%, reasons "strong lightning · many dry days before the storm"; the
-weights of these two features in `model.json` are +0.56 and +0.40 per one spread.
+weights of these two features in `backend/trained/model.json` are +0.56 and +0.40 per one spread.
 The card also shows how strong each reason is: their pushes in the peak cell are
 +0.85 and +0.84 (`why_push` in the zone, from `predict.top_pushes()`), so the card
 reads "strong lightning +0.85 · many dry days before the storm +0.84".
@@ -198,15 +237,15 @@ These are the same numbers as on the website (the "About" page reads them from
 
 | What | Number | Source (script → file) |
 |---|---|---|
-| Training regions | western USA, western Canada, eastern Canada | `config.py` (REGIONS) |
-| Cells "10 km square × day with strikes" | **122,656** (80,472 + 18,277 + 23,907) | `analyze.py` → `results_*/cells.csv`; eastern Canada without US land (`config.in_canada`) |
+| Training regions | western USA, western Canada, eastern Canada | `backend/sleeping_fire/config.py` (REGIONS) |
+| Cells "10 km square × day with strikes" | **122,656** (80,472 + 18,277 + 23,907) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; eastern Canada without US land (`config.in_canada`) |
 | Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
-| Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `analyze.py` → `results_*/summary.txt` |
+| Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
-| AUC for any fire, region the model never saw | western USA **0.743** (0.725–0.761), western Canada **0.764** (0.734–0.791), eastern Canada **0.651** (0.553–0.748), eastern USA **0.701** (0.562–0.820) — only 12 fires, noisy; mean **0.715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
-| AUC for a sleeping fire, same way | 0.714 / 0.713 / 0.644 / 0.704; mean **0.694** | `calib.py` → `holdover.raw.auc_by_region` |
-| Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `calib.py` → `fire.raw`, `fire.brier_lazy` |
-| Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `calib.py` → `holdover.calibrated` |
+| AUC for any fire, region the model never saw | western USA **0.743** (0.725–0.761), western Canada **0.764** (0.734–0.791), eastern Canada **0.651** (0.553–0.748), eastern USA **0.701** (0.562–0.820) — only 12 fires, noisy; mean **0.715** | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.714 / 0.713 / 0.644 / 0.704; mean **0.694** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
+| Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `backend/research/platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
+| Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `backend/sleeping_fire/model/calibrate.py` → `holdover.calibrated` |
 
 AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,
@@ -214,7 +253,7 @@ but its exact percentages are not reliable.
 
 ## Honest limitations
 
-- **How much of the world is covered** (`python world_coverage.py` → `results/world_coverage.json`, 27 Nov 2026):
+- **How much of the world is covered** (`python backend/research/world_coverage.py` → `results/world_coverage.json`, 27 Nov 2026):
   GLM lightning covers 22% of Earth's land (24% without Antarctica); the model is trained and checked
   leave-one-region-out on 8% of land (12.1 million km²: the US and Canada up to ~56°N); another 14%
   has lightning but no check. Forests are not counted separately yet.
@@ -230,11 +269,11 @@ but its exact percentages are not reliable.
   0.655 [0.614–0.692] against 0.714 [0.683–0.748], where the brackets overlap.
   The average chance is close (0.73% promised, 0.85% burned), but the highest percentages cannot
   be trusted: the top 1% of cells were promised 6.3% and burned 3.0%
-  (`calib.py` → `season_holdout` in `results/calibration.json`). Other regions and seasons are untested.
+  (`backend/sleeping_fire/model/calibrate.py` → `season_holdout` in `results/calibration.json`). Other regions and seasons are untested.
 - Fuel type (forest / grass) is not in the model yet: the data has only a land/sea mask.
 - The GLM lightning satellite sees only up to ~56° N (and ~49° S), so Alaska is not in the model
   and northern Canada on the map means "not seen", not "safe": the boxes are cut to the coverage
-  edge (`glm_coverage.py` → `results/glm_coverage.json`).
+  edge (`backend/research/glm_coverage.py` → `results/glm_coverage.json`).
 - Where we can work: today only **the two Americas** (GOES satellites, GLM instrument).
   Europe, Africa and the Middle East are possible with Meteosat-12 (LI instrument) — the code
   is ready and waits for an EUMETSAT account. **Asia and Australia have no open satellite
@@ -249,4 +288,4 @@ but its exact percentages are not reliable.
 - Reduce the overestimate of the highest percentages in another month and test one more season.
 - Score outside trained regions honestly (a separate layer: "the model is not tested here").
 - Repeat the live "zones vs chance" check in fire season: for 07–22 Nov 2026 the zones held
-  9 of 88 fires against 8.0 expected by chance — no proven advantage yet (`caught_chance.py`).
+  9 of 88 fires against 8.0 expected by chance — no proven advantage yet (`backend/research/caught_chance.py`).

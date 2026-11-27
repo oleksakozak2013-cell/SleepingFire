@@ -15,31 +15,32 @@
 
 ```
 pip install -r requirements.txt
-python check_all.py
+python backend/tests/check_all.py
 ```
 
-Потім відкрий `site/web/map.html` у браузері (двічі клацни файл; це та сама мапа, що на
+Потім відкрий `frontend/dist/map.html` у браузері (двічі клацни файл; це та сама мапа, що на
 сайті, з днями грози липня 2024).
 
-`check_all.py` робить 17 перевірок, по рядку на кожну (разом близько 15 секунд, без інтернету й ключів):
+`check_all.py` робить 17 перевірок, по рядку на кожну (разом близько 15 секунд, без інтернету й ключів).
+Усі перевірки лежать у `backend/tests/`:
 
 | № | Перевірка | Що доводить | Час |
 |---|---|---|---|
 | 1 | компіляція | у жодному `.py` файлі нема помилок синтаксису | 1 с |
-| 2 | `test_predict.py` | збережена модель (`model.json`) повна й дає розумні шанси | 1 с |
+| 2 | `test_predict.py` | збережена модель (`backend/trained/model.json`) повна й дає розумні шанси | 1 с |
 | 3 | `test_site_numbers.py` | кожне число на сайті збігається з `results/calibration.json` і `stats.json` | 1 с |
 | 4 | `test_readme_numbers.py` | AUC в обох README збігаються з `results/calibration.json` | 1 с |
 | 5 | `test_zones.py` | зони небезпеки ловлять пожежі краще за випадок (виграш > 1) на заході США; найнижчий рівень мапи (×2 від своєї бази регіону) займає ≤ 40 % площі й ловить пожежі > 2× частіше за свою частку | ~5 с |
 | 6 | `test_zone_build.py` | малювання зон працює на вигаданих клітинках: гаряча пляма стає зоною, море й низький ризик — ні | 1 с |
-| 7 | `test_calib.py` | відсотки на мапі перекалібровані: у `model.json` є поправка з `calib.py` і вона збігається з `results/calibration.json` (після `train.py` — знову `python calib.py`) | 1 с |
-| 8 | `test_boot.py` | швидкий бутстреп у `calib.py` (інтервали AUC) дає те саме, що `roc_auc_score`, і з нічиїми | 2 с |
+| 7 | `test_calib.py` | відсотки на мапі перекалібровані: у `backend/trained/model.json` є поправка з `backend/sleeping_fire/model/calibrate.py` і вона збігається з `results/calibration.json` (після `backend/sleeping_fire/model/train.py` — знову `python -m sleeping_fire calibrate`) | 1 с |
+| 8 | `test_boot.py` | швидкий бутстреп у `backend/sleeping_fire/model/calibrate.py` (інтервали AUC) дає те саме, що `roc_auc_score`, і з нічиїми | 2 с |
 | 9 | `test_why.py` | пояснення «чому тут ризик»: внески ознак у сумі дають різницю оцінок клітинки й середньої, названо дві найбільші | <1 с |
 | 10 | `test_why_labels.py` | кожна ознака моделі має підпис «вище/нижче» англійською й українською — на картці зони не буде сирих назв | <1 с |
 | 11 | `test_how_files.py` | кожен скрипт із таблиці «Files» у HOW_IT_WORKS.md існує | <1 с |
-| 12 | `test_explain_numbers.py` | кожне дробове число в EXPLAIN.md є в results/*.json чи *.csv — застарілі цифри після calib.py ловляться одразу | <1 с |
+| 12 | `test_explain_numbers.py` | кожне дробове число в EXPLAIN.md є в results/*.json чи *.csv — застарілі цифри після calibrate.py ловляться одразу | <1 с |
 | 13 | `test_pack.py` | кордони на мапі після стиснення pack() і розпакування в JS зсуваються не більше ніж на 0,0005° — форма не псується | ~2 с |
-| 14 | `test_code_map.py` | кожен скрипт із CODE_MAP.md існує, і кожен *.py у корені є в CODE_MAP.md — новий скрипт без рядка дає помилку | <1 с |
-| 15 | `test_docstrings.py` | кожен *.py у корені має англійський опис: що робить, вхід, вихід, як запустити | <1 с |
+| 14 | `test_code_map.py` | кожен файл із docs/CODE_MAP.md існує, і кожен *.py у `backend/` є в CODE_MAP.md — новий файл без рядка дає помилку | <1 с |
+| 15 | `test_docstrings.py` | кожен *.py у `backend/` має англійський опис: що робить, вхід, вихід, як запустити | <1 с |
 | 16 | `test_fig_langs.py` | кожна мовна картинка на сторінці About має пару en/uk з тими самими числами | ~2 с |
 | 17 | `summary_png.py` | перемальовує `results/summary.png` (картинка вгорі) з файлів результатів | ~3 с |
 
@@ -48,17 +49,55 @@ python check_all.py
 дані й навчити модель — нижче, «Як повторити за 5 кроків».
 
 Де лежать цифри: `results/calibration.json` (AUC, Brier, надійність відсотків, по регіонах),
-`results/lift_boot.csv` (підсилення зон з 95 % інтервалами), `own_base.json` (база кожного
-регіону), `model.json` (сама навчена модель).
+`results/lift_boot.csv` (підсилення зон з 95 % інтервалами), `backend/trained/own_base.json` (база кожного
+регіону), `backend/trained/model.json` (сама навчена модель).
 
-Що таке AUC однією картинкою: `results/auc_explained.png` (`python explain_auc.py`) —
+Що таке AUC однією картинкою: `results/auc_explained.png` (`python backend/figures/explain_auc.py`) —
 беремо пару клітинок, одна горіла, інша ні; модель приблизно в 7 з 10 пар правильно
 каже, яка небезпечніша (AUC 0,7).
 
 Що таке підсилення зон однією картинкою: `results/lift_explained.png`
-(`python explain_lift.py`) — захід США як 100 клітинок: зони ×2 займають близько
+(`python backend/figures/explain_lift.py`) — захід США як 100 клітинок: зони ×2 займають близько
 десятої частини суші, а пожеж від блискавок у них приблизно вчетверо більше, ніж було б
 навмання (цифри — з `results/lift_boot.csv`).
+
+## Будова проєкту
+
+Проєкт поділено на дві половини. **Бекенд** (Python) качає дані, вчить модель і рахує
+прогноз. **Фронтенд** (HTML, CSS, JavaScript) показує це людям на сайті.
+
+```
+sleeping-fire/
+├── backend/                  Python: дані → модель → прогноз
+│   ├── sleeping_fire/        головний код, кожен крок — окремий файл
+│   │   ├── sources/          звідки беремо дані: блискавки, пожежі, погода, рельєф
+│   │   ├── geo/              суша й море, міста
+│   │   ├── cells.py          пожежі + блискавки → клітинки 10 км з мітками
+│   │   ├── model/            навчання, чесні відсотки, прогноз на сьогодні
+│   │   ├── map/              зони ризику для мапи, програвач грози
+│   │   ├── site/             дані й тексти для сайту, збирання сторінок
+│   │   ├── config.py         які регіони й дати гроз
+│   │   └── paths.py          де лежить кожен файл (одне місце для всіх шляхів)
+│   ├── research/             досліди: кожен відповідає на одне питання, модель не міняє
+│   ├── figures/              картинки для журі
+│   ├── tests/                17 перевірок, check_all.py запускає всі
+│   ├── jobs/                 фонові завдання: щоденне оновлення, докачка регіонів
+│   └── trained/              навчена модель (model.json) і база регіонів
+├── frontend/                 сайт
+│   ├── src/                  сторінки (pages/), стилі (css/), код (js/), значки
+│   ├── data/                 JSON, який пише бекенд (зони, клітинки, цифри)
+│   ├── dist/                 готові сторінки — їх і викладаємо
+│   └── media/, vendor/       відео-пояснення, бібліотека мапи MapLibre
+├── results/                  усі цифри й картинки-докази (calibration.json, lift_boot.csv …)
+├── docs/                     пояснення: HOW_IT_WORKS, CODE_MAP, EXPLAIN, WORLD
+├── video/                    3D-відео «як вогонь спить»
+└── data/, cache/             скачані дані (великі, не в git)
+```
+
+Кожен крок запускається однією командою: `python -m sleeping_fire <крок>`. Без кроку
+команда покаже список усіх кроків. Кожен файл коду починається з короткого опису
+англійською: що робить, що бере, що видає і як запустити. Карта всіх файлів —
+[docs/CODE_MAP.md](docs/CODE_MAP.md).
 
 ## Дані (усе відкрите, без реєстрації)
 
@@ -74,14 +113,14 @@ python check_all.py
 
 | Крок | Файл | Що виходить |
 |---|---|---|
-| 1. Блискавки | `get_lightning.py` | удари GOES GLM у рамці регіону → `data_<регіон>/` |
-| 2. Погода | `get_weather.py`, `get_weather_extra.py` | спека, вологість, VPD, дні без дощу до грози, вітер після |
-| 3. Клітинки | `analyze.py` | квадрат ~10 км × день з ударами, мітки «пожежа» / «спляча» → `results_<регіон>/cells.csv` |
-| 4. Модель | `train.py` | логістична регресія, перевірка на регіоні, якого не бачила → `model.json` |
-| 5. Чесні відсотки | `calib.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,715**, захід США 0,743) |
-| 6. Прогноз зараз | `predict.py` | удари за добу + погода → `site/risk.json` |
-| 7. Зони | `zones.py` | гладкі зони ×2/×4/×8 від бази регіону; на заході США зона ×2 — 11% площі, у ній у 3,7 раза більше сплячих пожеж (`results/lift_boot.csv`, 95%: 2,5–4,3) |
-| 8. Сайт | `build_site.py` | мапа й сторінки → `site/web/` |
+| 1. Блискавки | `backend/sleeping_fire/sources/lightning.py` | удари GOES GLM у рамці регіону → `data/<region>/` |
+| 2. Погода | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | спека, вологість, VPD, дні без дощу до грози, вітер після |
+| 3. Клітинки | `backend/sleeping_fire/cells.py` | квадрат ~10 км × день з ударами, мітки «пожежа» / «спляча» → `results/regions/<region>/cells.csv` |
+| 4. Модель | `backend/sleeping_fire/model/train.py` | логістична регресія, перевірка на регіоні, якого не бачила → `backend/trained/model.json` |
+| 5. Чесні відсотки | `backend/sleeping_fire/model/calibrate.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,715**, захід США 0,743) |
+| 6. Прогноз зараз | `backend/sleeping_fire/model/predict.py` | удари за добу + погода → `results/forecast/risk.json` |
+| 7. Зони | `backend/sleeping_fire/map/zones.py` | гладкі зони ×2/×4/×8 від бази регіону; на заході США зона ×2 — 11% площі, у ній у 3,7 раза більше сплячих пожеж (`results/lift_boot.csv`, 95%: 2,5–4,3) |
+| 8. Сайт | `backend/sleeping_fire/site/build.py` | мапа й сторінки → `frontend/dist/` |
 
 ## Як повторити за 5 кроків
 
@@ -92,53 +131,53 @@ pip install -r requirements.txt
 ```
 
 **Крок 1. Дані для регіону** (регіон вибирає змінна `SF_REGION`, без неї — захід США;
-рамки й бази пожеж — у `config.py`, словник `REGIONS`; дані → `data_<регіон>/`):
+рамки й бази пожеж — у `backend/sleeping_fire/config.py`, словник `REGIONS`; дані → `data/<region>/`):
 
 | Команда | Що робить | Час | Інтернет |
 |---|---|---|---|
-| `python get_fires.py` | пожежі від блискавок (WFIGS США або NFDB Канади) | секунди | < 10 МБ |
-| `python get_lightning.py` | блискавки GOES-16/18 GLM, проціджені рамкою | години | ~10 ГБ на регіон (сирі файли не зберігаються) |
-| `python get_terrain.py` | висота й перепад висот клітинки (AWS Terrain Tiles) | хвилини | ~100 МБ |
-| `python get_weather.py` | погода щогодини (Open-Meteo, ERA5) | хвилини–доби | **ліміт Open-Meteo**: ~10 тис. точок на добу; великий регіон — кілька діб, скрипт продовжує з місця обриву |
-| `python get_weather_extra.py` | дні без дощу до грози, вітер після (сітка 0,5°) | хвилини | **той самий ліміт** |
+| `python -m sleeping_fire fires-usa` | пожежі від блискавок (WFIGS США або NFDB Канади) | секунди | < 10 МБ |
+| `python -m sleeping_fire lightning` | блискавки GOES-16/18 GLM, проціджені рамкою | години | ~10 ГБ на регіон (сирі файли не зберігаються) |
+| `python -m sleeping_fire terrain` | висота й перепад висот клітинки (AWS Terrain Tiles) | хвилини | ~100 МБ |
+| `python -m sleeping_fire weather` | погода щогодини (Open-Meteo, ERA5) | хвилини–доби | **ліміт Open-Meteo**: ~10 тис. точок на добу; великий регіон — кілька діб, скрипт продовжує з місця обриву |
+| `python -m sleeping_fire weather-history` | дні без дощу до грози, вітер після (сітка 0,5°) | хвилини | **той самий ліміт** |
 
-Приклад для сходу Канади: `SF_REGION=canada_east python get_fires.py` (і так кожна команда).
-Готовий нічний сценарій усіх п'яти команд — `night_canada_east.sh`.
+Приклад для сходу Канади: `SF_REGION=canada_east python -m sleeping_fire fires-usa` (і так кожна команда).
+Готовий нічний сценарій усіх п'яти команд — `backend/jobs/download_region.sh canada_east`.
 
-**Крок 2. Аналіз регіону** — `python analyze.py` (з тим самим `SF_REGION`): зв'язує пожежі
-з блискавками, ділить сітку на клітинки ~10 км × доба → `results_<регіон>/cells.csv`,
+**Крок 2. Аналіз регіону** — `python -m sleeping_fire cells` (з тим самим `SF_REGION`): зв'язує пожежі
+з блискавками, ділить сітку на клітинки ~10 км × доба → `results/regions/<region>/cells.csv`,
 графіки й `summary.txt`. Хвилини, без інтернету.
 
-**Крок 3. Навчання на всіх регіонах** — `python train.py` (без `SF_REGION`) → `model.json`
+**Крок 3. Навчання на всіх регіонах** — `python -m sleeping_fire train` (без `SF_REGION`) → `backend/trained/model.json`
 і перевірка «навчив на інших регіонах → перевірив на цьому» (AUC у виводі). Потім
-**обов'язково** `python calib.py` → поправка відсотків у `model.json`,
+**обов'язково** `python -m sleeping_fire calibrate` → поправка відсотків у `backend/trained/model.json`,
 `results/calibration.png`, `results/calibration.json` (Brier, AUC по регіонах).
-`train.py` перезаписує `model.json`, тож `calib.py` — завжди після нього. Хвилини.
+`backend/sleeping_fire/model/train.py` перезаписує `backend/trained/model.json`, тож `backend/sleeping_fire/model/calibrate.py` — завжди після нього. Хвилини.
 
-**Крок 4. Прогноз «зараз»** — `python get_firms.py` (вогні NASA FIRMS за 24 год,
-секунди) → `python predict.py` (блискавки за останню добу + погода → `site/risk.json`;
-~100 МБ, хвилини) → `python zones.py --live` (гладкі зони ризику → `site/data/`).
+**Крок 4. Прогноз «зараз»** — `python -m sleeping_fire fires-live` (вогні NASA FIRMS за 24 год,
+секунди) → `python -m sleeping_fire predict` (блискавки за останню добу + погода → `results/forecast/risk.json`;
+~100 МБ, хвилини) → `python -m sleeping_fire zones --live` (гладкі зони ризику → `frontend/data/`).
 
-**Крок 5. Сайт** — `python build_site.py` → `site/web/` (index, map, about, settings —
-звичайні файли, сервер не потрібен; відкрити `site/web/index.html` у браузері).
-`python test_site_numbers.py` перевіряє, що числа на сайті збігаються з
+**Крок 5. Сайт** — `python -m sleeping_fire site` → `frontend/dist/` (index, map, about, settings —
+звичайні файли, сервер не потрібен; відкрити `frontend/dist/index.html` у браузері).
+`python backend/tests/test_site_numbers.py` перевіряє, що числа на сайті збігаються з
 `stats.json` і `calibration.json`.
 
-**Як перевірити, що все працює** — `python check_all.py`: компілює всі `.py`, запускає
-`test_predict.py`, `test_site_numbers.py` і `test_readme_numbers.py` (AUC у README = calibration.json), друкує «N of N OK» (код виходу 1, якщо щось
+**Як перевірити, що все працює** — `python backend/tests/check_all.py`: компілює всі `.py`, запускає
+`backend/tests/test_predict.py`, `backend/tests/test_site_numbers.py` і `backend/tests/test_readme_numbers.py` (AUC у README = calibration.json), друкує «N of N OK» (код виходу 1, якщо щось
 впало). Мережа й змінні середовища не потрібні. Для журі англійською — розділ
 «Check it in 1 minute» у [README.en.md](README.en.md).
 
-Кроки 4–5 щодня робить `bash daily.sh`. На GitHub `.github/workflows/update.yml` робить
+Кроки 4–5 щодня робить `bash backend/jobs/daily.sh`. На GitHub `.github/workflows/update.yml` робить
 те саме за розкладом і викладає сайт на GitHub Pages.
 
-Додаткові дослідження (лише читають готові `results*/`, нічого не вчать):
-`holdover_feats.py` (що відрізняє сплячу пожежу), `region_gap.py` (чому схід Канади
-слабший), `coef_boot.py` (стійкість коефіцієнтів), `simple_check.py`, `dry_check.py`.
-`east_weight.py` (чи допомагає схід Канади заходу), `test_predict.py` (перевірка
-`model.json` без мережі — після кожного train + calib), `explain_fig.py` (схема «як
-працює модель» → `results/how_it_works.png`), `timeline.py` (час ударів для програвача
-демо-грози → `site/data/flashes_demo.json`). Стара мапа на folium — у `old/`.
+Додаткові дослідження (лише читають готові `results/regions/*/`, нічого не вчать):
+`backend/research/holdover_feats.py` (що відрізняє сплячу пожежу), `backend/research/region_gap.py` (чому схід Канади
+слабший), `backend/research/coef_boot.py` (стійкість коефіцієнтів), `backend/research/simple_check.py`, `backend/research/dry_check.py`.
+`backend/research/east_weight.py` (чи допомагає схід Канади заходу), `backend/tests/test_predict.py` (перевірка
+`backend/trained/model.json` без мережі — після кожного train + calib), `backend/figures/explain_fig.py` (схема «як
+працює модель» → `results/how_it_works.png`), `backend/sleeping_fire/map/timeline.py` (час ударів для програвача
+демо-грози → `frontend/data/flashes_demo.json`).
 
 ## Метод
 
@@ -151,50 +190,50 @@ pip install -r requirements.txt
    висоту й перепад висот.
 4. Логістична регресія: які чинники підвищують ризик пожежі та сплячої пожежі.
    Якість перевіряємо між регіонами: вчимо на інших, перевіряємо на регіоні,
-   якого модель не бачила (AUC); потім `calib.py` виправляє відсотки (Platt).
-   Чому не складніша модель (`model_compare.py` → `results/model_compare.csv/.png`):
+   якого модель не бачила (AUC); потім `backend/sleeping_fire/model/calibrate.py` виправляє відсотки (Platt).
+   Чому не складніша модель (`backend/research/model_compare.py` → `results/model_compare.csv/.png`):
    на тій самій перевірці бустинг (HistGradientBoosting), нейромережа (MLP) і просте
    правило **не кращі** за логістичну за межами шуму в жодному з 4 регіонів для будь-якої
    пожежі (захід 0,701 проти бустингу 0,688; Канада 0,762 проти 0,740). Для сплячої
    нейромережа «виграла» лише на сході США — там усього 3 сплячі пожежі, тож це шум.
    У строгому часовому тесті (вчимо на 15–20.07, перевіряємо 21–25.07) логістична теж
    краща (0,622 проти 0,581). Висновок: даних мало, проста модель узагальнює краще.
-   Пробували й **не взяли** нічну вологість (`rh_night_check.py` →
+   Пробували й **не взяли** нічну вологість (`backend/research/rh_night_check.py` →
    `results/rh_night_check.json`; 3 вікна ночі зафіксували наперед): на заході США
    спляча краща (0,665 → 0,689), але в Канаді й на сході Канади гірша поза шумом —
    правило «ніде не гірше» не пройдено, модель не змінюємо.
-   Третя перевірка — інший місяць (`rh_night_aug.py` → `results/rh_night_aug.json`:
+   Третя перевірка — інший місяць (`backend/research/rh_night_aug.py` → `results/rh_night_aug.json`:
    вчимо на липні, перевіряємо захід у серпні 2024): лише перша ніч після удару
    тримається (0,655 → 0,670, інтервал різниці +0,007…+0,023), два інші вікна — шум.
    Але й перша ніч гірша на сході Канади, тому в модель її не додали.
-5. Що найважливіше (`feat_importance.py`): у регіоні, якого модель не бачила,
+5. Що найважливіше (`backend/research/feat_importance.py`): у регіоні, якого модель не бачила,
    перемішуємо одну ознаку й дивимось, наскільки падає AUC. Для сплячих пожеж
    найважливіше — **сухе повітря після удару** (AUC −0,084), далі сухі дні перед
    грозою (−0,024) і горбиста місцевість (−0,021).
-   Ваги моделі (`features_fig.py` → `results/features.png`; ознаки зведені до одного
+   Ваги моделі (`backend/figures/features_fig.py` → `results/features.png`; ознаки зведені до одного
    кроку, тож ваги порівнянні): найсильніше ризик знижує **вологе повітря після удару**
    (−2,15 для будь-якої пожежі, −1,68 для сплячої) і дощ під час грози, а підвищують —
    енергія блискавок, сухі дні перед грозою й горби. Чесно: спека й VPD мають малі
    від'ємні ваги, а вологість ґрунту — додатну; ці ознаки рухаються разом із
    вологістю повітря, тож це «поправки», а не окремий ефект.
    Вітер після удару (−0,43) і спека після нього (−0,19) теж знижують ризик. Перевірено
-   `coef_boot.py` (200 перевибірок, 95% інтервал; кореляції в `results/feat_corr.csv`):
+   `backend/research/coef_boot.py` (200 перевибірок, 95% інтервал; кореляції в `results/feat_corr.csv`):
    обидва знаки лишаються від'ємними й без денної вологості (вітер −0,48…−0,26, спека
    −0,39…−0,25), а VPD без неї стає «+» — тож VPD це поправка, а вітер і спека — ні.
    Вітер іде разом із сухим ґрунтом (r = −0,60), тому читаємо його як «вітряні, відкриті
    місця з малим паливом», а не «вітер гасить пожежі» — це закономірність 11 днів, не фізика.
 
-6. Зони на мапі (`zones.py`): рівні ×2, ×4, ×8 від середнього ризику **свого**
-   регіону (`own_base.json`), гладко розмиті. Наскільки зона ловить пожежі
-   частіше за свою частку площі (підсилення) і 95 % інтервал — `lift_boot.py` →
+6. Зони на мапі (`backend/sleeping_fire/map/zones.py`): рівні ×2, ×4, ×8 від середнього ризику **свого**
+   регіону (`backend/trained/own_base.json`), гладко розмиті. Наскільки зона ловить пожежі
+   частіше за свою частку площі (підсилення) і 95 % інтервал — `backend/research/lift_boot.py` →
    `results/lift_boot.csv`.
 
 ### How zones are drawn
 
 The model gives each ~10 km cell a fire chance; we blur these chances smoothly
 (normalized blur, so the edge of the data does not fade the map) and draw levels
-×2, ×4 and ×8 of the average risk of the cell's **own** region (`own_base.json`).
-Cells over the sea never burn, so they are left out. Picture: `python zones_demo.py`.
+×2, ×4 and ×8 of the average risk of the cell's **own** region (`backend/trained/own_base.json`).
+Cells over the sea never burn, so they are left out. Picture: `python backend/figures/zones_demo.py`.
 
 ![How zones are drawn](results/zones_demo.png)
 
@@ -203,13 +242,13 @@ Cells over the sea never burn, so they are left out. Picture: `python zones_demo
 Модель додає внески ознак: **внесок = вага ознаки × (значення тут − значення в
 середній клітинці цієї ж грози) / розкид ознаки**, і сума внесків — це те,
 наскільки тут ризик вищий, ніж у решті грози (`predict.why()`, суму перевіряє
-`test_why.py`). На картці зони пишемо дві найбільші додатні причини в її
+`backend/tests/test_why.py`). На картці зони пишемо дві найбільші додатні причини в її
 найризиковішій клітинці; зовсім малі внески (менше 0,05) не показуємо.
 Порівнюємо саме з цією грозою, а не з усіма даними: інакше кожна зона казала б
 «сухе повітря після удару», бо вся гроза була суха. Приклад — найбільша
-демо-зона (`site/data/zones_demo.json`, південний Орегон): найвищий шанс пожежі
+демо-зона (`frontend/data/zones_demo.json`, південний Орегон): найвищий шанс пожежі
 в ній 13,1 %, причини — «сильна блискавка · багато сухих днів до грози»; ваги
-цих двох ознак у `model.json` — +0,56 і +0,40 на один розкид.
+цих двох ознак у `backend/trained/model.json` — +0,56 і +0,40 на один розкид.
 Картка показує й силу кожної причини: внески в піковій клітинці — +0,85 і +0,84
 (`why_push` у зоні, з `predict.top_pushes()`), тож на картці написано
 «сильна блискавка +0,85 · багато сухих днів до грози +0,84».
@@ -224,15 +263,15 @@ Cells over the sea never burn, so they are left out. Picture: `python zones_demo
 
 | Що | Число | Звідки (скрипт → файл) |
 |---|---|---|
-| Регіони навчання | захід США, захід Канади, схід Канади | `config.py` (REGIONS) |
-| Клітинок «квадрат 10 км × день з ударами» | **122 656** (80 472 + 18 277 + 23 907) | `analyze.py` → `results_*/cells.csv`; схід Канади без землі США (`config.in_canada`) |
+| Регіони навчання | захід США, захід Канади, схід Канади | `backend/sleeping_fire/config.py` (REGIONS) |
+| Клітинок «квадрат 10 км × день з ударами» | **122 656** (80 472 + 18 277 + 23 907) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; схід Канади без землі США (`config.in_canada`) |
 | Із них з пожежею / зі сплячою | 1 146 / 409 (захід США 875/280, захід Канади 249/110, схід Канади 22/19) | там само, стовпці `fire`, `holdover` |
-| Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114 | `analyze.py` → `results_*/summary.txt` |
+| Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
 | Сплячих серед них (удар поруч, знайдена > 24 год після) | 326 / 128 / 23 | там само |
-| AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,743** (0,725–0,761), захід Канади **0,764** (0,734–0,791), схід Канади **0,651** (0,553–0,748), схід США **0,701** (0,562–0,820) — лише 12 пожеж, шумно; середня **0,715** | `calib.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
-| AUC сплячої пожежі, так само | 0,714 / 0,713 / 0,644 / 0,704; середня **0,694** | `calib.py` → `holdover.raw.auc_by_region` |
-| Brier будь-якої пожежі (сирий; поправку Platt 14.11 вимкнено — сира чесніша в 3 з 4 регіонів, `platt_by_region.py`) | 0,00377 проти «завжди середнє» 0,00391 (skill +0,035) | `calib.py` → `fire.raw`, `fire.brier_lazy` |
-| Brier сплячої | 0,00137 проти 0,00139 (skill +0,009 — ледь краще за середнє, відсоткам не вірити) | `calib.py` → `holdover.calibrated` |
+| AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,743** (0,725–0,761), захід Канади **0,764** (0,734–0,791), схід Канади **0,651** (0,553–0,748), схід США **0,701** (0,562–0,820) — лише 12 пожеж, шумно; середня **0,715** | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
+| AUC сплячої пожежі, так само | 0,714 / 0,713 / 0,644 / 0,704; середня **0,694** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
+| Brier будь-якої пожежі (сирий; поправку Platt 14.11 вимкнено — сира чесніша в 3 з 4 регіонів, `backend/research/platt_by_region.py`) | 0,00377 проти «завжди середнє» 0,00391 (skill +0,035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
+| Brier сплячої | 0,00137 проти 0,00139 (skill +0,009 — ледь краще за середнє, відсоткам не вірити) | `backend/sleeping_fire/model/calibrate.py` → `holdover.calibrated` |
 
 AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 між версіями — шум (див. дужки).
 Сплячу модель чесно називаємо «лише грубо»: вона впорядковує місця, але точні
@@ -276,9 +315,9 @@ AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 
 
 - Навчання на заході США (80 472 клітинки) + заході Канади (18 277). Найчесніша перевірка —
   між регіонами: вчимо на одному, міряємо на іншому, якого модель не бачила зовсім.
-- Нові ознаки (`get_weather_extra.py`, Open-Meteo, сітка 0,5°, денні значення):
+- Нові ознаки (`backend/sleeping_fire/sources/weather_history.py`, Open-Meteo, сітка 0,5°, денні значення):
   **сухі дні** — скільки діб до грози не було дощу ≥ 1 мм (до 21), і **вітер** — найсильніший
-  у день грози й 2 доби після. Порівняння — `compare.py`, той самий поділ:
+  у день грози й 2 доби після. Порівняння — `backend/research/compare.py`, той самий поділ:
 
   | AUC між регіонами | США→Канада пожежа | США→Канада спляча | Канада→США пожежа | Канада→США спляча |
   |---|---|---|---|---|
@@ -295,7 +334,7 @@ AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 
 
 ## Чесні обмеження
 
-- **Скільки світу покрито** (`python world_coverage.py` → `results/world_coverage.json`, 27.11.2026):
+- **Скільки світу покрито** (`python backend/research/world_coverage.py` → `results/world_coverage.json`, 27.11.2026):
   блискавки GLM бачать 22 % суші Землі (24 % без Антарктиди); модель навчена й перевірена
   «залиш-один-регіон» на 8 % суші (12,1 млн км²: США й Канада до ~56° пн. ш.); ще 14 % — блискавки
   є, а перевірки немає. Ліси окремо ще не пораховані.
@@ -311,11 +350,11 @@ AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 
   0,655 [0,614–0,692] проти 0,714 [0,683–0,748], тут дужки перекриваються.
   Середній шанс близький (обіцяно 0,73%, горіло 0,85%), але найвищим відсоткам вірити
   не можна: у верхньому 1% клітинок обіцяно 6,3%, горіло 3,0%
-  (`calib.py` → `season_holdout` у `results/calibration.json`). Інші регіони й пори року не перевірено.
+  (`backend/sleeping_fire/model/calibrate.py` → `season_holdout` у `results/calibration.json`). Інші регіони й пори року не перевірено.
 - Типу палива (ліс / трава) в моделі ще нема: у даних лише маска «суша / море».
 - Супутник блискавок GLM бачить лише до ~56° пн. ш. (і ~49° пд. ш.), тому Аляски в моделі нема,
   а північ Канади на мапі — «не видно», а не «безпечно»: рамки обрізано до краю покриття
-  (`glm_coverage.py` → `results/glm_coverage.json`).
+  (`backend/research/glm_coverage.py` → `results/glm_coverage.json`).
 - Де ми можемо працювати: зараз лише **обидві Америки** (супутники GOES, прилад GLM).
   Європа, Африка й Близький Схід — можливо з Meteosat-12 (прилад LI), код готовий, чекає
   акаунта EUMETSAT. **Азії й Австралії відкритих супутникових блискавок немає**: Himawari
@@ -330,4 +369,4 @@ AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 
 - Чесна оцінка поза навченими регіонами (окремий шар «тут модель не перевірена»).
 - Повторити порівняння зон наживо з випадком у пожежний сезон: за 07–22.11.2026
   у зонах 9 із 88 вогнів проти 8,0 випадково — переваги поки не доведено
-  (`caught_chance.py`).
+  (`backend/research/caught_chance.py`).

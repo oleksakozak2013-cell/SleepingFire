@@ -19,12 +19,12 @@ Eastern Canada, Eastern USA.
 ## 2. Cells
 
 The map is cut into squares of **0.1° (about 10 km)** — `CELL_DEG` in
-`config.py`. Smaller is pointless: one GLM pixel is already ~8–10 km.
+`backend/sleeping_fire/config.py`. Smaller is pointless: one GLM pixel is already ~8–10 km.
 For every square and every storm day we write one row (`cells.csv`):
 how many flashes, the weather, the terrain, and the answer — did a fire start
 there in the next days, and was it a sleeping one.
 
-## 3. Train — logistic regression (`train.py`)
+## 3. Train — logistic regression (`backend/sleeping_fire/model/train.py`)
 
 A simple model: it gives each feature a weight, adds them up and turns the sum
 into a chance from 0 to 100%. Two models: **any lightning fire** and
@@ -33,7 +33,7 @@ into a chance from 0 to 100%. Two models: **any lightning fire** and
 ## 4. Honest test
 
 The model is always tested on a region it **never saw**: train on three
-regions, test on the fourth (`calib.py`). The score is **AUC**: take one
+regions, test on the fourth (`backend/sleeping_fire/model/calibrate.py`). The score is **AUC**: take one
 square that burned and one that did not — how often does the model call the
 burned one riskier? 0.5 = coin flip, 1.0 = perfect.
 
@@ -48,7 +48,7 @@ burned one riskier? 0.5 = coin flip, 1.0 = perfect.
 
 The raw percentages were about **2× too high**. A second tiny logistic
 regression (two numbers, `a` and `b`) corrects them and is saved in
-`model.json`. **Brier score** = the average error of the percentages
+`backend/trained/model.json`. **Brier score** = the average error of the percentages
 (lower is better), compared with always saying the average chance:
 
 - Any fire: **0.00381** vs 0.00391 for "always average" — a little better.
@@ -57,7 +57,7 @@ regression (two numbers, `a` and `b`) corrects them and is saved in
 So: the map **orders places well**, but the exact % of a sleeping fire is
 only rough. The map legend says that.
 
-## 6. Zones (`zones.py`)
+## 6. Zones (`backend/sleeping_fire/map/zones.py`)
 
 Chances on the squares are blurred a little (Gaussian, so single noisy squares
 do not jump out), then outlined at **×2, ×4, ×8** the normal chance of *its own*
@@ -66,7 +66,7 @@ are dropped.
 
 Are zones better than guessing? **Lift** = share of sleeping fires inside the
 zones ÷ share of land the zones cover (1 = random). Checked by re-sampling the
-storm days 1000 times (`lift_boot.py`):
+storm days 1000 times (`backend/research/lift_boot.py`):
 
 | Region | ×2 zone: area, lift (95% range) | ×4 zone: area, lift (95% range) |
 |---|---|---|
@@ -76,7 +76,7 @@ storm days 1000 times (`lift_boot.py`):
 
 ## 7. Map
 
-`predict.py` → `zones.py` → `build_site.py` makes the website map (MapLibre).
+`backend/sleeping_fire/model/predict.py` → `backend/sleeping_fire/map/zones.py` → `backend/sleeping_fire/site/build.py` makes the website map (MapLibre).
 Every day a scheduled job takes new lightning, draws the zones, and later
 checks whether NASA saw fire inside them ("caught live").
 
@@ -93,24 +93,24 @@ checks whether NASA saw fire inside them ("caught live").
 
 ## Files: what each one does
 
-Run them in this order (the daily job runs only the last four).
+Run them in this order, each with `python -m sleeping_fire <step>` (the daily job runs only the last four).
 
 | File | What it does | Input → output |
 |---|---|---|
-| `get_lightning.py` | Downloads lightning flashes from GOES-18 (GLM), keeps our box | NOAA GLM files → `data/flashes.csv` |
-| `get_fires.py` | Lightning fires in the USA (cause "Natural") | WFIGS API → `data/fires.csv` |
-| `get_fires_canada.py` | Same for Canada (cause "N") | NFDB → `data_canada/fires.csv` |
-| `get_weather.py` | Hourly rain, heat, humidity, soil moisture, dry air at struck points | `flashes.csv` + Open-Meteo → `weather.csv` |
-| `get_terrain.py` | Height and steepness of every struck ~10 km cell | `flashes.csv` + AWS Terrain Tiles → `terrain.csv` |
-| `analyze.py` | Links fires to earlier lightning nearby, marks "sleeping" ones, builds cells | flashes, fires, weather, terrain → `results*/cells.csv`, `stats.json` |
-| `train.py` | Trains the two logistic models (any fire, sleeping fire) | `results*/cells.csv` → `model.json` |
-| `calib.py` | Tests on an unseen region, fixes the percentages (Platt) | `cells.csv`, `model.json` → `results/calibration.json`, `model.json` (calib) |
-| `get_firms.py` | NASA fires seen now (all causes), for "caught live" | NASA FIRMS → `site/data/active_live.json` |
-| `predict.py` | Last day of lightning + weather → chance in every cell | `model.json`, GOES, Open-Meteo → `site/risk.json` |
-| `zones.py` | Smooth ×2/×4/×8 zones from the cell chances | risk cells, `own_base.json` → `site/data/zones_*.json` |
-| `build_site.py` | Builds the website (home, map, about, settings; en/uk) | zones, `site/data/*` → `site/web/*.html` |
-| `daily.sh` | Every day: `get_firms` → `predict` → `zones` → `build_site` → `check_all` | — → fresh map |
-| `check_all.py` | One command that checks everything ("N of N OK") | all files → exit code 0 / 1 |
+| `backend/sleeping_fire/sources/lightning.py` | Downloads lightning flashes from GOES-18 (GLM), keeps our box | NOAA GLM files → `data/<region>/flashes.csv` |
+| `backend/sleeping_fire/sources/fires_usa.py` | Lightning fires in the USA (cause "Natural") | WFIGS API → `data/<region>/fires.csv` |
+| `backend/sleeping_fire/sources/fires_canada.py` | Same for Canada (cause "N") | NFDB → `data/canada/fires.csv` |
+| `backend/sleeping_fire/sources/weather.py` | Hourly rain, heat, humidity, soil moisture, dry air at struck points | `flashes.csv` + Open-Meteo → `weather.csv` |
+| `backend/sleeping_fire/sources/terrain.py` | Height and steepness of every struck ~10 km cell | `flashes.csv` + AWS Terrain Tiles → `terrain.csv` |
+| `backend/sleeping_fire/cells.py` | Links fires to earlier lightning nearby, marks "sleeping" ones, builds cells | flashes, fires, weather, terrain → `results/regions/*/cells.csv`, `stats.json` |
+| `backend/sleeping_fire/model/train.py` | Trains the two logistic models (any fire, sleeping fire) | `results/regions/*/cells.csv` → `backend/trained/model.json` |
+| `backend/sleeping_fire/model/calibrate.py` | Tests on an unseen region, fixes the percentages (Platt) | `cells.csv`, `backend/trained/model.json` → `results/calibration.json`, `backend/trained/model.json` (calib) |
+| `backend/sleeping_fire/sources/fires_live.py` | NASA fires seen now (all causes), for "caught live" | NASA FIRMS → `frontend/data/active_live.json` |
+| `backend/sleeping_fire/model/predict.py` | Last day of lightning + weather → chance in every cell | `backend/trained/model.json`, GOES, Open-Meteo → `results/forecast/risk.json` |
+| `backend/sleeping_fire/map/zones.py` | Smooth ×2/×4/×8 zones from the cell chances | risk cells, `backend/trained/own_base.json` → `frontend/data/zones_*.json` |
+| `backend/sleeping_fire/site/build.py` | Builds the website (home, map, about, settings; en/uk) | zones, `frontend/data/*` → `frontend/dist/*.html` |
+| `backend/jobs/daily.sh` | Every day: `fires-live` → `predict` → `zones` → `site` → `check_all` | — → fresh map |
+| `backend/tests/check_all.py` | One command that checks everything ("N of N OK") | all files → exit code 0 / 1 |
 
 ## Words used here (glossary)
 

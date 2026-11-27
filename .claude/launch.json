@@ -4,7 +4,7 @@
     {
       "name": "sleeping-fire-site",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "site"],
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "frontend/dist"],
       "port": 8765
     }
   ]

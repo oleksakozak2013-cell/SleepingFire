@@ -1,10 +1,11 @@
-"""CODE_MAP.md must match the real scripts in this folder.
+"""docs/CODE_MAP.md must match the real files of the project.
 
 Two rules, so the code map for the GENIUS jury never goes stale:
-  1. every script named in CODE_MAP.md (`*.py`, `*.sh`, `*.js`, `*.html`) exists;
-  2. every *.py file in the root of this folder is named in CODE_MAP.md
-     (a new script without its line in the map is an error).
-Input:  CODE_MAP.md and the file names in this folder
+  1. every file named in CODE_MAP.md (`*.py`, `*.sh`, `*.js`, `*.html`, written as a path
+     from the project folder, like `backend/sleeping_fire/cells.py`) exists;
+  2. every *.py in backend/ (except __init__.py) and every file in backend/jobs/ and
+     frontend/src/ is named in CODE_MAP.md (a new file without its line is an error).
+Input:  docs/CODE_MAP.md and the files of the project
 Output: "OK ..." or what is missing
 Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
 """
@@ -12,21 +13,36 @@ import glob
 import os
 import re
 import sys
+
 from sleeping_fire import paths
 
-HERE = str(paths.ROOT)
 SCRIPT_EXT = (".py", ".sh", ".js", ".html")
+ROOT = str(paths.ROOT)
 
-text = open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read()
-named = set(re.findall(r"`([^`\s]+)`", text))
-scripts = {n for n in named if n.endswith(SCRIPT_EXT) and "*" not in n}
 
-missing = sorted(n for n in scripts if not os.path.exists(os.path.join(HERE, n)))
-root_py = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "*.py")))
-unmapped = [p for p in root_py if p not in named]
+def project_files():
+    """Files that must have a line in the map, as paths from the project folder."""
+    found = glob.glob(os.path.join(ROOT, "backend", "**", "*.py"), recursive=True)
+    found += glob.glob(os.path.join(ROOT, "backend", "jobs", "*.sh"))
+    found += [p for p in glob.glob(os.path.join(ROOT, "frontend", "src", "**", "*.*"), recursive=True)
+              if p.endswith((".html", ".js", ".css"))]
+    rel = (os.path.relpath(p, ROOT).replace(os.sep, "/") for p in found)
+    return sorted(p for p in rel if not p.endswith("__init__.py"))
 
-if len(scripts) < 20 or missing or unmapped:
-    print(f"FAIL: {len(scripts)} scripts in CODE_MAP.md; missing files: {missing}; "
-          f"not in CODE_MAP.md: {unmapped}")
-    sys.exit(1)
-print(f"OK: {len(scripts)} scripts in CODE_MAP.md exist, all {len(root_py)} root .py files are mapped")
+
+def main():
+    text = open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read()
+    named = set(re.findall(r"`([^`\s]+)`", text))
+    scripts = {n for n in named if n.endswith(SCRIPT_EXT) and "*" not in n and "/" in n}
+    missing = sorted(n for n in scripts if not os.path.exists(os.path.join(ROOT, n)))
+    files = project_files()
+    unmapped = [p for p in files if p not in named]
+    if len(scripts) < 20 or missing or unmapped:
+        print(f"FAIL: {len(scripts)} files in CODE_MAP.md; missing files: {missing}; "
+              f"not in CODE_MAP.md: {unmapped}")
+        sys.exit(1)
+    print(f"OK: {len(scripts)} files in CODE_MAP.md exist, all {len(files)} project files are mapped")
+
+
+if __name__ == "__main__":
+    main()
