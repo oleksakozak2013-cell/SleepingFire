@@ -10,7 +10,7 @@ Checks: made-up y / p WITH many ties (p rounded to 1 decimal), 50 resamples.
   The two 95 % intervals must be equal to 3 decimals.
 
 Input:  none (made-up y / p)
-Usage:  python test_boot.py
+Usage:  python backend/tests/test_boot.py
 Output: "OK ..." or the difference; exit code 0 / 1.
 """
 import sys

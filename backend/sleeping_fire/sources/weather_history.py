@@ -10,14 +10,14 @@ What it does: for every lightning point, downloads daily weather around the stor
   Open-Meteo daily limit.
 Input:  lightning cells from get_lightning.py (via config DATA, STORM_START/END)
 Output: <DATA>/weather_extra.csv; add_extra() joins the two features into cells.
-Run: python get_weather_extra.py
+Run: python -m sleeping_fire weather-history
 
 Крок 3б (дослід). Довша історія погоди: дні без дощу до грози і вітер після неї.
 
 Сухість палива (трава, хвоя) залежить від тижнів без дощу, а не від однієї доби; вітер
 після грози роздуває тліюче. Щоб не з'їсти денний ліміт Open-Meteo, беремо грубу сітку
 0,5° (такі речі змінюються плавно) і денні значення: опади за добу і найсильніший вітер.
-Запуск: python get_weather_extra.py  →  <DATA>/weather_extra.csv (після get_lightning.py)
+Запуск: python -m sleeping_fire weather-history  →  <DATA>/weather_extra.csv (після get_lightning.py)
 """
 import os, time
 import numpy as np

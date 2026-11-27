@@ -4,14 +4,14 @@ What: hourly temperature, air humidity, rain, top-7 cm soil moisture and vapour 
   0.25 deg grid, only at points where lightning struck.
 Input: <DATA>/flashes.csv (after get_lightning.py)
 Output: <DATA>/weather.csv
-Run: python get_weather.py
+Run: python -m sleeping_fire weather
 
 Крок 3. Погода й сухість ґрунту — Open-Meteo (архів ERA5), без ключа.
 
 Сітка 0.25° (така в самого ERA5), лише точки, де були блискавки (версія 2: увесь захід США
 по сітці — 10 тис. точок, забагато для безплатного API), щогодини: температура, вологість
 повітря, опади, вологість верхніх 7 см ґрунту, дефіцит пари (наскільки повітря «тягне» воду).
-Запуск: python get_weather.py  →  <DATA>/weather.csv (після get_lightning.py)
+Запуск: python -m sleeping_fire weather  →  <DATA>/weather.csv (після get_lightning.py)
 """
 import os, time
 import numpy as np

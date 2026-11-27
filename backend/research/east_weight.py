@@ -4,7 +4,7 @@ What it does: leave one western region out (west US, west Canada), train on the 
   compare the AUC on the held-out region. Same clamping as predict.py / calib.py.
 Input:  results*/cells.csv.
 Output: results/east_weight.json + printed table.
-Run: python east_weight.py
+Run: python backend/research/east_weight.py
 """
 import json
 import os

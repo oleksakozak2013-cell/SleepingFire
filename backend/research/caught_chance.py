@@ -12,7 +12,7 @@ Limits: any cause of fire; the saved map keeps only the 3000 strongest hot cells
 
 Input:  daily commits of site/web/map.html (git history; it embeds that day's zones, cells and NASA fires)
 Output: results/caught_chance.json (build_site.py shows it on the home and about pages)
-Run:    python caught_chance.py   (about 20 s) | python caught_chance.py --selftest
+Run:    python backend/research/caught_chance.py   (about 20 s) | python backend/research/caught_chance.py --selftest
 """
 import json
 import os

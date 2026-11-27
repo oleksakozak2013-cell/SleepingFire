@@ -3,12 +3,12 @@ What: same as get_fires.py, but from the Canadian National Fire Database (NFDB,
   Natural Resources Canada); cause 'N' (natural) = lightning, same days as the western US.
 Input: NFDB open data
 Output: data_canada/fires.csv (same columns as get_fires.py)
-Run: python get_fires_canada.py
+Run: python -m sleeping_fire fires-canada
 
 Пожежі від блискавок у Канаді — Національна база пожеж (NFDB, Natural Resources Canada), відкрита.
 
 У базі є причина пожежі: CAUSE = 'N' (natural) — блискавка. Беремо ті самі дні, що й для заходу США.
-Запуск: python get_fires_canada.py  →  data_canada/fires.csv (ті самі колонки, що й get_fires.py)
+Запуск: python -m sleeping_fire fires-canada  →  data_canada/fires.csv (ті самі колонки, що й get_fires.py)
 """
 import io, os, sys, zipfile
 import pandas as pd

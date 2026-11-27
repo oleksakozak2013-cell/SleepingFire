@@ -4,7 +4,7 @@ What: generates the "Sleeping Fire" site in Python: home, map, about, settings; 
   lightning, land) is embedded in the map page, so the site works as plain files, no server.
 Input: zones from zones.py, site/data/*
 Output: site/web/index.html, map.html, about.html, settings.html
-Run: python zones.py && python build_site.py
+Run: python -m sleeping_fire zones && python -m sleeping_fire site
 
 Крок 9. Сайт «Сплячий вогонь» — генерує Python.
 
@@ -12,7 +12,7 @@ Run: python zones.py && python build_site.py
 одиниці (метричні / американські), тема. Усі дані (зони, клітинки, пожежі, блискавки, суходіл)
 вбудовуються в сторінку мапи — сайт працює як набір файлів без сервера (GitHub Pages, claude.ai).
 
-Запуск: python zones.py && python build_site.py  →  site/web/index.html, map.html, about.html, settings.html
+Запуск: python -m sleeping_fire zones && python -m sleeping_fire site  →  site/web/index.html, map.html, about.html, settings.html
 """
 import base64, csv, json, os, re
 import sys

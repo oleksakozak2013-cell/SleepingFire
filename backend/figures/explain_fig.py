@@ -3,7 +3,7 @@
 Input:  results/calibration.json (written by calib.py) - AUC per region with 95% interval.
 Output: results/how_it_works.png - 5 steps left to right, big English captions,
         readable on a phone. No new data, nothing is trained here.
-Run: python explain_fig.py
+Run: python backend/figures/explain_fig.py
 """
 import json
 import os

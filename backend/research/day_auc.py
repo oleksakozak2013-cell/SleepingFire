@@ -9,7 +9,7 @@ because an AUC from 1-2 fires is just noise.
 
 Input:  results*/cells.csv (+ data*/ weather extras), same as calib.py
 Output: results/day_auc.csv and a short print-out (min / median / max).
-Run: python day_auc.py
+Run: python backend/research/day_auc.py
 """
 import os
 import numpy as np

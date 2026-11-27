@@ -6,7 +6,7 @@ EXPLAIN.uk.md is checked the same way, and both READMEs must use the glossary wo
 
 Input:  EXPLAIN.md, EXPLAIN.uk.md, README.md, README.en.md, results/*.json, results/*.csv
 Output: "ok: ..." lines, or the first problem; exit code 0 / 1
-Run:    python test_explain_numbers.py
+Run:    python backend/tests/test_explain_numbers.py
 """
 import glob
 import re

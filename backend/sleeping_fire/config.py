@@ -28,7 +28,7 @@ DATA = "data_west"        # region key; the real folder is paths.data_dir() (end
 RESULTS = "results_west"  # region key; the real folder is paths.results_dir()
 
 # Версія 3 (06.11): другий регіон для навчання — Канада (база NFDB, причина «natural»), ті самі дні.
-# Запуск будь-якого кроку для Канади: SF_REGION=canada python get_lightning.py (і т. д.)
+# Запуск будь-якого кроку для Канади: SF_REGION=canada python -m sleeping_fire lightning (і т. д.)
 import os as _os
 REGION_NAME = _os.environ.get("SF_REGION", "west")
 BUCKET = "https://noaa-goes18.s3.amazonaws.com"   # GOES-18 бачить захід; схід 2024 року — GOES-16

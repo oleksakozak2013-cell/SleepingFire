@@ -10,7 +10,7 @@ Input:  results*/cells.csv (+ data*/ weather extras).
 Output: results/platt_by_region.json and a printed table.
 Nothing is trained into model.json.
 
-Usage:  python platt_by_region.py
+Usage:  python backend/research/platt_by_region.py
 """
 import json
 import os

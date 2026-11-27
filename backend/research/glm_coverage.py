@@ -5,7 +5,7 @@ can never be matched to a flash, so the model has no lightning there at all.
 Input:  data_<region>/flashes.csv and fires.csv
 Output: results/glm_coverage.json: per region the flash latitude range and how many
 fires lie outside it.
-Run: python glm_coverage.py
+Run: python backend/research/glm_coverage.py
 """
 import json
 import os

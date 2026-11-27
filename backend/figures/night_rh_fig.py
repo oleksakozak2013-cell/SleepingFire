@@ -10,9 +10,9 @@ Rule: the feature is added only if the whole interval is above 0 everywhere.
 Input:  results/rh_night_check.csv, results/rh_night_aug.json (no other data)
 Output: results/night_rh_en.png, results/night_rh_uk.png,
         results/night_rh.json (the exact numbers drawn)
-Run:    python night_rh_fig.py           (draw both languages)
-        python night_rh_fig.py --lang uk (draw one language)
-        python night_rh_fig.py --check   (picture numbers == source files)
+Run:    python backend/figures/night_rh_fig.py           (draw both languages)
+        python backend/figures/night_rh_fig.py --lang uk (draw one language)
+        python backend/figures/night_rh_fig.py --check   (picture numbers == source files)
 """
 import json
 import os

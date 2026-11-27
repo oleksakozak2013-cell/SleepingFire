@@ -2,7 +2,7 @@
 
 Input:  site/web/about.html (built by build_site.py), results/night_rh.json and its sources
 Output: "OK ..." or the first problem; exit code 1 on a problem.
-Run:    python test_fig_langs.py
+Run:    python backend/tests/test_fig_langs.py
 
 The About page shows one picture per language (<img class="fig" data-l="en|uk">); CSS hides
 the other one. A jury member must never see a picture that exists in only one language,

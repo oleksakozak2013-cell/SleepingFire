@@ -7,7 +7,7 @@ What it does: feat_importance.py (13.11) showed a few features barely help.
 Input:  results*/cells.csv (same data and clamping as train.py). Does not touch model.json.
 Output: results/drop_check.csv and a printed table.
 Rule: keep a variant without a feature only if it is NOT worse in the west and in Canada.
-Run: python drop_check.py
+Run: python backend/research/drop_check.py
 """
 import os
 import numpy as np

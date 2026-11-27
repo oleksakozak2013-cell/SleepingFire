@@ -2,7 +2,7 @@
 
 Input:  the map outlines that build_site.basemap() reads
 Output: "OK ..." or the first broken ring.
-Run:    python test_pack.py
+Run:    python backend/tests/test_pack.py
 
 build_site.basemap() shrinks every land / state-line ring with pack() into integers
 [step, dx, dy, ...] (0.001 deg * step, each point the difference from the previous one).

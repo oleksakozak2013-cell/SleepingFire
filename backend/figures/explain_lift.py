@@ -8,7 +8,7 @@ cells as zones ("x2" = at least twice the region's base chance). Zones cover onl
 small part of the land, yet they hold a much bigger part of the real fires.
 Lift = (share of fires inside zones) / (share of land inside zones).
 1 = no better than painting cells at random.
-Run: python explain_lift.py
+Run: python backend/figures/explain_lift.py
 """
 import csv
 import os
@@ -39,7 +39,7 @@ def read_lift():
             if row["region"] == REGION and row["level"] == LEVEL:
                 return (float(row["area"]), float(row["lift"]), float(row["lo95"]),
                         float(row["hi95"]), int(row["fires"]))
-    raise SystemExit(f"no row {REGION} x{LEVEL} in {SRC}; run python lift_boot.py")
+    raise SystemExit(f"no row {REGION} x{LEVEL} in {SRC}; run python backend/research/lift_boot.py")
 
 
 def main():
@@ -105,7 +105,7 @@ def main():
         ax.text(tx, y, text, fontsize=size, fontweight=weight, va="top")
         y -= 0.9 if text else 0.4
 
-    ax.text(10.75, -1.6, "Data: results/lift_boot.csv (python lift_boot.py), "
+    ax.text(10.75, -1.6, "Data: results/lift_boot.csv (python backend/research/lift_boot.py), "
             "15-25 July 2024, tested day by day", ha="center", fontsize=11, color="#555")
 
     fig.tight_layout()

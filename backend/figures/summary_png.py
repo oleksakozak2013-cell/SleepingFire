@@ -11,8 +11,8 @@ Output: results/summary.png, and the same numbers printed to the console
         (so anyone can compare the picture with the json).
 It only reads files; it does not train or download anything.
 
-Usage:  python summary_png.py
-        SF_MAP_URL=https://... python summary_png.py   (put the public map link on the slide)
+Usage:  python backend/figures/summary_png.py
+        SF_MAP_URL=https://... python backend/figures/summary_png.py   (put the public map link on the slide)
 """
 import json
 import os

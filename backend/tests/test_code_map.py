@@ -6,7 +6,7 @@ Two rules, so the code map for the GENIUS jury never goes stale:
      (a new script without its line in the map is an error).
 Input:  CODE_MAP.md and the file names in this folder
 Output: "OK ..." or what is missing
-Run: python test_code_map.py   (exit 1 on any problem)
+Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
 """
 import glob
 import os

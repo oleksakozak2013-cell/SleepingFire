@@ -4,7 +4,7 @@ What: mean height and relief (steepness) of every ~10 km struck cell, from 25 po
   from "dry grassy plains" (version 1 wrongly learned "wet soil -> more fires").
 Input: struck cells from <DATA>/flashes.csv
 Output: <DATA>/terrain.csv
-Run: python get_terrain.py
+Run: python -m sleeping_fire terrain
 
 Крок 3б. Рельєф: висота кожної клітинки ~10 км, де били блискавки.
 
@@ -16,7 +16,7 @@ Run: python get_terrain.py
 картинка 256×256, де колір пікселя кодує висоту. Масштаб 8 — піксель ~450 м на наших широтах.
 (Перша спроба через API Open-Meteo вперлась у денний ліміт: 28 тис. клітинок — забагато.)
 Для кожної клітинки — 25 точок сіткою 5×5 → середня висота й перепад (крутість рельєфу).
-Запуск: python get_terrain.py  →  <DATA>/terrain.csv
+Запуск: python -m sleeping_fire terrain  →  <DATA>/terrain.csv
 """
 import io, math, os
 from concurrent.futures import ThreadPoolExecutor

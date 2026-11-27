@@ -20,7 +20,7 @@ zones.py itself is not changed.
 Input:  no region data (the made-up world above)
 Output: "zone build OK ..." or the failed checks
 Exit code: 0 if all checks pass, 1 otherwise.
-Run: python test_zone_build.py
+Run: python backend/tests/test_zone_build.py
 """
 import sys
 import numpy as np

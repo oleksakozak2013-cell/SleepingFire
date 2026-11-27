@@ -7,7 +7,7 @@ Idea in plain words: take many pairs of cells. In each pair one cell burned and 
 other did not. Ask the model "which one is more dangerous?". AUC = the share of pairs
 where the model points at the cell that really burned. 0.5 = coin flip, 1.0 = always right.
 The picture shows 10 pairs: round(AUC * 10) of them right, the rest wrong.
-Run: python explain_auc.py
+Run: python backend/figures/explain_auc.py
 """
 import json
 import os

@@ -6,7 +6,7 @@ What: GOES does not see Europe, so for regions in config.LI_REGIONS (Spain + Por
 Input: EUMETSAT Data Store, collection LI-2-LFL (free account; key in .eumetsat_key, not in git:
   line 1 = consumer key, line 2 = consumer secret)
 Output: data_<region>/flashes.csv  (time, lat, lon, energy_fj, area_km2, hour)
-Run: SF_REGION=iberia python get_li.py      self-check without network: python get_li.py --selftest
+Run: SF_REGION=iberia python -m sleeping_fire lightning-meteosat      self-check without network: python -m sleeping_fire lightning-meteosat --selftest
 
 Important: LI and GLM are different instruments. LI gives flash RADIANCE (mW m-2 sr-1), not
 energy in fJ. It goes into the energy_fj column only so the file shape is the same - the number is

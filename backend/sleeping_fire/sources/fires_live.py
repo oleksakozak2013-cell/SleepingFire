@@ -4,14 +4,14 @@ What: NASA FIRMS hot spots from VIIRS satellites (Suomi NPP, NOAA-20), open 24 h
   FRP (fire radiative power, MW) - the bigger, the stronger it burns.
 Input: NASA FIRMS open CSV (last 24 h)
 Output: site/data/active_live.json: [lat, lon, points, FRP MW, time UTC]
-Run: python get_firms.py
+Run: python -m sleeping_fire fires-live
 
 Пожежі зараз — з усіх причин (Олекса 08.11: «хай бере дані про пожежі не від блискавок»).
 NASA FIRMS, супутники VIIRS (Suomi NPP і NOAA-20), відкриті CSV за останні 24 год, без ключа.
 Гарячі точки 375 м зводимо в клітинки 0,1° → site/data/active_live.json: [широта, довгота, точок, FRP МВт, час UTC].
 FRP (потужність вогню) — чим більша, тим сильніше горить. Низьку впевненість відкидаємо.
 
-Запуск: python get_firms.py
+Запуск: python -m sleeping_fire fires-live
 """
 import csv, io, json, os
 from collections import defaultdict

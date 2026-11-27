@@ -3,12 +3,12 @@ What: takes all fires with cause "Natural" (= lightning) in our states and dates
   from the open US fire database WFIGS (NIFC), no key needed.
 Input: WFIGS open API
 Output: data/fires.csv
-Run: python get_fires.py
+Run: python -m sleeping_fire fires-usa
 
 Крок 2. Пожежі від блискавок — відкрита база пожеж США (WFIGS, NIFC), без ключа.
 
 Беремо всі пожежі з причиною «Natural» (природна = блискавка) у штатах за період.
-Запуск: python get_fires.py  →  data/fires.csv
+Запуск: python -m sleeping_fire fires-usa  →  data/fires.csv
 """
 import os
 import pandas as pd

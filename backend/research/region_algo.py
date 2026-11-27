@@ -20,7 +20,7 @@ Noise: 300 paired bootstrap resamples of the test cells; a gain counts only if i
 
 Input:  results*/cells.csv via loro_check.load()
 Output: results/region_algo.json, results/region_algo.png
-Run:    python region_algo.py
+Run:    python backend/research/region_algo.py
 """
 import json
 import os

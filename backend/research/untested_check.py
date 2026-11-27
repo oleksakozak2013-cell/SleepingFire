@@ -11,7 +11,7 @@
 Input:  results_*/cells.csv, site/risk.json
 Output: results/untested_check.json
 
-Run: python untested_check.py
+Run: python backend/research/untested_check.py
 """
 import glob, json, os, sys
 from sleeping_fire import paths

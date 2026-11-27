@@ -3,7 +3,7 @@
 Times each step that train.py / calib.py / reg_sweep.py repeat for every region:
 read cells.csv, keep_own_country, add_extra, dropna, and fit() for both targets.
 Input:  results*/cells.csv (+ data*/ weather extras)
-Run: python prof_steps.py
+Run: python backend/research/prof_steps.py
 Output: printed table + results/prof_steps.csv (step, seconds).
 """
 import os, sys, time

@@ -6,7 +6,7 @@ Input:  results/calibration.json (calib.py: fire.raw and holdover.raw AUC per re
         README.md (Ukrainian, decimal comma), README.en.md (English, decimal point)
 Output: "OK" and exit 0 (plus a WARNING if model.json is newer than zones_demo.json), or a list of missing numbers and exit 1.
 
-Usage:  python test_readme_numbers.py
+Usage:  python backend/tests/test_readme_numbers.py
 """
 import json
 import os
@@ -125,7 +125,7 @@ def demo_stale_warning():
         return None
     return ("WARNING: model.json is newer than site/data/zones_demo.json — the demo storm "
             "was built with an older model, so the README example may be stale. Rebuild: "
-            "python predict.py --at 2024-07-17T06 && python zones.py")
+            "python -m sleeping_fire predict --at 2024-07-17T06 && python -m sleeping_fire zones")
 
 
 def main():

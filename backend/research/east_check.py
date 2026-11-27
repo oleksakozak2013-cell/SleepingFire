@@ -8,7 +8,7 @@ What it does: drop_check.py (13.11) showed the holdover (sleeping fire) model on
   If the signs disagree, the east simply behaves differently for that feature.
 Input:  results*/cells.csv (same data and clamping as train.py). Only reads, writes nothing.
 Output: printed table (weight and single-feature AUC of every feature).
-Run: python east_check.py
+Run: python backend/research/east_check.py
 """
 import os
 import pandas as pd

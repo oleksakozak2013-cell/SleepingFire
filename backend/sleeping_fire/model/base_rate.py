@@ -8,7 +8,7 @@ What: own base = mean predicted sleeping-fire chance (the "simple" model the map
   (predictions only, no fire answers are used).
 Input:  results*/cells.csv via zone_threshold.loo()
 Output: own_base.json  {region: base}
-Run: python own_base.py
+Run: python -m sleeping_fire base-rate
 """
 import json
 from research.zone_threshold import loo, BASE

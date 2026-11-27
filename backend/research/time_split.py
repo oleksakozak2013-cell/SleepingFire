@@ -14,7 +14,7 @@ data is held out in turn.
 
 Input:  results*/cells.csv (+ data*/ weather extras), same as calib.py
 Output: results/time_split.json and a short print-out. model.json is NOT touched.
-Run: python time_split.py
+Run: python backend/research/time_split.py
 """
 import json
 import os

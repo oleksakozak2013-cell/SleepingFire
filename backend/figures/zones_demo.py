@@ -9,7 +9,7 @@ Three panels:
   3. zones       - the x2 / x4 / x8 zones zones.build() really returns.
 Input:  no region data (the made-up world from test_zone_build.py)
 Output: results/zones_demo.png
-Run: python zones_demo.py
+Run: python backend/figures/zones_demo.py
 """
 import os
 import numpy as np

@@ -10,7 +10,7 @@ What it does:
   6. Runs test_zone_build.py (zones.build on made-up cells: high-risk spot -> zone,
                                sea and low risk -> no zone, sensible area).
   7. Runs test_calib.py      (model.json still has fire.calib / holdover.calib from calib.py,
-                               equal to results/calibration.json; else "run python calib.py").
+                               equal to results/calibration.json; else "run python -m sleeping_fire calibrate").
   8. Runs test_boot.py       (fast bootstrap AUC in calib.boot_ci = roc_auc_score, with ties).
   9. Runs test_why.py        (why() pushes add up to z(cell) - z(average cell), top 2 named).
  10. Runs test_why_labels.py (every model feature has en/uk hi/lo words in build_site.WHY).

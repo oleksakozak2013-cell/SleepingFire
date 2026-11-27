@@ -3,7 +3,7 @@
 Input: results_west/fires_matched.csv (made by analyze.py)
 Output: results_west/delays_en.png, results_west/delays_uk.png
 The site shows the picture that matches the page language.
-Run: python delays_fig.py
+Run: python backend/figures/delays_fig.py
 """
 import os
 

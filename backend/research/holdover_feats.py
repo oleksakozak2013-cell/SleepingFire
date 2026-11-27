@@ -6,7 +6,7 @@ Output: results/holdover_feats.csv - for every feature: mean for sleeping vs fas
 
 Only cells WHERE A FIRE STARTED are used: the question is "this strike lit a fire -
 will it smoulder for days (holdover) or flare up at once?".
-Run: python holdover_feats.py
+Run: python backend/research/holdover_feats.py
 """
 import os
 import pandas as pd

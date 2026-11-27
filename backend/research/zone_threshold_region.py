@@ -9,7 +9,7 @@ Method: the same leave-one-region-out predictions as zone_threshold.py / calib.p
 Input:  results*/cells.csv, model.json (base rate). Nothing is written to model.json.
   Hybrid (top_share_period): top q % of ALL struck cells of the region over the whole period.
 Output: results/zone_threshold_region.csv
-Run: python zone_threshold_region.py
+Run: python backend/research/zone_threshold_region.py
 """
 import os
 import numpy as np

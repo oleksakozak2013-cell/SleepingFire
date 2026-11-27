@@ -9,8 +9,8 @@ The assistant (site/web/sf-ask.js) sends this file to a server endpoint together
 with the question; the server must answer ONLY from it and say "I don't know"
 otherwise. The endpoint does not exist yet, so the widget stays switched off.
 
-Usage:  python kb_build.py            -> writes site/data/kb.json
-        python kb_build.py --selftest -> checks the file matches the sources
+Usage:  python -m sleeping_fire knowledge            -> writes site/data/kb.json
+        python -m sleeping_fire knowledge --selftest -> checks the file matches the sources
 """
 import json
 import sys
@@ -130,7 +130,7 @@ def build():
 
 def selftest():
     kb, fresh = json.loads(OUT.read_text(encoding="utf-8")), build()
-    assert kb == fresh, "kb.json is stale: run python kb_build.py"
+    assert kb == fresh, "kb.json is stale: run python -m sleeping_fire knowledge"
     for lang in ("en", "uk"):
         ids = [s["id"] for s in kb[lang]["sections"]]
         assert ids == [s["id"] for s in kb["en"]["sections"]], "en/uk sections differ"
@@ -140,9 +140,13 @@ def selftest():
     print(f"kb OK: {len(kb['en']['sections'])} sections, en/uk, numbers match sources")
 
 
-if __name__ == "__main__":
+def main():
     if "--selftest" in sys.argv:
         selftest()
-    else:
-        OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=1), encoding="utf-8")
-        print("wrote", OUT.relative_to(ROOT))
+        return
+    OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=1), encoding="utf-8")
+    print("wrote", OUT.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

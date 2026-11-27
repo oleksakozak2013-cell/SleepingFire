@@ -16,7 +16,7 @@ Noise rule (from PILOT.md): a model replaces logistic only if its AUC is higher
   regions. Otherwise logistic stays - "boosting is not better" is a result too.
 Input:  results*/cells.csv (+ data*/ weather extras)
 Output: results/model_compare.csv, results/model_compare.json, results/model_compare.png
-Run:   python model_compare.py   (a few minutes; ran in background with a log)
+Run:   python backend/research/model_compare.py   (a few minutes; ran in background with a log)
 """
 import json, os, sys
 import numpy as np

@@ -16,8 +16,8 @@ sleeping fire in >= 3 of 4 regions (PILOT.md rule "beyond noise").
 Input:  results*/cells.csv (+ data*/ weather extras),
         data*/weather.csv and terrain.csv
 Output: results/feat_new.csv, results/feat_new.json
-Run:   python feat_new.py           (minutes; run in background with a log)
-       python feat_new.py --selftest
+Run:   python backend/research/feat_new.py           (minutes; run in background with a log)
+       python backend/research/feat_new.py --selftest
 """
 import json, os, sys
 import numpy as np

@@ -8,13 +8,13 @@ zone_threshold_region.py, then checks for the western US, for the "simple" sleep
   3. what the map actually draws: the LOWEST map level (zones.LEVELS[0], x2 since 13.11)
      counted from the region's OWN base (own_base.json) covers <= 40 % of struck cells
      and catches > 2x more sleeping fires than its area; warns if own_base.json is older
-     than results_west/cells.csv (rerun python own_base.py);
+     than results_west/cells.csv (rerun python -m sleeping_fire base-rate);
   4. "top 15 % riskiest cells per day" covers 15 % +- 1 of struck cells
      (top_share_day in zone_threshold_region.py), and so does the whole-period version.
 Input:  results*/cells.csv, own_base.json
 Output: "zones OK ..." or "FAIL: ..."
 Exit code: 0 if all checks pass, 1 otherwise.
-Run: python test_zones.py
+Run: python backend/tests/test_zones.py
 """
 import os
 import sys
@@ -49,10 +49,10 @@ def main():
     key = REGION[len("results_"):]
     cells = paths.results_dir(REGION) / "cells.csv"
     if not os.path.exists(paths.OWN_BASE):
-        fails.append("own_base.json missing (run python own_base.py)")
+        fails.append("own_base.json missing (run python -m sleeping_fire base-rate)")
     else:
         if os.path.exists(cells) and os.path.getmtime(paths.OWN_BASE) < os.path.getmtime(cells):
-            print("WARNING: own_base.json is older than %s - rerun python own_base.py" % cells)
+            print("WARNING: own_base.json is older than %s - rerun python -m sleeping_fire base-rate" % cells)
         own = zones.OWN.get(key)
         if own is None:
             fails.append(f"own_base.json has no '{key}'")

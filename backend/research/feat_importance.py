@@ -9,7 +9,7 @@ Input:  results*/cells.csv (same data and clamping as train.py / calib.py). Lear
   nothing new and does not touch model.json.
 Output: results/feat_importance.csv (target, feature, mean AUC drop, per-region drops)
   and results/feat_importance.png (bar chart for the poster).
-Run: python feat_importance.py
+Run: python backend/research/feat_importance.py
 """
 import os
 import numpy as np

@@ -10,7 +10,7 @@ Counts on a 0.5 degree grid (cells weighted by their real area, cos of latitude)
 Forests are NOT counted yet: there is no forest map in data/ (next step in PILOT.md).
 Input:  data/ne_50m_admin_0_countries.geojson, results/loro.json, results/glm_coverage.json
 Output: results/world_coverage.json (shares of all land and of land without Antarctica)
-Run:    python world_coverage.py
+Run:    python backend/research/world_coverage.py
 
 Скільки суші світу покриває Сплячий вогонь: (а) де є блискавки GLM, (б) де модель навчена
 й перевірена «залиш-один-регіон», (в) блискавки є, а перевірки немає. Ліси ще не рахуються.

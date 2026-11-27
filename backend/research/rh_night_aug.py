@@ -11,8 +11,8 @@ the model changes only if a window passes all three tests (loro, strict_time, Au
 Input:  results*/cells.csv (July regions, via loro_check.load), results_west_aug/cells.csv,
         data*/weather.csv, data*/weather_extra.csv
 Output: results/rh_night_aug.json
-Run:   python rh_night_aug.py            (a few minutes)
-       python rh_night_aug.py --selftest
+Run:   python backend/research/rh_night_aug.py            (a few minutes)
+       python backend/research/rh_night_aug.py --selftest
 """
 import json, os, sys
 import numpy as np

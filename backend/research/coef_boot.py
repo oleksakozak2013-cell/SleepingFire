@@ -9,7 +9,7 @@ Output: results/feat_corr.csv (feature correlations) and results/coef_boot.csv â
 Bootstrap = draw the same number of cells again with replacement, re-train, repeat.
 If a weight jumps from + to - between draws, we cannot say which way that feature pushes.
 Read-only: model.json is NOT touched.
-Run: python coef_boot.py [number of re-fits, default 200]
+Run: python backend/research/coef_boot.py [number of re-fits, default 200]
 """
 import os
 import sys

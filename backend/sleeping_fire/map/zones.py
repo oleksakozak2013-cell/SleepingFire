@@ -1,9 +1,11 @@
 """STEP 8 - RISK ZONES (English summary for the GENIUS final)
 What it does: turns many 10 km risk squares into smooth zones a person can read
   ("check this valley first"), like isobars on a weather map.
-Input:  cells with risk (from predict.py / the demo storm), land mask (land.py).
-Run: python zones.py (demo + live) or python zones.py --live (live only)
-Output: site/data/zones_*.json, fires_demo.json, flashes_demo.json, stats.json for the map.
+Input:  cells with risk (results/forecast/risk.json from predict.py, demo.json for the demo storm),
+  land mask (land.py).
+Output: frontend/data/zones_*.json, cells_*.json, fires_demo.json, flashes_demo.json, stats.json for the map.
+Run: python -m sleeping_fire zones          (demo + live)
+     python -m sleeping_fire zones --live   (live only)
 Zone levels: x2, x4, x8 = how many times the risk is above the average of the SAME region
   (own_base.json from own_base.py; x1 was dropped 13.11: it covered 69% of the western US).
 
@@ -19,7 +21,7 @@ Zone levels: x2, x4, x8 = how many times the risk is above the average of the SA
 5. Для кожної зони рахуємо точні дані: площа, удари, дощ, спека, висота, останній удар,
    скільки справжніх пожеж потім у ній спалахнуло (для демо).
 
-Запуск: python zones.py  →  site/data/zones_demo.json, zones_live.json, fires_demo.json, flashes_demo.json, stats.json
+Запуск: python -m sleeping_fire zones  →  frontend/data/zones_demo.json, zones_live.json, fires_demo.json, flashes_demo.json, stats.json
 """
 import json, math, os
 import sys
@@ -229,65 +231,89 @@ def fires_after(cells, props, level):
     return out
 
 
+def write_json(name, data, **kw):
+    json.dump(data, open(os.path.join(OUT, name), "w"), **(kw or dict(separators=(",", ":"))))
+
+
+def untested_layer(cells, props):
+    """Outside the trained regions: a separate "untested estimate" layer, dry fuel only (SV1v).
+    Returns its stats; writes zones_untested.json."""
+    un = cells[~cells.trained & cells.weather].reset_index(drop=True)
+    dry = fuel_dry(un.vpd, un.rhmin, un.rain) if len(un) else np.zeros(0, bool)
+    un = un[dry].reset_index(drop=True)
+    uz, _ = build(un) if len(un) else ([], None)
+    write_json("zones_untested.json", {"type": "FeatureCollection", "features": uz,
+                                       "properties": dict(props, untested=True, fuel_dry=FUEL_DRY, cells_wet=int((~dry).sum()))})
+    print("untested: клітинок сухих", len(un), "вологих відкинуто", int((~dry).sum()), "зон", len(uz))
+    return dict(cells=len(un), cells_wet=int((~dry).sum()), zones=len(uz))
+
+
+def save_cells(name, cells):
+    """Exact data of every 10 km cell - shown when you touch a place on the map."""
+    data = {f"{a},{b}": [n, round(f * 100, 1), round(h * 100, 2), rn, t, e, l[:16], int(tr), int(w)]
+            for a, b, n, f, h, rn, t, e, l, tr, w in zip(cells.cx, cells.cy, cells.n, cells.fire, cells.hold, cells.rain,
+                                                         cells.tmax, cells.elev, cells["last"], cells.trained, cells.weather)}
+    write_json(f"cells_{name}.json", data if len(cells) else {})
+
+
+def demo_check(cells, props, level):
+    """Demo storm only: which real fires came later, and what share of the struck area the zones
+    cover vs what share of the fires they "caught" (the lift the README talks about)."""
+    fires = fires_after(cells, props, level)
+    write_json("fires_demo.json", fires)
+    sl = [f for f in fires if f["kind"] == "sleeping" and f["this_storm"]]
+    al = [f for f in fires if f["this_storm"]]
+    lift = {L: dict(area=round(float((level >= L).mean()) * 100, 1),
+                    sleeping=round(100 * sum(f["zone"] >= L for f in sl) / max(1, len(sl)), 1),
+                    any=round(100 * sum(f["zone"] >= L for f in al) / max(1, len(al)), 1))
+            for L in LEVELS}
+    return dict(fires={k: sum(f["kind"] == k for f in fires) for k in ("sleeping", "quick", "no_strike")},
+                this_storm={k: sum(f["kind"] == k and f["this_storm"] for f in fires) for k in ("sleeping", "quick")},
+                lift=lift)
+
+
+def demo_flashes(props):
+    """Up to 8000 flashes of the last 24 h of the demo storm, for the map's lightning layer."""
+    fl = pd.read_csv(os.path.join(DATA, "flashes.csv"), usecols=["time", "lat", "lon"], parse_dates=["time"])
+    end = pd.Timestamp(props["window_end"])
+    fl = fl[(fl.time > end - pd.Timedelta(hours=24)) & (fl.time <= end)]
+    fl = fl.sample(min(8000, len(fl)), random_state=1)
+    json.dump(fl[["lat", "lon"]].round(3).values.tolist(), open(os.path.join(OUT, "flashes_demo.json"), "w"))
+
+
+def make_zones(name, stats):
+    """One set of zones: "demo" (the July 2024 storm) or "live" (the last 24 h)."""
+    if name == "live":
+        land.REGION, land._paths = json.load(open(paths.RISK))["properties"]["region"], None
+    cells, props = load_cells(paths.DEMO if name == "demo" else paths.RISK)
+    if name == "live":
+        # Risk only where the model learned AND fresh weather exists: without rain the model
+        # "thinks" it is dry, and in the tropics storms bring downpours - the whole Amazon
+        # would glow with false risk (Olexa, 06.11).
+        stats["untested"] = untested_layer(cells, props)
+        props["no_risk_cells"] = int((~(cells.trained & cells.weather)).sum())
+        cells = cells[cells.trained & cells.weather].reset_index(drop=True)
+    zones, level = build(cells) if len(cells) else ([], np.zeros(0))
+    write_json(f"zones_{name}.json", {"type": "FeatureCollection", "properties": props, "features": zones})
+    save_cells(name, cells)
+    st = dict(window_end=props["window_end"], generated=props["generated"], flashes=props["flashes"],
+              cells=len(cells), zones=len(zones))
+    if name == "demo":
+        st.update(demo_check(cells, props, level))
+        demo_flashes(props)
+    print(name, "клітинок", len(cells), "зон", len(zones))
+    return st
+
+
 def main():
-    """python zones.py — обидва набори; python zones.py --live — лише «наживо» (щогодини, демо не перераховуємо)."""
+    """python -m sleeping_fire zones - both sets; --live - live only (daily; the demo is not redone)."""
     import sys
     os.makedirs(OUT, exist_ok=True)
     only_live = "--live" in sys.argv
     stats = json.load(open(os.path.join(OUT, "stats.json"))) if only_live else {}
     for name in (("live",) if only_live else ("demo", "live")):
-        if name == "live":
-            land.REGION, land._paths = json.load(open(paths.RISK))["properties"]["region"], None
-        cells, props = load_cells(paths.DEMO if name == "demo" else paths.RISK)
-        if name == "live":
-            # ризик рахуємо лише там, де модель вчилась і є свіжа погода: без дощу модель «думає», що сухо,
-            # а в тропіках грози приносять зливу — там уся Амазонія світилась би фальшивим ризиком (Олекса, 06.11)
-            dropped = int((~(cells.trained & cells.weather)).sum())
-            # outside the trained regions: separate "untested estimate" layer, dry fuel only (SV1v)
-            un = cells[~cells.trained & cells.weather].reset_index(drop=True)
-            dry = fuel_dry(un.vpd, un.rhmin, un.rain) if len(un) else np.zeros(0, bool)
-            un = un[dry].reset_index(drop=True)
-            uz, _ = build(un) if len(un) else ([], None)
-            json.dump({"type": "FeatureCollection", "features": uz,
-                       "properties": dict(props, untested=True, fuel_dry=FUEL_DRY, cells_wet=int((~dry).sum()))},
-                      open(os.path.join(OUT, "zones_untested.json"), "w"), separators=(",", ":"))
-            stats["untested"] = dict(cells=len(un), cells_wet=int((~dry).sum()), zones=len(uz))
-            print("untested: клітинок сухих", len(un), "вологих відкинуто", int((~dry).sum()), "зон", len(uz))
-            cells = cells[cells.trained & cells.weather].reset_index(drop=True)
-            props["no_risk_cells"] = dropped
-        zones, level = build(cells) if len(cells) else ([], np.zeros(0))
-        json.dump({"type": "FeatureCollection", "properties": props, "features": zones},
-                  open(os.path.join(OUT, f"zones_{name}.json"), "w"), separators=(",", ":"))
-        # точні дані кожної клітинки 10 км — показуються, коли торкнешся місця на мапі
-        json.dump({f"{a},{b}": [n, round(f * 100, 1), round(h * 100, 2), rn, t, e, l[:16], int(tr), int(w)]
-                   for a, b, n, f, h, rn, t, e, l, tr, w in zip(cells.cx, cells.cy, cells.n, cells.fire, cells.hold, cells.rain,
-                                                                cells.tmax, cells.elev, cells["last"], cells.trained, cells.weather)} if len(cells) else {},
-                  open(os.path.join(OUT, f"cells_{name}.json"), "w"), separators=(",", ":"))
-        st = dict(window_end=props["window_end"], generated=props["generated"], flashes=props["flashes"],
-                  cells=len(cells), zones=len(zones))
-        if name == "demo":
-            fires = fires_after(cells, props, level)
-            json.dump(fires, open(os.path.join(OUT, "fires_demo.json"), "w"), separators=(",", ":"))
-            # перевірка: яку частку площі з ударами займають зони і яку частку пожеж вони «впіймали»
-            lift = {}
-            for L in LEVELS:
-                area = float((level >= L).mean())
-                sl = [f for f in fires if f["kind"] == "sleeping" and f["this_storm"]]
-                al = [f for f in fires if f["this_storm"]]
-                lift[L] = dict(area=round(area * 100, 1),
-                               sleeping=round(100 * sum(f["zone"] >= L for f in sl) / max(1, len(sl)), 1),
-                               any=round(100 * sum(f["zone"] >= L for f in al) / max(1, len(al)), 1))
-            st.update(fires={k: sum(f["kind"] == k for f in fires) for k in ("sleeping", "quick", "no_strike")},
-                      this_storm={k: sum(f["kind"] == k and f["this_storm"] for f in fires) for k in ("sleeping", "quick")},
-                      lift=lift)
-            fl = pd.read_csv(os.path.join(DATA, "flashes.csv"), usecols=["time", "lat", "lon"], parse_dates=["time"])
-            end = pd.Timestamp(props["window_end"])
-            fl = fl[(fl.time > end - pd.Timedelta(hours=24)) & (fl.time <= end)]
-            fl = fl.sample(min(8000, len(fl)), random_state=1)
-            json.dump(fl[["lat", "lon"]].round(3).values.tolist(), open(os.path.join(OUT, "flashes_demo.json"), "w"))
-        stats[name] = st
-        print(name, "клітинок", len(cells), "зон", len(zones))
-    json.dump(stats, open(os.path.join(OUT, "stats.json"), "w"), indent=1)
+        stats[name] = make_zones(name, stats)
+    write_json("stats.json", stats, indent=1)
     print(stats["demo"].get("lift"))
 
 

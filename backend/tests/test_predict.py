@@ -1,7 +1,7 @@
 """Offline sanity test for model.json + predict.prob (no network).
 
-Run after every `python train.py` + `python calib.py`:
-    python test_predict.py
+Run after every `python -m sleeping_fire train` + `python -m sleeping_fire calibrate`:
+    python backend/tests/test_predict.py
 Input:  model.json
 Output: "OK" or the failed checks.
 

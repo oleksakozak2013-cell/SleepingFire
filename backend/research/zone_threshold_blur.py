@@ -11,7 +11,7 @@ What it does: takes the same leave-one-region-out predictions as zone_threshold.
   Levels are counted from the region's own average chance (own_base.json), as on the map.
 Input:  results*/cells.csv, model.json. Nothing is written to model.json.
 Output: results/zone_threshold_blur.csv
-Run: python zone_threshold_blur.py
+Run: python backend/research/zone_threshold_blur.py
 """
 import os
 import sys
@@ -38,7 +38,7 @@ def map_levels(df, hold, min_km2=zones.MIN_ZONE_KM2, sigma=zones.SIGMA, base=BAS
 
 
 def main():
-    # Usage: python zone_threshold_blur.py [min_km2 ...] [--sigma 0.6,1.0,1.3]
+    # Usage: python backend/research/zone_threshold_blur.py [min_km2 ...] [--sigma 0.6,1.0,1.3]
     #   default: 30 km2 and sigma 1.3; "0 10 30" compares sizes, --sigma compares blur widths
     args = sys.argv[1:]
     sigmas = [zones.SIGMA]

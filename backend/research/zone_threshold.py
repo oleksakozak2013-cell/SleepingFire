@@ -13,7 +13,7 @@ What it does: leave-one-region-out, exactly like calib.py (train on the other re
 Note: zones.py also blurs the field a little; this check uses cells directly.
 Input:  results*/cells.csv, model.json (base rate only). Nothing is written to model.json.
 Output: results/zone_threshold.csv
-Run: python zone_threshold.py
+Run: python backend/research/zone_threshold.py
 """
 import json
 import os

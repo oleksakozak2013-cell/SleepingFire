@@ -13,7 +13,7 @@ Checks:
      Old calibration.json without a fingerprint: fall back to the file-time check.
 
 Input:  model.json, results/calibration.json
-Usage:  python test_calib.py [model.json] [results/calibration.json]
+Usage:  python backend/tests/test_calib.py [model.json] [results/calibration.json]
 Output: "OK ..." or the failed checks; exit code 0 / 1.
 """
 import json

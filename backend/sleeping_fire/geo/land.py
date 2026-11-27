@@ -2,16 +2,16 @@
 What: GOES-18 also sees lightning over the ocean, but the model does not know that.
   Keeps only cells that are at least a quarter land (Natural Earth 1:50M country outlines,
   the same as on the map).
-Input: site/risk.json, site/demo.json
+Input: results/forecast/risk.json, results/forecast/demo.json
 Output: the same files without sea cells
-Run: python land.py
+Run: python -m sleeping_fire land
 
 Маска суходолу: море не горить.
 
 GOES-18 бачить блискавки й над океаном, а модель про це не знає — вона рахує шанс для будь-якої
 клітинки. Тому перед мапою лишаємо лише клітинки, де хоч чверть площі — суходіл
 (контури країн Natural Earth 1:50 млн, ті самі, що на мапі).
-Запуск: python land.py  →  прибирає морські клітинки з уже готових site/risk.json і site/demo.json
+Запуск: python -m sleeping_fire land  →  прибирає морські клітинки з уже готових risk.json і demo.json
 """
 import json, os
 import sys
@@ -81,6 +81,10 @@ def clean(path):
     print(path, before, "→", len(gj["features"]), "клітинок (решта — море)")
 
 
-if __name__ == "__main__":
-    for p in ("site/risk.json", "site/demo.json"):
+def main():
+    for p in (paths.RISK, paths.DEMO):
         clean(p)
+
+
+if __name__ == "__main__":
+    main()

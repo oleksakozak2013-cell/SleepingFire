@@ -6,8 +6,8 @@ Input:  results_west/stats.json   (analyze.py: flashes, fires, sleeping, median 
         site/web/index.html, site/web/about.html (built by build_site.py)
 Output: "OK" and exit 0, or a list of missing numbers and exit 1.
 
-Usage:  python test_site_numbers.py            # checks site/web
-        python test_site_numbers.py some/dir   # checks index.html + about.html in another folder
+Usage:  python backend/tests/test_site_numbers.py            # checks site/web
+        python backend/tests/test_site_numbers.py some/dir   # checks index.html + about.html in another folder
 """
 import json
 import os

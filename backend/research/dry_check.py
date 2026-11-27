@@ -10,7 +10,7 @@ What it does: the same "leave one region out" test as calib.py (train on the oth
 Input:  results*/cells.csv (same data as train.py). Reads nothing else, trains only
   temporary models, writes nothing into model.json.
 Output: results/dry_check.json and a printed table.
-Run: python dry_check.py
+Run: python backend/research/dry_check.py
 """
 import json
 import os

@@ -6,7 +6,7 @@ Small C = stronger pull of weights to zero (simpler model), big C = weaker.
 Only READS data; model.json is never touched.
 Input:  results*/cells.csv (+ data*/ weather extras)
 Output: results/reg_sweep.csv (region, target, C, auc).
-Run: python reg_sweep.py
+Run: python backend/research/reg_sweep.py
 """
 import os, sys
 import numpy as np

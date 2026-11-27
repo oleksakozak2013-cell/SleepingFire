@@ -15,8 +15,8 @@ below 0 (worse beyond noise) in no region in either test.
 Input:  results*/cells.csv (+ data*/ weather extras),
         data*/weather.csv
 Output: results/rh_night_check.csv, results/rh_night_check.json
-Run:   python rh_night_check.py            (minutes; run in background with a log)
-       python rh_night_check.py --selftest
+Run:   python backend/research/rh_night_check.py            (minutes; run in background with a log)
+       python backend/research/rh_night_check.py --selftest
 """
 import json, os, sys
 import numpy as np

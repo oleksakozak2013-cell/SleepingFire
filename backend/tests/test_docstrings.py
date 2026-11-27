@@ -1,29 +1,31 @@
-"""Guard: every root *.py explains itself in English (for the GENIUS jury).
+"""Guard: every backend *.py explains itself in English (for the GENIUS jury).
 
 A module docstring must have, in its English part (the text before the first Ukrainian line):
   1. a first line that says what the file does;
   2. a line starting with "Input" (or "Reads") - what goes in;
   3. a line starting with "Output" (or "Writes") - what comes out;
-  4. a line starting with "Run" (or "Usage") with "python <file>" in it or just below it,
+  4. a line starting with "Run" (or "Usage") with the command that runs it, in it or just
+     below it ("python -m sleeping_fire <step>" or "python backend/.../<file>.py"),
      or the words "not run by itself" for a file that is only imported.
 A Ukrainian translation may follow the English part. Task ids like "СВ-АМ1" are allowed.
 The test sees only whether the lines are there, not whether what they say is true.
 
-Input:  the *.py files in this folder (read as text, nothing is imported)
+Input:  every *.py file in backend/ (read as text, nothing is imported; __init__.py is skipped)
 Output: "OK ..." and exit code 0, or one line per bad file and exit code 1
-Run:    python test_docstrings.py
+Run:    python backend/tests/test_docstrings.py
 """
 import ast
 import glob
 import os
 import re
 import sys
+
 from sleeping_fire import paths
 
 if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
 
-HERE = str(paths.ROOT)
+BACKEND = paths.ROOT / "backend"
 TASK_ID = re.compile(r"СВ-?[А-ЯІЇЄҐ0-9-]*")
 
 
@@ -54,20 +56,21 @@ def problems(source, name):
         out.append("no Output line")
     run = re.search(r"^[ \t]*(Run|Usage)\b", text, re.M)
     how = text[run.start():] if run else ""
-    if not re.search(rf"\bpython {re.escape(name)}(?!\w)|not run by itself", how):
-        out.append(f"no Run line with 'python {name}'")
+    file_cmd = rf"\bpython\b[^\n]*\b{re.escape(name)}(?!\w)"
+    if not re.search(file_cmd + r"|\bpython -m sleeping_fire\b|not run by itself", how):
+        out.append(f"no Run line with the command for {name}")
     return out
 
 
 def main():
-    files = sorted(glob.glob(os.path.join(HERE, "*.py")))
+    files = sorted(p for p in glob.glob(str(BACKEND / "**" / "*.py"), recursive=True)
+                   if os.path.basename(p) != "__init__.py")
     bad = []
     for path in files:
-        name = os.path.basename(path)
         with open(path, "rb") as f:
-            found = problems(f.read(), name)
+            found = problems(f.read(), os.path.basename(path))
         if found:
-            bad.append(f"  {name}: {'; '.join(found)}")
+            bad.append(f"  {os.path.relpath(path, paths.ROOT)}: {'; '.join(found)}")
     if bad or not files:
         print("\n".join(bad))
         print(f"FAIL: {len(bad)} of {len(files)} .py files lack a full English docstring")

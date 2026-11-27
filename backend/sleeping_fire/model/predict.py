@@ -1,11 +1,12 @@
 """STEP 6 - LIVE FORECAST (English summary for the GENIUS final)
 What it does: takes the lightning of the last day and gives each ~10 km cell a
   chance that a strike there becomes a wildfire (and a "sleeping" holdover fire).
-Input:  model.json (from train.py), live lightning from GOES satellites,
+Input:  backend/trained/model.json (from train.py), live lightning from GOES satellites,
   weather forecast from Open-Meteo (rain during the storm, soil moisture, heat, dry air).
-Output: site/risk.json - one point per cell with its fire and holdover chance; the map draws it.
-Run: python predict.py                     (last 24 h)
-     python predict.py --at 2024-07-17T06  (replay of a past storm, the demo)
+Output: results/forecast/risk.json - one square per cell with its fire and holdover chance
+  (zones.py turns it into map zones); results/forecast/flashes.json - flashes for the map.
+Run: python -m sleeping_fire predict                     (last 24 h)
+     python -m sleeping_fire predict --at 2024-07-17T06  (replay of a past storm, the demo)
 
 Крок 6. Прогноз «зараз»: які удари блискавки останньої доби можуть стати пожежею.
 
@@ -14,16 +15,22 @@ Run: python predict.py                     (last 24 h)
 3. Погода в кожній клітинці: дощ під час грози, вологість ґрунту, спека й сухість
    повітря наступні 3 доби (прогноз Open-Meteo).
 4. Модель із model.json → ймовірність пожежі й сплячої пожежі.
-5. site/risk.json — його малює сайт.
+5. results/forecast/risk.json — з нього zones.py робить зони мапи.
 
-Запуск:  python predict.py                      — останні 24 год
-         python predict.py --at 2024-07-17T06   — «як було б» під час грози в Орегоні (демо)
+Запуск:  python -m sleeping_fire predict                      — останні 24 год
+         python -m sleeping_fire predict --at 2024-07-17T06   — «як було б» під час грози в Орегоні (демо)
 """
-import argparse, json, math, os, time
+import argparse
+import json
+import math
+import os
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import sys
+
 from sleeping_fire import paths
+
 if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -35,6 +42,7 @@ from sleeping_fire.sources import lightning as gl
 from sleeping_fire.sources import terrain as gt
 from sleeping_fire.geo import land
 from sleeping_fire.sources.weather_history import EXTRA, coarse, feats_at
+from sleeping_fire.config import REGIONS as _R, DIRS
 
 REGION_DEMO = (-130.0, 31.0, -103.0, 55.0)   # демо: захід Північної Америки (там, де вчилась модель)
 # Наживо: обидві Америки — поле зору двох супутників. GOES-18 (137° з. д.) бачить захід,
@@ -44,13 +52,15 @@ REGION = (-180.0, -56.0, -20.0, 62.0)
 SATS = [("https://noaa-goes18.s3.amazonaws.com", -180.0, -106.0),
         ("https://noaa-goes19.s3.amazonaws.com", -106.0, -20.0)]
 TRAIN = (-125.0, 31.0, -102.0, 49.5)   # де модель навчалась: поза цим — «експериментально»
-from sleeping_fire.config import REGIONS as _R, DIRS
 # де модель вчилась: кожен регіон, для якого вже є клітинки (train.py бере ті самі)
 TRAINS = [TRAIN] + [v[0] for k, v in _R.items() if k != "west" and os.path.exists(paths.results_dir(DIRS[k][1]) / "cells.csv")]
 
 
 def in_train(lat, lon):
+    """Is this place inside a region the model learned on?"""
     return any(b[0] <= lon <= b[2] and b[1] <= lat <= b[3] for b in TRAINS)
+
+
 CACHE = os.path.join(paths.CACHE, "live")
 HOURS = 24
 CELL = 0.1
@@ -311,140 +321,194 @@ def pushes(m, x, ref=None):
             for f, c, s in zip(m["features"], m["coef"], m["scale"])]
 
 
-def main():
+def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--at", help="момент «зараз» для демо, напр. 2024-07-17T06")
     ap.add_argument("--hours", type=int, default=HOURS)
-    a = ap.parse_args()
-    archive = bool(a.at)
-    global LIVE
-    LIVE = not archive
-    land.REGION = REGION_DEMO if archive else REGION
-    end = (datetime.fromisoformat(a.at).replace(tzinfo=timezone.utc) if a.at
-           else datetime.now(timezone.utc) - timedelta(minutes=10)).replace(minute=0, second=0, microsecond=0)
+    return ap.parse_args()
+
+
+def window_end(at):
+    """End of the 24 h window: the given moment (demo) or the last full hour (live)."""
+    t = datetime.fromisoformat(at).replace(tzinfo=timezone.utc) if at else datetime.now(timezone.utc) - timedelta(minutes=10)
+    return t.replace(minute=0, second=0, microsecond=0)
+
+
+def load_model():
     model = json.load(open(paths.MODEL))
     for target in ("fire", "holdover"):
         if target in model and "calib" not in model[target]:
-            # train.py drops calib.py's fix; without it the map shows raw % (about 2x too high)
-            print(f"WARNING: model.json {target}.calib missing - percentages uncalibrated, run: python calib.py")
+            # train.py drops calibrate's fix; without it the map shows raw % (about 2x too high)
+            print(f"WARNING: model.json {target}.calib missing - percentages uncalibrated, run: python -m sleeping_fire calibrate")
+    return model
 
-    print("Блискавки…")
-    fl = lightning(end, a.hours) if archive else lightning_live(end, a.hours)
-    print("спалахів:", len(fl))
+
+def struck_cells(fl):
+    """~10 km cells with strikes: how many, how much energy, when (median), where (mean).
+    Live: a cell stays only if at least one of 5 points in it is on land - the sea does not burn."""
+    fl["cx"] = np.floor(fl.lon / CELL).astype(int)
+    fl["cy"] = np.floor(fl.lat / CELL).astype(int)
+    c = fl.groupby(["cx", "cy"]).agg(n=("lat", "size"), energy=("energy_fj", "sum"),
+                                     t_mid=("time", "median"), lat=("lat", "mean"),
+                                     lon=("lon", "mean")).reset_index()
+    if LIVE:
+        on = np.zeros(len(c), bool)
+        for ox, oy in [(.5, .5), (.2, .2), (.8, .2), (.2, .8), (.8, .8)]:
+            on |= land.on_land((c.cx + ox) * CELL, (c.cy + oy) * CELL)
+        print("клітинок", len(c), "· на суходолі", int(on.sum()))
+        c = c[on].sort_values("n", ascending=False).reset_index(drop=True)
+    return c
+
+
+def weather_points(c):
+    """Weather points, the stormiest first, and first where the model learned (free API limit)."""
+    pts = list(dict.fromkeys(wkey(r.lat, r.lon) for r in c.itertuples()))
+    return [q for q in pts if in_train(*q)] + [q for q in pts if not in_train(*q)]
+
+
+def training_means(model):
+    """Training average of every feature (fire model first, holdover fills the rest; an old
+    model.json without per-model "features" falls back to the shared list)."""
+    mean_of = {}
+    for k in ("holdover", "fire"):
+        mean_of.update(zip(model[k].get("features", model["features"]), model[k]["mean"]))
+    return mean_of
+
+
+def cell_features(r, g, ge, mean_of, model):
+    """The model's features for one cell. g = hourly weather, ge = daily weather (or None)."""
+    x = dict(log_flashes=math.log1p(r.n), log_energy=math.log1p(max(0.0, r.energy)), elev_m=r.elev_m, relief_m=r.relief_m)
+    if g is not None:
+        t0 = r.t_mid
+        storm = g[(g.time >= t0 - pd.Timedelta(hours=3)) & (g.time <= t0 + pd.Timedelta(hours=3))]
+        before = g[(g.time >= t0 - pd.Timedelta(hours=24)) & (g.time < t0)]
+        after = g[(g.time > t0) & (g.time <= t0 + pd.Timedelta(hours=72))]
+        x.update(rain_storm_mm=storm.precipitation.sum(), soil_before=before.soil_moisture_0_to_7cm.mean(),
+                 tmax_after=after.temperature_2m.max(), rhmin_after=after.relative_humidity_2m.min(),
+                 vpd_after=after.vapour_pressure_deficit.mean())
+    if ge is not None:
+        x.update(zip(EXTRA, feats_at(ge, pd.Timestamp(r.t_mid).floor("D"))))
+    # No weather yet (API limit): those features are "as on average in training", so the
+    # risk then comes only from lightning and terrain, and the site says "no weather".
+    x.update({f: mu for f, mu in mean_of.items() if f not in x})
+    return {f: x[f] for f in model["features"]}
+
+
+def cell_risk(r, v, x, g, fl, model):
+    """One forecast row: chances of any fire and of a sleeping fire + what the map shows."""
+    fire = prob(model["fire"], v)
+    # sleeping = chance of any fire x share of sleeping fires (the simple model from calibrate,
+    # 13.11: not worse than a separate one); an old model.json still has the separate model
+    holdover = fire * model["holdover_share"] if "holdover_share" in model else min(prob(model["holdover"], v), fire)
+    return dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n), fire=fire, holdover=holdover,
+                _v=v,   # why() is filled later, against this storm's average cell
+                trained=bool(in_train(r.lat, r.lon)),
+                weather=g is not None,
+                rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
+                # fuel dryness for the "untested estimate" layer (zones.fuel_dry, SV1v)
+                vpd=round(x["vpd_after"], 2), rhmin=round(x["rhmin_after"], 1),
+                # multi-day dryness, logged for untested_check.py (Amazon in the rainy season)
+                dry_days=round(float(x["dry_days"]), 1), soil=round(float(x["soil_before"]), 3),
+                last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat())
+
+
+def forecast(fl, end, archive, model):
+    """Every struck cell -> its weather, terrain and features -> its risk."""
+    c = struck_cells(fl)
+    pts = weather_points(c)
+    print("Погода для", len(pts), "точок…")
+    we = weather(pts, end, archive)
+    wx = (weather_extra(list(dict.fromkeys(xkey(r.lat, r.lon) for r in c.itertuples())), archive)
+          if any(f in EXTRA for f in model["features"]) else {})
+    print("Рельєф для", len(c), "клітинок…")
+    c = c.merge(gt.cells_terrain(list(zip(c.cx, c.cy))), on=["cx", "cy"], how="left")
+    mean_of = training_means(model)
     feats = []
-    if len(fl):
-        fl["cx"] = np.floor(fl.lon / CELL).astype(int)
-        fl["cy"] = np.floor(fl.lat / CELL).astype(int)
-        c = fl.groupby(["cx", "cy"]).agg(n=("lat", "size"), energy=("energy_fj", "sum"),
-                                         t_mid=("time", "median"), lat=("lat", "mean"),
-                                         lon=("lon", "mean")).reset_index()
-        if LIVE:   # море не горить: клітинка лишається, якщо хоч одна з 5 точок на суходолі
-            on = np.zeros(len(c), bool)
-            for ox, oy in [(.5, .5), (.2, .2), (.8, .2), (.2, .8), (.8, .8)]:
-                on |= land.on_land((c.cx + ox) * CELL, (c.cy + oy) * CELL)
-            print("клітинок", len(c), "· на суходолі", int(on.sum()))
-            c = c[on].sort_values("n", ascending=False).reset_index(drop=True)
-        pts = list(dict.fromkeys(wkey(r.lat, r.lon) for r in c.itertuples()))   # найгрозовіші першими
-        intrain = lambda q: in_train(q[0], q[1])
-        pts = [q for q in pts if intrain(q)] + [q for q in pts if not intrain(q)]   # погода спершу там, де модель вчилась
-        print("Погода для", len(pts), "точок…")
-        we = weather(pts, end, archive)
-        wx = weather_extra(list(dict.fromkeys(xkey(r.lat, r.lon) for r in c.itertuples())), archive) \
-            if any(f in EXTRA for f in model["features"]) else {}
-        print("Рельєф для", len(c), "клітинок…")
-        cl = list(zip(c.cx, c.cy))
-        # training average of every feature (fire model first, holdover fills the rest; old
-        # model.json without per-model "features" falls back to the shared list)
-        mean_of = {}
-        for k in ("holdover", "fire"):
-            mean_of.update(zip(model[k].get("features", model["features"]), model[k]["mean"]))
-        ter = gt.cells_terrain(cl)
-        c = c.merge(ter, on=["cx", "cy"], how="left")
-        for r in c.itertuples():
-            g = we.get(wkey(r.lat, r.lon))
-            if g is None and not LIVE:
-                continue
-            x = dict(log_flashes=math.log1p(r.n), log_energy=math.log1p(max(0.0, r.energy)), elev_m=r.elev_m, relief_m=r.relief_m)
-            if g is not None:
-                t0 = r.t_mid
-                storm = g[(g.time >= t0 - pd.Timedelta(hours=3)) & (g.time <= t0 + pd.Timedelta(hours=3))]
-                before = g[(g.time >= t0 - pd.Timedelta(hours=24)) & (g.time < t0)]
-                after = g[(g.time > t0) & (g.time <= t0 + pd.Timedelta(hours=72))]
-                x.update(rain_storm_mm=storm.precipitation.sum(), soil_before=before.soil_moisture_0_to_7cm.mean(),
-                         tmax_after=after.temperature_2m.max(), rhmin_after=after.relative_humidity_2m.min(),
-                         vpd_after=after.vapour_pressure_deficit.mean())
-            else:
-                # погоди ще немає (ліміт API) — погодні ознаки «як у середньому» на навчанні:
-                # ризик тоді рахується лише з блискавок і рельєфу, а сайт пише «без погоди»
-                x.update({f: mu for f, mu in mean_of.items() if f not in x})
-            ge =wx.get(xkey(r.lat, r.lon))
-            if ge is not None:
-                x.update(zip(EXTRA, feats_at(ge, pd.Timestamp(r.t_mid).floor("D"))))
-            # немає денної погоди — сухість і вітер «як у середньому» на навчанні
-            x.update({f: mu for f, mu in mean_of.items() if f not in x})
-            x = {f: x[f] for f in model["features"]}
-            if any(pd.isna(v) for v in x.values()):
-                continue
-            if not LIVE and not land.is_land(r.cx * CELL, r.cy * CELL, CELL):   # море не горить
-                continue
-            # поза межами того, що модель бачила на навчанні, не екстраполюємо — притискаємо до меж
-            v = {f: min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])}
-            feats.append(dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n),
-                              fire=prob(model["fire"], v),
-                              # спляча = шанс будь-якої × частка сплячих (проста модель з calib.py,
-                              # 13.11: не гірша за окрему); старий model.json — окрема модель
-                              holdover=prob(model["fire"], v) * model["holdover_share"] if "holdover_share" in model
-                              else min(prob(model["holdover"], v), prob(model["fire"], v)),
-                              _v=v,   # why() is filled after the loop, against this storm's average cell
-                              trained=bool(in_train(r.lat, r.lon)),
-                              weather=g is not None,
-                              rain=round(x["rain_storm_mm"], 1), tmax=round(x["tmax_after"], 1), elev=int(r.elev_m),
-                              # fuel dryness for the "untested estimate" layer (zones.fuel_dry, SV1v)
-                              vpd=round(x["vpd_after"], 2), rhmin=round(x["rhmin_after"], 1),
-                              # multi-day dryness, logged for untested_check.py (Amazon in the rainy season)
-                              dry_days=round(float(x["dry_days"]), 1), soil=round(float(x["soil_before"]), 3),
-                              last=fl[(fl.cx == r.cx) & (fl.cy == r.cy)].time.max().isoformat()))
+    for r in c.itertuples():
+        g = we.get(wkey(r.lat, r.lon))
+        if g is None and not LIVE:
+            continue
+        x = cell_features(r, g, wx.get(xkey(r.lat, r.lon)), mean_of, model)
+        if any(pd.isna(v) for v in x.values()):
+            continue
+        if not LIVE and not land.is_land(r.cx * CELL, r.cy * CELL, CELL):   # the sea does not burn
+            continue
+        # outside what the model saw in training we do not extrapolate: clamp to the edges
+        v = {f: min(max(x[f], lo), hi) for f, lo, hi in zip(model["features"], model["lo"], model["hi"])}
+        feats.append(cell_risk(r, v, x, g, fl, model))
+    return feats
 
-    if feats:
-        ref = {f: float(np.mean([q["_v"][f] for q in feats])) for f in model["features"]}
-        for q in feats:
-            tp = top_pushes(model["fire"], q.pop("_v"), ref)
-            q["why"] = [k for k, _ in tp]
-            q["why_push"] = [p for _, p in tp]   # strength of each reason, same order as why
 
-    gj = {"type": "FeatureCollection",
-          "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-                         "window_end": end.isoformat(), "hours": a.hours, "demo": archive,
-                         "flashes": int(len(fl)), "region": REGION_DEMO if archive else REGION, "trains": TRAINS},
-          "features": [{"type": "Feature",
-                        "geometry": {"type": "Polygon", "coordinates": [[
-                            [f["lon"], f["lat"]], [f["lon"] + CELL, f["lat"]], [f["lon"] + CELL, f["lat"] + CELL],
-                            [f["lon"], f["lat"] + CELL], [f["lon"], f["lat"]]]]},
-                        "properties": {k: _plain(v) for k, v in f.items() if k not in ("lat", "lon")}}
-                       for f in sorted(feats, key=lambda f: -f["holdover"])]}
-    os.makedirs("site", exist_ok=True)
-    if not archive and len(fl):   # окремі спалахи для шару «блискавки» (до 20 тис.)
-        fl = fl.sample(min(200000, len(fl)), random_state=1)
-        fl = fl[land.on_land(fl.lon.values, fl.lat.values)]   # над морем пожеж не буває — на мапі лише суходіл
-        # 08.11 (Олекса: «ризик є, а блискавки не було»): у вибірку спершу йдуть спалахи з найризиковіших
-        # клітинок — щоб у кожній зоні було видно удар, що її породив; решту місця добирає випадкова вибірка.
-        intr = lambda f: any(b[0] <= f["lon"] <= b[2] and b[1] <= f["lat"] <= b[3] for b in TRAINS)
-        risky = {(round(f["lon"] / CELL), round(f["lat"] / CELL)) for f in sorted(feats, key=lambda f: (not intr(f), -f["holdover"]))[:3000]}
-        key = list(zip(fl.cx, fl.cy)) if "cx" in fl else list(zip(np.floor(fl.lon / CELL).astype(int), np.floor(fl.lat / CELL).astype(int)))
-        hot = fl[[k in risky for k in key]]
-        hot = hot.sample(min(12000, len(hot)), random_state=1)
-        rest = fl.drop(hot.index)
-        pick = pd.concat([hot, rest.sample(min(20000 - len(hot), len(rest)), random_state=1)])
-        json.dump(pick[["lat", "lon"]].round(3).values.tolist(), open(paths.FLASHES, "w"))
-    name = OUT if not archive else paths.DEMO
-    # 17.11: write to a temp file first — a crash mid-dump left a broken 639-byte risk.json on the live map
-    tmp = name + ".tmp"
+def add_reasons(feats, model):
+    """"Why here": the two biggest pushes against the average struck cell of this storm."""
+    if not feats:
+        return
+    ref = {f: float(np.mean([q["_v"][f] for q in feats])) for f in model["features"]}
+    for q in feats:
+        tp = top_pushes(model["fire"], q.pop("_v"), ref)
+        q["why"] = [k for k, _ in tp]
+        q["why_push"] = [p for _, p in tp]   # strength of each reason, same order as why
+
+
+def to_geojson(feats, fl, end, hours, archive):
+    """One 0.1 deg square per cell, riskiest first."""
+    def square(f):
+        x, y = f["lon"], f["lat"]
+        return {"type": "Polygon", "coordinates": [[[x, y], [x + CELL, y], [x + CELL, y + CELL], [x, y + CELL], [x, y]]]}
+    return {"type": "FeatureCollection",
+            "properties": {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+                           "window_end": end.isoformat(), "hours": hours, "demo": archive,
+                           "flashes": int(len(fl)), "region": REGION_DEMO if archive else REGION, "trains": TRAINS},
+            "features": [{"type": "Feature", "geometry": square(f),
+                          "properties": {k: _plain(v) for k, v in f.items() if k not in ("lat", "lon")}}
+                         for f in sorted(feats, key=lambda f: -f["holdover"])]}
+
+
+def save_flashes(fl, feats):
+    """Single flashes for the map's "lightning" layer (up to 20 000, land only).
+    08.11 (Olexa: "there is risk but no lightning"): flashes from the riskiest cells go first,
+    so every zone shows the strike behind it; a random sample fills the rest."""
+    fl = fl.sample(min(200000, len(fl)), random_state=1)
+    fl = fl[land.on_land(fl.lon.values, fl.lat.values)]
+    intr = lambda f: any(b[0] <= f["lon"] <= b[2] and b[1] <= f["lat"] <= b[3] for b in TRAINS)
+    risky = {(round(f["lon"] / CELL), round(f["lat"] / CELL))
+             for f in sorted(feats, key=lambda f: (not intr(f), -f["holdover"]))[:3000]}
+    key = list(zip(fl.cx, fl.cy)) if "cx" in fl else list(zip(np.floor(fl.lon / CELL).astype(int), np.floor(fl.lat / CELL).astype(int)))
+    hot = fl[[k in risky for k in key]]
+    hot = hot.sample(min(12000, len(hot)), random_state=1)
+    rest = fl.drop(hot.index)
+    pick = pd.concat([hot, rest.sample(min(20000 - len(hot), len(rest)), random_state=1)])
+    json.dump(pick[["lat", "lon"]].round(3).values.tolist(), open(paths.FLASHES, "w"))
+
+
+def save_risk(gj, name):
+    """17.11: write to a temp file first - a crash mid-dump left a broken 639-byte risk.json on the live map."""
+    os.makedirs(os.path.dirname(name), exist_ok=True)
+    tmp = str(name) + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(gj, fh, separators=(",", ":"))
     os.replace(tmp, name)
+
+
+def main():
+    global LIVE
+    a = parse_args()
+    archive = bool(a.at)
+    LIVE = not archive
+    land.REGION = REGION_DEMO if archive else REGION
+    end = window_end(a.at)
+    model = load_model()
+    print("Блискавки…")
+    fl = lightning(end, a.hours) if archive else lightning_live(end, a.hours)
+    print("спалахів:", len(fl))
+    feats = forecast(fl, end, archive, model) if len(fl) else []
+    add_reasons(feats, model)
+    if not archive and len(fl):
+        save_flashes(fl, feats)
+    name = paths.DEMO if archive else OUT
+    save_risk(to_geojson(feats, fl, end, a.hours, archive), name)
     print("клітинок:", len(feats), "→", name)
-    top = sorted(feats, key=lambda f: -f["holdover"])[:5]
-    for f in top:
+    for f in sorted(feats, key=lambda f: -f["holdover"])[:5]:
         print(f"  {f['lat']:.1f},{f['lon']:.1f}  ударів {f['n']}  пожежа {f['fire']:.0%}  спляча {f['holdover']:.0%}")
 
 

@@ -8,7 +8,7 @@ What it does: takes the map zones exactly as zone_threshold_blur.py builds them
   If the lower end is above 1, zones catch more than chance even in unlucky resamples.
 Input:  results*/cells.csv (via zone_threshold.loo, cached), own_base.json (via zones.OWN)
 Output: results/lift_boot.csv
-Run: python lift_boot.py
+Run: python backend/research/lift_boot.py
 """
 import os
 import numpy as np

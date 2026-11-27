@@ -9,8 +9,8 @@ What: outside the USA and Canada there is no fire database that says WHY a fire 
 Input: data_<region>/flashes.csv (GLM strikes), FIRMS archive hot spots
   (data_<region>/firms_archive.csv, downloaded with a free MAP_KEY from .firms_key)
 Output: data_<region>/fires_firms.csv: cx, cy, strike time, first hot spot time, delay_h
-Run: SF_REGION=cerrado python firms_labels.py           (download if needed + label)
-     python firms_labels.py --selftest                   (check the rules on made-up data)
+Run: SF_REGION=cerrado python -m sleeping_fire fires-satellite           (download if needed + label)
+     python -m sleeping_fire fires-satellite --selftest                   (check the rules on made-up data)
 
 Мітки «ймовірно від блискавки» без бази пожеж (СВ-АМ1). Ключ FIRMS (MAP_KEY) безкоштовний,
 але його отримує Олекса (пошта) і кладе в .firms_key — без ключа скрипт лише каже, чого бракує.
