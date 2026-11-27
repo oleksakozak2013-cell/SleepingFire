@@ -4,8 +4,8 @@ What: links every fire to lightning nearby (<= MATCH_KM) and earlier (<= MAX_DEL
   Delay > HOLDOVER_HOURS -> "sleeping" (holdover) fire. Builds the ~10 km x day cell grid
   (strikes, energy, rain at strike, soil and air dryness) with labels fire / sleeping fire.
 Input: <DATA>/flashes.csv, fires.csv, weather.csv, terrain.csv
-Output: results/cells.csv, fires_matched.csv, stats.json, *.png, summary.txt
-Run: python analyze.py
+Output: results/regions/<region>/cells.csv, fires_matched.csv, stats.json, *.png, summary.txt
+Run: python -m sleeping_fire cells   (SF_REGION=canada for another region)
 
 Крок 4. Головне: які блискавки дають «сплячі» пожежі і чому.
 
@@ -16,7 +16,7 @@ Run: python analyze.py
 3. Сітка клітинок ~10 км × день: скільки блискавок, яка енергія, чи був дощ при ударах,
    наскільки сухий ґрунт і повітря. Мітка: чи стала пожежа (і чи спляча).
 4. Логістична регресія: які чинники підвищують ризик. Перевірка — крос-валідація (AUC).
-Запуск: python analyze.py  →  results/*.png, results/summary.txt
+Запуск: python -m sleeping_fire cells  →  results/*.png, results/summary.txt
 """
 import json
 import os
@@ -153,23 +153,17 @@ def model(df, target):
     return auc, coef
 
 
-def main():
+def _plt():
+    """matplotlib without a window (it only draws into files)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    os.makedirs(OUT, exist_ok=True)
-    fl, fi, we = load()
-    fires = match_fires(fl, fi)
-    fires.to_csv(os.path.join(OUT, "fires_matched.csv"), index=False)
-    lines = [f"Блискавок (спалахів GLM) у рамці: {len(fl):,}",
-             f"Пожеж від блискавок: {len(fires)}",
-             fires.kind.value_counts().to_string()]
-    hold = fires[fires.kind == "спляча"]
-    if len(hold):
-        lines.append(f"Сплячі: медіана затримки {hold.delay_h.median():.0f} год, "
-                     f"найдовша {hold.delay_h.max() / 24:.1f} доби")
+    return plt
 
-    # 1) гістограма затримок
+
+def draw_delays(fires):
+    """Histogram: how many days after the strike each fire was found (+ en/uk copies for the site)."""
+    plt = _plt()
     d = fires.delay_h.dropna() / 24
     plt.figure(figsize=(7, 4))
     plt.hist(d, bins=np.arange(0, MAX_DELAY_DAYS + 0.5, 0.5), color="#d9480f")
@@ -178,12 +172,15 @@ def main():
     plt.ylabel("пожеж")
     plt.title("Скільки пожежі «спали» після блискавки")
     plt.tight_layout(); plt.savefig(os.path.join(OUT, "delays.png"), dpi=130); plt.close()
-    from figures.delays_fig import draw as draw_delays  # en/uk copies for the site
-    draw_delays(fires.delay_h, OUT)
+    from figures.delays_fig import draw
+    draw(fires.delay_h, OUT)
 
-    # 2) мапа
-    plt.figure(figsize=(8, 5))
+
+def draw_map(fl, fires):
+    """Map: lightning density (blue) and every fire coloured by its kind."""
+    plt = _plt()
     from matplotlib.colors import LogNorm
+    plt.figure(figsize=(8, 5))
     plt.hist2d(fl.lon, fl.lat, bins=[160, 90], range=[[BBOX[0], BBOX[2]], [BBOX[1], BBOX[3]]], cmap="Blues", norm=LogNorm(), cmin=1)
     col = {"швидка": "#fab005", "спляча": "#e03131", "без удару поруч": "#868e96"}
     for k, g in fires.groupby("kind"):
@@ -194,14 +191,28 @@ def main():
               else "Блискавки (синє) і пожежі від них, захід США, липень 2024")
     plt.tight_layout(); plt.savefig(os.path.join(OUT, "map.png"), dpi=130); plt.close()
 
-    # 3) модель ризику
-    df = cells(fl, fires, we)
-    df.to_csv(os.path.join(OUT, "cells.csv"), index=False)
-    lines.append(f"\nКлітинок «удари за день» (~10 км): {len(df):,}; з пожежею: {int(df.fire.sum())}, зі сплячою: {int(df.holdover.sum())}")
+
+def describe_fires(fl, fires):
+    """First lines of summary.txt: how many strikes and fires, how long the sleeping ones slept."""
+    lines = [f"Блискавок (спалахів GLM) у рамці: {len(fl):,}",
+             f"Пожеж від блискавок: {len(fires)}",
+             fires.kind.value_counts().to_string()]
+    hold = fires[fires.kind == "спляча"]
+    if len(hold):
+        lines.append(f"Сплячі: медіана затримки {hold.delay_h.median():.0f} год, "
+                     f"найдовша {hold.delay_h.max() / 24:.1f} доби")
+    return lines
+
+
+def check_models(df):
+    """Quick model of this region alone (cross-validated AUC) + a picture of what raises the risk."""
+    plt = _plt()
+    lines = [f"\nКлітинок «удари за день» (~10 км): {len(df):,}; з пожежею: {int(df.fire.sum())}, зі сплячою: {int(df.holdover.sum())}"]
     for target, title in [("fire", "будь-яка пожежа"), ("holdover", "спляча пожежа")]:
         auc, coef = model(df, target)
         if auc is None:
-            lines.append(f"{title}: замало випадків для моделі"); continue
+            lines.append(f"{title}: замало випадків для моделі")
+            continue
         lines.append(f"\nМодель «{title}»: AUC {auc.mean():.2f} ± {auc.std():.2f} (0.5 = вгадування, 1 = ідеал)")
         lines.append(coef.round(2).to_string())
         plt.figure(figsize=(7, 4))
@@ -209,15 +220,31 @@ def main():
         plt.axvline(0, color="k", lw=0.8)
         plt.title(f"Що підвищує (червоне) і знижує (синє) ризик: {title}")
         plt.tight_layout(); plt.savefig(os.path.join(OUT, f"factors_{target}.png"), dpi=130); plt.close()
+    return lines
 
-    txt = "\n".join(lines)
-    open(os.path.join(OUT, "summary.txt"), "w", encoding="utf-8").write(txt)
-    # Numbers for the website: build_site.py reads them, never types them by hand.
+
+def save_stats(fl, fires, df):
+    """Numbers for the website (stats.json): the site reads them, nobody types them by hand."""
+    hold = fires[fires.kind == "спляча"]
     json.dump(dict(flashes=int(len(fl)), fires=int(len(fires)), sleeping=int(len(hold)),
                    sleep_median_h=round(float(hold.delay_h.median()), 1) if len(hold) else None,
                    square_days=int(len(df))),
               open(os.path.join(OUT, "stats.json"), "w"), indent=1)
-    print(txt)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    fl, fi, we = load()
+    fires = match_fires(fl, fi)
+    fires.to_csv(os.path.join(OUT, "fires_matched.csv"), index=False)
+    draw_delays(fires)
+    draw_map(fl, fires)
+    df = cells(fl, fires, we)
+    df.to_csv(os.path.join(OUT, "cells.csv"), index=False)
+    summary = "\n".join(describe_fires(fl, fires) + check_models(df))
+    open(os.path.join(OUT, "summary.txt"), "w", encoding="utf-8").write(summary)
+    save_stats(fl, fires, df)
+    print(summary)
 
 
 if __name__ == "__main__":

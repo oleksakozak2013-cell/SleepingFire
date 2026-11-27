@@ -21,20 +21,13 @@ import math
 import os
 import sys
 from sleeping_fire import paths
+from sleeping_fire.model.calibrate import model_fingerprint
 
 if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
 
-FIX = "run: python calib.py"
+FIX = "run: python -m sleeping_fire calibrate"
 SLACK_S = 60
-WEIGHT_KEYS = ("features", "mean", "scale", "coef", "intercept")
-
-
-def model_fingerprint(model):
-    """sha256 of the parts of model.json that train.py sets (not calib, not dates)."""
-    import hashlib
-    part = {t: {k: model.get(t, {}).get(k) for k in WEIGHT_KEYS} for t in ("fire", "holdover")}
-    return hashlib.sha256(json.dumps(part, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def check(model_path=paths.MODEL, calib_path=os.path.join(paths.RESULTS, "calibration.json")):
