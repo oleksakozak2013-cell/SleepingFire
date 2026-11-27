@@ -1,0 +1,1 @@
+function unpack(a){const k=a[0]/1000,o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x*k,y*k])}return o}

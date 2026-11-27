@@ -58,11 +58,11 @@ def zone_numbers():
 
 def why_example():
     """'How the map explains a zone' example: the largest demo zone, its top fire chance,
-    its two reasons (build_site.WHY words) and the two model weights, per README language."""
+    its two reasons (texts.WHY words) and the two model weights, per README language."""
     import ast
     z = json.load(open(os.path.join(paths.SITE_DATA, "zones_demo.json"), encoding="utf-8"))
     p = max(z["features"], key=lambda f: f["properties"]["area_km2"])["properties"]
-    tree = ast.parse(open(os.path.join(HERE, "build_site.py"), encoding="utf-8").read())
+    tree = ast.parse(open(os.path.join(HERE, "backend", "sleeping_fire", "site", "texts.py"), encoding="utf-8").read())
     words = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
                  and any(getattr(t, "id", "") == "WHY" for t in n.targets))
     m = json.load(open(paths.MODEL, encoding="utf-8"))["fire"]
@@ -105,7 +105,7 @@ def checks_table_problems(page, text, tests):
     out = []
     if f"{n} of {n} OK" not in text:
         out.append(f"{page}: '{n} of {n} OK' not found (check_all.py has {n} checks)")
-    for t in tests:
+    for t in (os.path.basename(t) for t in tests):
         if f"`{t}`" not in text:
             out.append(f"{page}: check `{t}` is missing from the checks table")
     return out

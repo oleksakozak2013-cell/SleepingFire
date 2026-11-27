@@ -24,7 +24,7 @@ from sleeping_fire import paths
 if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sleeping_fire.site.build import WHY
+from sleeping_fire.site.texts import WHY
 from sleeping_fire.model.train import FEATS_FOR
 
 m = json.load(open(paths.MODEL, encoding="utf-8"))

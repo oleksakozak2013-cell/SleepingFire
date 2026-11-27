@@ -14,7 +14,7 @@ Usage:  python -m sleeping_fire knowledge            -> writes site/data/kb.json
 """
 import json
 import sys
-from pathlib import Path
+
 
 from sleeping_fire import paths
 

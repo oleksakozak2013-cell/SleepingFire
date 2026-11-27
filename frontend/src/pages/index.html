@@ -1,0 +1,40 @@
+<!-- slot head -->
+<style>{{file:css/home.css}}</style>
+<!-- slot body -->
+<section class="hud"><canvas id="hc" aria-hidden="true"></canvas><div class="hud-in">
+<p class="kicker" data-t="kicker"></p>
+<h1 data-t="hero_t"></h1><p class="lead" data-t="hero_s"></p>
+<div class="ctr"><div><b>0</b><span data-t="hud_f"></span></div><div><b>0</b><span data-t="hud_z"></span></div><div><b>0</b><span data-t="hud_c"></span></div></div>
+<p class="hud-live" data-t="hud_live"></p>
+<a class="btn" href="map.html" data-t="cta_map"></a><a class="btn ghost" href="about.html" data-t="cta_how"></a></div></section>
+<main class="wrap"><section class="rv">
+<h2 data-t="proof_t"></h2><p data-t="proof"></p>
+<div class="nums"><div><b data-t="n1v"></b><span data-t="n1"></span></div><div><b data-t="n2v"></b><span data-t="n2"></span></div>
+<div><b data-t="n3v"></b><span data-t="n3"></span></div><div><b data-t="n4v"></b><span data-t="n4"></span></div></div></section>
+<!-- if video --><section class="rv"><h2 data-t="vid_t"></h2><p data-t="vid_s"></p><!-- if video_en --><video class="sfv v-en" controls preload="none" playsinline poster="media/sf_en.jpg"><source src="media/sf_en.mp4" type="video/mp4"></video><!-- endif video_en --><!-- if video_uk --><video class="sfv v-uk" controls preload="none" playsinline poster="media/sf_uk.jpg"><source src="media/sf_uk.mp4" type="video/mp4"></video><!-- endif video_uk --></section>
+<!-- endif video --><section class="rv"><h2 data-t="an_t"></h2><ul class="anim">
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="62" width="100" height="18" fill="#3a2a1e"/><path d="M50 62V44" stroke="#6b4a2f" stroke-width="4"/>
+<circle cx="50" cy="36" r="14" fill="#2f6b3a"/><path class="an-bolt" d="M70 2 58 20h8L54 40" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle class="an-hit" cx="54" cy="40" r="9"/></svg><span data-t="an1"></span></li>
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="30" width="100" height="50" fill="#3a2a1e"/><rect y="30" width="100" height="4" fill="#5a4330"/>
+<path d="M50 30v14M50 40l-14 14M50 42l12 16M50 48l-4 18" stroke="#6b4a2f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle class="an-ember" cx="38" cy="52" r="3.5"/><circle class="an-ember" cx="60" cy="56" r="3"/><circle class="an-ember" cx="47" cy="64" r="3.5"/>
+<path d="M50 30V16" stroke="#555" stroke-width="4"/><text class="an-day" x="6" y="18">0 h → 72 h</text></svg><span data-t="an2"></span></li>
+<li><svg viewBox="0 0 100 80" aria-hidden="true"><rect y="62" width="100" height="18" fill="#3a2a1e"/><path d="M50 62V44" stroke="#6b4a2f" stroke-width="4"/>
+<g class="an-fire"><path d="M50 14c3 9 13 13 13 26a13 13 0 0 1-26 0c0-7 4-11 6-16 3 2 5 6 5 10 3-6 3-12 2-20z" fill="#FF7A1A"/>
+<path d="M50 34c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 1 2 3 2 4 1-3 1-5 1-8z" fill="#ffd43b"/></g>
+<text class="an-day" x="6" y="12">+3 d</text></svg><span data-t="an3"></span></li></ul></section>
+<section class="rv"><h2 data-t="who_t"></h2><div class="who">
+<div><h3 data-t="who1t"></h3><p data-t="who1"></p></div><div><h3 data-t="who2t"></h3><p data-t="who2"></p></div>
+<div><h3 data-t="who3t"></h3><p data-t="who3"></p></div></div></section>
+<section class="rv"><h2 data-t="scen_t"></h2><p data-t="scen"></p></section>
+<section class="rv"><h2 data-t="how_t"></h2><ol class="how">
+<li><div><b data-t="s1t"></b><span data-t="s1"></span></div></li>
+<li><div><b data-t="s2t"></b><span data-t="s2"></span></div></li>
+<li><div><b data-t="s3t"></b><span data-t="s3"></span></div></li></ol></section>
+<section class="rv"><h2 data-t="why_t"></h2><p data-t="why_body"></p></section>
+<section class="rv"><h2 data-t="not_t"></h2><p data-t="not_"></p></section>
+<section class="rv"><h2 data-t="lv_t"></h2><p><a href="map.html#ds=live" style="color:inherit" data-t="lv"></a></p>
+<p><a class="btn" href="map.html" data-t="cta_map"></a></p></section></main><footer data-t="foot"></footer>
+<!-- slot scripts -->
+<script>{{file:js/unpack.js}}const HD={{home_data}};{{file:js/home.js}}</script>

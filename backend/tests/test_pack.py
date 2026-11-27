@@ -15,7 +15,7 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
     sys.stdout.reconfigure(encoding="utf-8")
 
-from sleeping_fire.site import build as build_site
+from sleeping_fire.site import map_data as build_site
 
 
 def unpack(a):

@@ -1,0 +1,15 @@
+<!-- slot head -->
+<style>{{file:css/figures.css}}</style>
+<!-- slot body -->
+<main class="wrap"><h1 data-t="ab_t" style="font-size:36px"></h1>
+<h2 data-t="ab_what_t"></h2><p data-t="ab_what"></p><!-- if img_delays_en --><img class="fig" data-l="en" alt="" src="{{img_delays_en}}"><!-- endif img_delays_en --><!-- if img_delays_uk --><img class="fig" data-l="uk" alt="" src="{{img_delays_uk}}"><!-- endif img_delays_uk --><!-- if img_delays --><img class="fig" alt="" src="{{img_delays}}"><!-- endif img_delays -->
+<h2 data-t="ab_data_t"></h2><ul data-t="ab_data"></ul>
+<h2 data-t="ab_m_t"></h2><ul data-t="ab_m"></ul><!-- if img_auc --><figure style="margin:16px 0"><img class="fig" alt="" src="{{img_auc}}"><figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="fig_auc"></figcaption></figure><!-- endif img_auc --><!-- if img_lift --><figure style="margin:16px 0"><img class="fig" alt="" src="{{img_lift}}"><figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="fig_lift"></figcaption></figure><!-- endif img_lift --><!-- if img_importance --><img class="fig" alt="Feature importance" src="{{img_importance}}"><!-- endif img_importance -->
+<h2 data-t="ab_f_t"></h2><ul data-t="ab_f"></ul>
+<h2 data-t="ab_x_t"></h2><p data-t="ab_x"></p><!-- if img_rh_en --><figure data-l="en" style="margin:16px 0"><img class="fig" data-l="en" alt="" src="{{img_rh_en}}"><figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="fig_rh"></figcaption></figure><!-- endif img_rh_en --><!-- if img_rh_uk --><figure data-l="uk" style="margin:16px 0"><img class="fig" data-l="uk" alt="" src="{{img_rh_uk}}"><figcaption style="color:var(--mute);font-size:14px;margin-top:6px" data-t="fig_rh"></figcaption></figure><!-- endif img_rh_uk -->
+<h2 data-t="ab_l_t"></h2><ul data-t="ab_l"></ul>
+<details class="gl"><summary data-t="gl_t"></summary><ul data-t="gl"></ul></details>
+<h2 data-t="ab_who_t"></h2><p data-t="ab_who"></p></main><footer data-t="foot"></footer>
+<!-- slot scripts -->
+<div id="figbox" role="dialog" aria-modal="true" aria-label="Figure"><button type="button" aria-label="Close">&times;</button><div class="w"><img alt=""></div></div>
+<script>{{file:js/figures.js}}</script>

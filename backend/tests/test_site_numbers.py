@@ -55,7 +55,7 @@ def main():
                     bad.append(f"{page}: {name} — '{f}' not found")
     # The day-by-day sentence lives only on about.html; it must be rebuilt from day_auc.csv.
     sys.path.insert(0, HERE)
-    from sleeping_fire.site.build import day_auc_text
+    from sleeping_fire.site.texts import day_auc_text
     about = open(os.path.join(folder, "about.html"), encoding="utf-8").read()
     for lang, sent in day_auc_text().items():
         if sent not in about:

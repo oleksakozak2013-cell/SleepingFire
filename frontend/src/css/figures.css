@@ -1,0 +1,12 @@
+img.fig{cursor:zoom-in}
+#figbox{position:fixed;inset:0;z-index:100;background:rgba(7,10,18,.94);display:none;overflow:auto;
+-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#figbox.on{display:block}
+#figbox .w{min-height:100%;display:flex;align-items:center;justify-content:center;padding:56px 8px 16px;box-sizing:border-box}
+#figbox img{width:100%;max-width:1400px;height:auto;background:#fff;border-radius:4px;cursor:zoom-in}
+#figbox.z .w{display:block}#figbox.z img{width:220%;max-width:none;cursor:zoom-out}
+#figbox button{position:fixed;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:1px solid #fff4;
+background:#070A12cc;color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:101}
+details.gl{margin:28px 0;border:1px solid #4FD1FF44;border-radius:10px;padding:0 14px}
+details.gl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:18px}
+details.gl li{margin:8px 0;overflow-wrap:anywhere}

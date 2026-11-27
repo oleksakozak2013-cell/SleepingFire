@@ -14,7 +14,7 @@ import json
 import os
 
 from sleeping_fire.map import zones
-from research.caught_chance import caught_places
+from sleeping_fire.map.places import caught_places
 from sleeping_fire import paths
 
 HERE = str(paths.ROOT)

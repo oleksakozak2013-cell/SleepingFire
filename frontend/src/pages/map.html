@@ -1,0 +1,24 @@
+<!-- slot head -->
+<style>{{maplibre_css}}{{file:css/map.css}}</style>
+<!-- slot body -->
+<div id="veil" aria-hidden="true">{{file:logo.svg}}</div><div id="map"></div>
+<div id="ds" class="ctl"><button data-k="demo" data-t="ds_demo"></button><button data-k="live" data-t="ds_live"></button></div>
+<div id="tp" class="ctl"><button id="tpp" aria-label="play">▶&#xFE0E;</button><input id="tps" type="range" min="0" max="1440" step="15" value="1440" aria-label="time"><span id="tpl"></span></div>
+<div id="srch" class="ctl"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="search"><button id="sg" aria-label="go">🔍</button><button id="me" aria-label="my location">📍</button></div>
+<div id="lyb" class="ctl">☰ <span data-t="layers"></span></div>
+<div id="tpb" class="ctl">🎯 <span data-t="top"></span></div>
+<div id="lyp" class="ctl"><div class="lyh"><b data-t="layers"></b><button id="lypx" aria-label="close">✕</button></div>
+<label><input type="checkbox" name="zones"><span class="dot" style="background:#e03131;border-radius:3px"></span><span data-t="l_zones"></span></label>
+<label><input type="checkbox" name="sleeping"><span class="dot" style="background:#5c0000;border:2px solid #ff922b"></span><span data-t="l_sleep"></span></label>
+<label><input type="checkbox" name="quick"><span class="dot" style="background:#6c6c6c"></span><span data-t="l_quick"></span></label>
+<label><input type="checkbox" name="no_strike"><span class="dot" style="background:#fff;border:1.5px solid #444"></span><span data-t="l_none"></span></label>
+<label><input type="checkbox" name="caught"><span class="dot" style="background:#c92a2a;box-shadow:0 0 0 3px #ffd43b"></span><span data-t="l_caught"></span></label>
+<label><input type="checkbox" name="active"><span class="dot" style="background:#ff6b1a;box-shadow:0 0 0 3px #ff6b1a55"></span><span data-t="l_active"></span></label>
+<label><input type="checkbox" name="storm"><span class="dot" style="background:#ffd43b;border-radius:2px"></span><span data-t="l_storm"></span></label>
+<label><input type="checkbox" name="untested"><span class="dot" style="background:repeating-linear-gradient(45deg,#7048e8 0 2px,transparent 2px 5px);border:1.5px dashed #7048e8;border-radius:3px"></span><span data-t="l_unt"></span></label>
+<label><input type="checkbox" name="flash"><span class="dot" style="background:#3b8fd9"></span><span data-t="l_flash"></span></label><div id="fcap" style="font-size:12px;color:var(--mute);padding:4px 0 2px;max-width:230px"></div></div>
+<div id="leg" class="ctl"><div class="lh"><span data-t="leg_t"></span><span><button id="legq" aria-label="help">?</button><button id="legx" aria-label="toggle legend">▾</button></span></div><div class="bar"></div><div id="legs" data-t="leg_s"></div><div id="note"></div></div>
+<div id="sheet" class="ctl"></div>
+<div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>
+<!-- slot scripts -->
+<script>{{maplibre_js}}</script><script>const BASE={{basemap}};{{file:js/unpack.js}};const TRAINS={{trains}};const THIN={{thin}};const CITIES={{cities}};const DATA={{map_data}};{{file:js/map.js}}</script>

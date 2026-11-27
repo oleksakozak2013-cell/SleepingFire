@@ -10,7 +10,7 @@ What it does: for every saved day it takes the struck 10 km cells that the model
 Limits: any cause of fire; the saved map keeps only the 3000 strongest hot cells of a day;
   "hot before" can look back no further than our first snapshot; recent days have had less time to burn.
 
-Input:  daily commits of site/web/map.html (git history; it embeds that day's zones, cells and NASA fires)
+Input:  daily commits of frontend/dist/map.html, earlier site/web/map.html (git history; it embeds that day's zones, cells and NASA fires)
 Output: results/caught_chance.json (build_site.py shows it on the home and about pages)
 Run:    python backend/research/caught_chance.py   (about 20 s) | python backend/research/caught_chance.py --selftest
 """
@@ -23,18 +23,33 @@ from datetime import datetime
 import numpy as np
 from matplotlib.path import Path
 from sleeping_fire import paths
+from sleeping_fire.map.places import caught_places, sites
 
 FIRST_DAY = "2026-11-07"  # first day with saved zones
 MAX_ACTIVE = 3000         # build_site.py embeds at most this many NASA hot cells
 OUT = os.path.join(paths.RESULTS, "caught_chance.json")
+MAP_PAGES = ("frontend/dist/map.html", "site/web/map.html")   # new place first
+
+
+def committed_page(sha):
+    """The map page as it was in one commit (None if that commit has no map page)."""
+    for page in MAP_PAGES:
+        r = subprocess.run(["git", "show", f"{sha}:{page}"], capture_output=True, cwd=paths.ROOT)
+        if r.returncode == 0:
+            return r.stdout.decode("utf-8")
+    return None
 
 
 def snapshots():
     """Last committed live map of each day, plus every hot cell seen in any commit."""
-    log = subprocess.check_output(["git", "log", "--reverse", "--format=%h", "--", "site/web/map.html"], text=True)
+    # the page moved on 27.11 (site/web/ -> frontend/dist/): read both places of the history
+    log = subprocess.check_output(["git", "log", "--reverse", "--format=%h", "--", *MAP_PAGES],
+                                  text=True, cwd=paths.ROOT)
     days, hot, capped = {}, set(), set()
     for sha in log.split():
-        page = subprocess.check_output(["git", "show", f"{sha}:./site/web/map.html"]).decode("utf-8")
+        page = committed_page(sha)
+        if page is None:
+            continue
         at = page.find("const DATA=")
         if at < 0:
             continue
@@ -88,30 +103,6 @@ def match(days, hot):
         elif found:
             fires.append(found)
     return fires, dropped
-
-
-def sites(fires):
-    """Touching burning cells become one fire, represented by the cell seen first."""
-    left, out = {f["cell"]: f for f in fires}, []
-    while left:
-        group = [left.popitem()[1]]
-        for f in group:  # grows while we walk it
-            x, y = f["cell"]
-            for a in (x - 1, x, x + 1):
-                for b in (y - 1, y, y + 1):
-                    if (a, b) in left:
-                        group.append(left.pop((a, b)))
-        out.append(min(group, key=lambda f: (f["t"], f["cell"])))
-    return out
-
-
-def caught_places(log):
-    """Places in the caught-live log: the same or touching 0.1 degree cells, on any day, are one place."""
-    cells = {}
-    for c in log:  # c = [lat, lon, power, seen at, ...]
-        key = (int(np.floor(c[1] * 10)), int(np.floor(c[0] * 10)))
-        cells[key] = min(cells.get(key, c[3]), c[3])
-    return len(sites([dict(cell=k, t=t) for k, t in cells.items()]))
 
 
 def score(fires):
