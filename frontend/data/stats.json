@@ -1,0 +1,47 @@
+{
+ "demo": {
+  "window_end": "2024-07-17T06:00:00+00:00",
+  "generated": "2026-11-23T08:37+00:00",
+  "flashes": 82645,
+  "cells": 6700,
+  "zones": 284,
+  "fires": {
+   "sleeping": 299,
+   "quick": 731,
+   "no_strike": 77
+  },
+  "this_storm": {
+   "sleeping": 39,
+   "quick": 92
+  },
+  "lift": {
+   "2": {
+    "area": 19.3,
+    "sleeping": 76.9,
+    "any": 73.3
+   },
+   "4": {
+    "area": 7.3,
+    "sleeping": 71.8,
+    "any": 64.1
+   },
+   "8": {
+    "area": 1.9,
+    "sleeping": 43.6,
+    "any": 43.5
+   }
+  }
+ },
+ "untested": {
+  "cells": 9591,
+  "cells_wet": 3101,
+  "zones": 46
+ },
+ "live": {
+  "window_end": "2026-11-27T05:00:00+00:00",
+  "generated": "2026-11-27T05:57+00:00",
+  "flashes": 1009721,
+  "cells": 257,
+  "zones": 0
+ }
+}

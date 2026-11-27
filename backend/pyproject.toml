@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sleeping-fire"
+version = "1.0.0"
+description = "Which lightning strikes fall asleep in the ground and flare up days later"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = { find = { include = ["sleeping_fire*", "research*", "figures*"] } }

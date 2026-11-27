@@ -1,10 +1,20 @@
-data*/
-cache/
-dl/
+# Downloaded data and caches (big, everyone downloads their own)
+/data/
+/cache/
+/dl/
+# Logs and flags of long background jobs
+/logs/
 *.log
+*.out
+# Python
 __pycache__/
-results*/*.parquet
-.pilot-lock
+*.egg-info/
+# Big intermediate files
+results/**/*.parquet
 results/loo_z.npz
+# Keys - never in git
 .firms_key
+.eumetsat_key
+.pilot-lock
+# Video frames
 video/tmp/
