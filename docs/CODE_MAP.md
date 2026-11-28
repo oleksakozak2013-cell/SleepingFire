@@ -102,6 +102,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/region_gap.py` | Why is the model weaker in eastern Canada? | `results/region_gap.csv` |
 | `backend/research/region_algo.py` | Does a separate algorithm per region beat one shared model? | printed table (strict time + leave-one-region-out) |
 | `backend/research/season_algo.py` | Does the time of year (day length, days into July, month terms) help the model? (СВІТ-9) | results/season_algo.json |
+| `backend/research/season_split.py` | Each season number alone (day length / days since 1 July / day length vs 21 June) - which helps, which hurts? (СВІТ-12) | results/season_split.json |
 | `backend/research/east_weight.py` | Does eastern Canada help or hurt the west? | `results/east_weight.json` |
 | `backend/research/east_check.py` | Why do two features hurt the sleeping model in the eastern USA? | printed in the console |
 | `backend/research/season_gain_boot.py` | Do the extra west seasons (2021, 2023) help? AUC before/after with bootstrap | `results/season_gain_boot.json` — sleeping AUC unchanged within noise in all 4 old regions |
