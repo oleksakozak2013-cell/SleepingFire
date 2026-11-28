@@ -103,6 +103,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/region_algo.py` | Does a separate algorithm per region beat one shared model? | printed table (strict time + leave-one-region-out) |
 | `backend/research/east_weight.py` | Does eastern Canada help or hurt the west? | `results/east_weight.json` |
 | `backend/research/east_check.py` | Why do two features hurt the sleeping model in the eastern USA? | printed in the console |
+| `backend/research/season_gain_boot.py` | Do the extra west seasons (2021, 2023) help? AUC before/after with bootstrap | `results/season_gain_boot.json` — sleeping AUC unchanged within noise in all 4 old regions |
 | `backend/research/lift_boot.py` | Is the zone lift (×2 / ×4) real or luck? | `results/lift_boot.csv` |
 | `backend/research/zone_threshold.py` | Which zone threshold is honest? | `results/zone_threshold.csv` |
 | `backend/research/zone_threshold_blur.py` | Does the zone blur eat the lift? | `results/zone_threshold_blur.csv` |

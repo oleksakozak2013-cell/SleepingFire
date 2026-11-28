@@ -1,0 +1,74 @@
+{
+ "west": {
+  "fire": {
+   "before": 0.74,
+   "after": 0.742,
+   "gain_ci95": [
+    -0.0043,
+    0.006
+   ]
+  },
+  "holdover": {
+   "before": 0.703,
+   "after": 0.702,
+   "gain_ci95": [
+    -0.0054,
+    0.0025
+   ]
+  }
+ },
+ "canada": {
+  "fire": {
+   "before": 0.749,
+   "after": 0.745,
+   "gain_ci95": [
+    -0.0087,
+    -0.0011
+   ]
+  },
+  "holdover": {
+   "before": 0.706,
+   "after": 0.704,
+   "gain_ci95": [
+    -0.0085,
+    0.0036
+   ]
+  }
+ },
+ "canada_east": {
+  "fire": {
+   "before": 0.659,
+   "after": 0.649,
+   "gain_ci95": [
+    -0.021,
+    0.0003
+   ]
+  },
+  "holdover": {
+   "before": 0.674,
+   "after": 0.675,
+   "gain_ci95": [
+    -0.0387,
+    0.036
+   ]
+  }
+ },
+ "east_us": {
+  "fire": {
+   "before": 0.72,
+   "after": 0.727,
+   "gain_ci95": [
+    -0.0049,
+    0.0226
+   ]
+  },
+  "holdover": {
+   "before": 0.565,
+   "after": 0.567,
+   "gain_ci95": [
+    -0.016,
+    0.0145
+   ]
+  }
+ }
+}
