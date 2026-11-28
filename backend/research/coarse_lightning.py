@@ -20,7 +20,13 @@ Input:  data/<region>/flashes.csv, fires.csv, weather.csv, weather_extra.csv, te
 Output: results/regions/<region>/coarse_cells.csv, results/coarse_lightning.json
 Run:   python backend/research/coarse_lightning.py            (all; long -> background with a log)
        python backend/research/coarse_lightning.py --eval     (only the comparison, cells already built)
+       python backend/research/coarse_lightning.py --only space   (or time; СВІТ-16, builds one part)
+       python backend/research/coarse_lightning.py --parts    (СВІТ-16: compare both parts -> results/coarse_parts.json)
        python backend/research/coarse_lightning.py --selftest
+СВІТ-16 parts: which half of the coarsening hurts?
+  space = flash moved to its ~20 km square centre, real hour and energy kept;
+  time  = exact place and energy kept, only the UTC day known (strike = end of day, cautious).
+  Cells -> results/regions/<region>/coarse_<part>_cells.csv
 """
 import json, os, sys
 import numpy as np
@@ -67,25 +73,44 @@ def coarsen(fl, box):
                          "energy_fj": g.n.astype(float), "n": g.n})
 
 
-def match_coarse(sq, fi, box):
-    """For every fire: the latest coarse square-day near it (fire <= MATCH_KM from the square edge).
-    Strike time = end of that day, but never after discovery (cautious, like cells.match_fires).
-    Fire lat/lon are moved to the square centre, so cells() labels the right square."""
+def coarsen_space(fl, box):
+    """СВІТ-16 space only: every flash moved to its ~20 km square centre; time and energy kept."""
     dlat, dlon = steps(box)
-    half_y = dlat / 2 * KM_PER_DEG
-    t = sq.day.values
+    return pd.DataFrame({"time": fl.time, "day": fl.time.dt.floor("D"),
+                         "lat": (np.floor(fl.lat.values / dlat) + 0.5) * dlat,
+                         "lon": (np.floor(fl.lon.values / dlon) + 0.5) * dlon,
+                         "energy_fj": fl.energy_fj, "n": 1})
+
+
+def coarsen_time(fl):
+    """СВІТ-16 time only: exact place and energy kept, only the UTC day is known (time := noon)."""
+    day = fl.time.dt.floor("D")
+    return pd.DataFrame({"time": day + pd.Timedelta(hours=12), "day": day, "lat": fl.lat,
+                         "lon": fl.lon, "energy_fj": fl.energy_fj, "n": 1})
+
+
+def match_coarse(sq, fi, box, square=True, daily=True):
+    """For every fire: the latest coarse flash / square-day near it.
+    square: fire <= MATCH_KM from the ~20 km square edge (else from the point itself);
+    daily: strike = end of that day, never after discovery (cautious, like cells.match_fires),
+    else the real flash time. Fire lat/lon are moved to the matched point, so cells() labels it."""
+    dlat, dlon = steps(box)
+    half_y = dlat / 2 * KM_PER_DEG if square else 0.0
+    t = (sq.day if daily else sq.time).dt.tz_convert(None).values
+    la, lo = sq.lat.values, sq.lon.values
     res = []
     for _, f in fi.iterrows():
         found = np.datetime64(f.found.tz_convert(None))
-        win = (t <= found) & (t >= found - np.timedelta64(MAX_DELAY_DAYS, "D"))
+        win = (t <= found) & (t >= found - np.timedelta64(MAX_DELAY_DAYS, "D")) & \
+              (np.abs(la - f.lat) < 0.5) & (np.abs(lo - f.lon) < 0.8)
         c = sq[win]
-        half_x = dlon / 2 * KM_PER_DEG * np.cos(np.radians(f.lat))
+        half_x = dlon / 2 * KM_PER_DEG * np.cos(np.radians(f.lat)) if square else 0.0
         dx = np.maximum(np.abs(c.lon.values - f.lon) * KM_PER_DEG * np.cos(np.radians(f.lat)) - half_x, 0)
         dy = np.maximum(np.abs(c.lat.values - f.lat) * KM_PER_DEG - half_y, 0)
         near = c[np.hypot(dx, dy) <= MATCH_KM]
         if len(near):
-            last = near.loc[near.day.idxmax()]
-            strike = min(last.day + pd.Timedelta(days=1), f.found)
+            last = near.loc[(near.day if daily else near.time).idxmax()]
+            strike = min(last.day + pd.Timedelta(days=1), f.found) if daily else last.time
             res.append(dict(delay_h=(f.found - strike).total_seconds() / 3600, n_near=int(near.n.sum()),
                             strike=strike, s_lat=last.lat, s_lon=last.lon))
         else:
@@ -94,22 +119,29 @@ def match_coarse(sq, fi, box):
     out["kind"] = np.where(out.delay_h.isna(), "без удару поруч",
                            np.where(out.delay_h > HOLDOVER_HOURS, "спляча", "швидка"))
     out["lat"], out["lon"] = out.s_lat, out.s_lon
-    # cells() puts the label on the strike DAY of the square (strike may be clipped to discovery)
-    out["strike"] = out.strike.where(out.strike.isna(), out.strike - pd.Timedelta(seconds=1))
+    if daily:   # cells() puts the label on the strike DAY (strike may be clipped to discovery)
+        out["strike"] = out.strike.where(out.strike.isna(), out.strike - pd.Timedelta(seconds=1))
     return out
 
 
-def build_region(r):
-    """Coarse cells.csv for one region -> results/regions/<r>/coarse_cells.csv."""
+PARTS = ("space", "time")
+
+
+def cells_name(part=None):
+    return f"coarse_{part}_cells.csv" if part else "coarse_cells.csv"
+
+
+def build_region(r, part=None):
+    """Coarse cells for one region -> results/regions/<r>/coarse[_<part>]_cells.csv."""
     box = REGION_BOXES[r][0]
     cells_step.BBOX, cells_step.DATA = box, str(paths.data_dir(r))   # cells() reads these globals
     fl, fi, we = cells_step.load()
-    sq = coarsen(fl, box)
+    sq = coarsen_space(fl, box) if part == "space" else coarsen_time(fl) if part == "time" else coarsen(fl, box)
     del fl
-    fires = match_coarse(sq, fi, box)
+    fires = match_coarse(sq, fi, box, square=part != "time", daily=part != "space")
     df = cells_step.cells(sq.drop(columns=["day"]), fires, we)
-    df.to_csv(paths.results_dir(r) / "coarse_cells.csv", index=False)
-    print(r, "coarse cells", len(df), "fire", int(df.fire.sum()), "holdover", int(df.holdover.sum()),
+    df.to_csv(paths.results_dir(r) / cells_name(part), index=False)
+    print(r, part or "coarse", "cells", len(df), "fire", int(df.fire.sum()), "holdover", int(df.holdover.sum()),
           "| fires matched", int(fires.delay_h.notna().sum()), "of", len(fires), flush=True)
 
 
@@ -174,6 +206,19 @@ def evaluate():
     print(json.dumps(out["verdict"], ensure_ascii=False), "| записано results/coarse_lightning.json")
 
 
+def evaluate_parts():
+    """СВІТ-16: full vs space-only vs time-only -> results/coarse_parts.json."""
+    full = load_set("cells.csv")
+    out = {"square_km": SQUARE_KM, "n_boot": N_BOOT,
+           "parts": {"space": "~20 km square centre, real hour and energy kept",
+                     "time": "exact place and energy, only the UTC day (strike = end of day)"}}
+    for part in PARTS:
+        rows = compare(full, load_set(cells_name(part)))
+        out[part] = {"regions": rows, "verdict": verdict(rows)}
+    json.dump(out, open(paths.RESULTS / "coarse_parts.json", "w"), indent=1, ensure_ascii=False)
+    print({p: out[p]["verdict"]["regions_ok"] for p in PARTS}, "| записано results/coarse_parts.json")
+
+
 def selftest():
     box = (-125.0, 31.0, -102.0, 49.5)
     t = pd.to_datetime(["2024-07-10 03:00", "2024-07-10 20:00", "2024-07-11 05:00"], utc=True)
@@ -190,10 +235,25 @@ def selftest():
     assert m.delay_h[1] == 0 and m.kind[1] == "швидка"             # clipped to discovery
     assert m.kind[2] == "без удару поруч"                          # 160 km away
     assert m.strike[0].floor("D") == pd.Timestamp("2024-07-11", tz="UTC")
+    fl["energy_fj"] = [1.0, 2.0, 3.0]
+    sp = coarsen_space(fl, box)                                   # one square, real hours kept
+    assert sp.lat.nunique() == 1 and (sp.time == fl.time).all() and sp.energy_fj.sum() == 6
+    ms = match_coarse(sp, fi, box, square=True, daily=False)
+    assert abs(ms.delay_h[1] - 1) < 1e-6 and ms.kind[1] == "швидка"  # 05:00 strike -> 06:00 fire
+    mt = match_coarse(coarsen_time(fl), fi, box, square=False, daily=True)
+    assert abs(mt.delay_h[0] - (2 * 24 + 12)) < 1e-6 and mt.kind[2] == "без удару поруч"
     print("selftest OK")
 
 
 def main():
+    if "--only" in sys.argv:
+        part = sys.argv[sys.argv.index("--only") + 1]
+        assert part in PARTS, part
+        for r in REGIONS:
+            build_region(r, part)
+        return
+    if "--parts" in sys.argv:
+        return evaluate_parts()
     if "--eval" not in sys.argv:
         for r in REGIONS:
             build_region(r)

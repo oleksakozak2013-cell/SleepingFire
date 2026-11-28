@@ -116,7 +116,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/world_coverage.py` | How much of the world's land do we cover (lightning seen / trained and checked / no check)? | `results/world_coverage.json` — 22% of land has GLM lightning, 8% is checked |
 | `backend/research/forest_grid.py` | Where are the forests of the world? Copernicus LC100 2019 map made coarse to 0.5° | `data/common/forest_05.npz` — forest share per cell |
 | `backend/research/prof_steps.py` | Where does loading + training time go? | printed in the console |
-| `backend/research/coarse_lightning.py` | СВІТ-15: does the model survive EPSCoR-like lightning (~20 km x 1 day, counts only)? Leave-one-region-out full vs coarse with bootstrap | `results/coarse_lightning.json` (+ `results/regions/<region>/coarse_cells.csv`) |
+| `backend/research/coarse_lightning.py` | СВІТ-15: does the model survive EPSCoR-like lightning (~20 km x 1 day, counts only)? Leave-one-region-out full vs coarse with bootstrap. СВІТ-16 `--only space|time` / `--parts`: which half (20 km place or day-only time) hurts | `results/coarse_lightning.json`, `results/coarse_parts.json` (+ `results/regions/<region>/coarse[_space\|_time]_cells.csv`) |
 
 What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of `docs/PILOT.md`.
 
