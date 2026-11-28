@@ -56,20 +56,27 @@ def label(flashes, spots):
             for dy in (-1, 0, 1):
                 for t, la, lo in by_cell.get((r.cx + dx, r.cy + dy), ()):
                     if km(r.lat, r.lon, la, lo) <= MATCH_KM:
-                        near.append(t)
+                        near.append((t, la, lo))
         if not near:
             continue
         lo_t, hi_t = r.hour - timedelta(days=CLEAN_BEFORE_D), r.hour
-        if any(lo_t <= t < hi_t for t in near):
+        if any(lo_t <= t < hi_t for t, _, _ in near):
             continue   # something already burned here before the strike
-        after = [t for t in near if r.hour + timedelta(hours=AFTER_MIN_H) <= t <= r.hour + timedelta(days=AFTER_MAX_D)]
+        after = [p for p in near if r.hour + timedelta(hours=AFTER_MIN_H) <= p[0] <= r.hour + timedelta(days=AFTER_MAX_D)]
         if not after:
             continue
-        first = min(after)
+        first, la, lo = min(after, key=lambda p: p[0])
         key = (r.cx, r.cy)
         if key not in out:   # earliest strike that explains the fire
-            out[key] = (r.cx, r.cy, r.hour, first, (first - r.hour).total_seconds() / 3600)
-    return pd.DataFrame(list(out.values()), columns=["cx", "cy", "strike", "first_spot", "delay_h"])
+            out[key] = (r.cx, r.cy, r.hour, first, (first - r.hour).total_seconds() / 3600, la, lo)
+    return pd.DataFrame(list(out.values()),
+                        columns=["cx", "cy", "strike", "first_spot", "delay_h", "lat", "lon"])
+
+
+def as_fires(got):
+    """Labels in fires.csv columns, so cells.py (step 4) can use them like a fire database."""
+    return pd.DataFrame({"name": "hotspot", "state": "", "lat": got["lat"], "lon": got["lon"],
+                         "found": got["first_spot"], "acres": 0.0})
 
 
 def download(cfg, key, path):
@@ -129,15 +136,21 @@ def main():
         print("region", cfg.REGION_NAME, "has a cause database; FIRMS labels are for checking only")
     path = os.path.join(cfg.DATA, "firms_archive.csv")
     if not os.path.exists(path):
-        if not os.path.exists(".firms_key"):
+        from sleeping_fire.sources import fires_inpe
+        if os.path.exists(".firms_key"):
+            download(cfg, open(".firms_key").read().strip(), path)
+        elif fires_inpe.covers(cfg.BBOX):   # South America: open INPE hot spots, no key (СВІТ-14)
+            fires_inpe.download(cfg, path)
+        else:
             print("no .firms_key: ask Oleksa for a free FIRMS MAP_KEY (firms.modaps.eosdis.nasa.gov/api/map_key)")
             return
-        download(cfg, open(".firms_key").read().strip(), path)
     fl = pd.read_csv(os.path.join(cfg.DATA, "flashes.csv"), usecols=["time", "lat", "lon"])
     fl["time"] = pd.to_datetime(fl["time"], utc=True)
     got = label(fl, read_spots(path))
     out = os.path.join(cfg.DATA, "fires_firms.csv")
     got.to_csv(out, index=False)
+    if cfg.FIRES == "firms":   # no fire database here: the labels ARE the fires
+        as_fires(got).to_csv(os.path.join(cfg.DATA, "fires.csv"), index=False)
     print(f"{len(got)} cells, sleeping (>24 h) {int((got['delay_h'] > 24).sum())} -> {out}")
 
 

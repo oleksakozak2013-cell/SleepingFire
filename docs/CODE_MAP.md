@@ -24,6 +24,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 2 | `backend/sleeping_fire/sources/fires_usa.py` | Downloads USA wildfires whose cause is lightning (WFIGS), with start time. |
 | 2b | `backend/sleeping_fire/sources/fires_canada.py` | Same for Canada (CNFDB). |
 | 2c | `backend/sleeping_fire/sources/fires_satellite.py` | Fire labels from satellite hot spots (FIRMS) where no fire database exists. |
+| 2d | `backend/sleeping_fire/sources/fires_inpe.py` | Open South America hot spots (INPE Queimadas, VIIRS, no key) in FIRMS columns, for Cerrado and Patagonia labels. |
 | 3 | `backend/sleeping_fire/sources/weather.py` | Weather and soil dryness for every strike cell (Open-Meteo). |
 | 3b | `backend/sleeping_fire/sources/weather_history.py` | Longer weather history before the strike (how dry the weeks were). |
 | 3c | `backend/sleeping_fire/sources/terrain.py` | Height and slope of every cell. |

@@ -17,6 +17,7 @@ STEPS = {  # step name: (module, what it does)
     "lightning-meteosat": ("sources.lightning_meteosat", "lightning from Meteosat LI (Europe, Africa; needs .eumetsat_key)"),
     "fires-usa":         ("sources.fires_usa", "USA fires caused by lightning (WFIGS)"),
     "fires-canada":      ("sources.fires_canada", "Canada fires caused by lightning (NFDB)"),
+    "fires-inpe":        ("sources.fires_inpe", "open South America hot spots (INPE, no key) for satellite labels"),
     "fires-satellite":   ("sources.fires_satellite", "fire labels from satellite hot spots where no fire database exists"),
     "weather":           ("sources.weather", "hourly weather and soil moisture at every strike (Open-Meteo)"),
     "weather-history":   ("sources.weather_history", "dry days before the storm, wind after it"),
