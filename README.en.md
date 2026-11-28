@@ -256,7 +256,7 @@ but its exact percentages are not reliable.
 - **How much of the world is covered** (`python backend/research/world_coverage.py` → `results/world_coverage.json`, 27 Nov 2026):
   GLM lightning covers 22% of Earth's land (24% without Antarctica); the model is trained and checked
   leave-one-region-out on 8% of land (12.1 million km²: the US and Canada up to ~56°N); another 14%
-  has lightning but no check. Forests are not counted separately yet.
+  has lightning but no check. Forests (Copernicus LC100 2019, coarsened to 0.5°: `backend/research/forest_grid.py`): Earth has 36.3 million km² of closed forest (FAO 2020: 40.6), 49.5 with open forest (LC100 open forest also takes in wooded savanna). Lightning is seen over 35% of closed forests (32% of all), trained and checked on 11% (11%), no check on 24% (21%).
 - "Found" time ≠ ignition time: a fire may have been noticed late. So the delay is an
   upper bound for ignition time and a lower bound for smouldering time after the last strike.
 - GLM sees in-cloud and cloud-to-ground flashes together; some flashes never touched the ground.

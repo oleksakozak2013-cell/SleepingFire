@@ -46,6 +46,21 @@
   "no_check": {
    "of_forests": 0.2128,
    "mkm2": 10.53
+  },
+  "closed": {
+   "world_mkm2": 36.3,
+   "lightning_seen": {
+    "of_forests": 0.3478,
+    "mkm2": 12.64
+   },
+   "trained_checked": {
+    "of_forests": 0.1087,
+    "mkm2": 3.95
+   },
+   "no_check": {
+    "of_forests": 0.2391,
+    "mkm2": 8.69
+   }
   }
  },
  "note": "GLM only (Meteosat LI not counted, no key); forests: Copernicus LC100 2019, classes 111-126"

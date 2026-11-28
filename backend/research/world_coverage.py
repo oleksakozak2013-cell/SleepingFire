@@ -88,15 +88,23 @@ def forest_shares(w, km2, seen, checked, nocheck):
     f_path = paths.COMMON / "forest_05.npz"
     if not f_path.exists():
         return None
-    fw = np.load(f_path)["forest"].ravel() * w   # same 360 x 720 grid, lat from 90S, lon from 180W
-    total = fw.sum()
+    data = np.load(f_path)
 
-    def part(mask):
-        return {"of_forests": round(float(fw[mask].sum() / total), 4),
-                "mkm2": round(float(fw[mask].sum() * km2 / 1e6), 2)}
+    def layer(key):
+        fw = data[key].ravel() * w   # same 360 x 720 grid, lat from 90S, lon from 180W
+        total = fw.sum()
 
-    return {"world_mkm2": round(float(total * km2 / 1e6), 1),
-            "lightning_seen": part(seen), "trained_checked": part(checked), "no_check": part(nocheck)}
+        def part(mask):
+            return {"of_forests": round(float(fw[mask].sum() / total), 4),
+                    "mkm2": round(float(fw[mask].sum() * km2 / 1e6), 2)}
+
+        return {"world_mkm2": round(float(total * km2 / 1e6), 1),
+                "lightning_seen": part(seen), "trained_checked": part(checked), "no_check": part(nocheck)}
+
+    out = layer("forest")   # all LC100 forest (closed + open, classes 111-126)
+    if "closed" in data.files:
+        out["closed"] = layer("closed")   # closed forest only (>70 % trees), close to FAO's 40.6
+    return out
 
 
 def main():
