@@ -20,12 +20,14 @@ Input:  data/<region>/flashes.csv, fires.csv, weather.csv, weather_extra.csv, te
 Output: results/regions/<region>/coarse_cells.csv, results/coarse_lightning.json
 Run:   python backend/research/coarse_lightning.py            (all; long -> background with a log)
        python backend/research/coarse_lightning.py --eval     (only the comparison, cells already built)
-       python backend/research/coarse_lightning.py --only space   (or time; СВІТ-16, builds one part)
-       python backend/research/coarse_lightning.py --parts    (СВІТ-16: compare both parts -> results/coarse_parts.json)
+       python backend/research/coarse_lightning.py --only space   (or time / energy; builds one part)
+       python backend/research/coarse_lightning.py --parts [energy]  (compare parts -> results/coarse_parts.json;
+                                                                 with a name only that part, merged into the file)
        python backend/research/coarse_lightning.py --selftest
 СВІТ-16 parts: which half of the coarsening hurts?
   space = flash moved to its ~20 km square centre, real hour and energy kept;
   time  = exact place and energy kept, only the UTC day known (strike = end of day, cautious).
+  energy (СВІТ-18) = exact place and hour kept, energy := count (=1 per flash, EPSCoR has no current).
   Cells -> results/regions/<region>/coarse_<part>_cells.csv
 """
 import json, os, sys
@@ -89,6 +91,18 @@ def coarsen_time(fl):
                          "lon": fl.lon, "energy_fj": fl.energy_fj, "n": 1})
 
 
+def coarsen_energy(fl):
+    """СВІТ-18 energy only: exact place and hour kept, energy := count (1 per flash, like EPSCoR)."""
+    return pd.DataFrame({"time": fl.time, "day": fl.time.dt.floor("D"), "lat": fl.lat, "lon": fl.lon,
+                         "energy_fj": 1.0, "n": 1})
+
+
+COARSEN = {"space": lambda fl, box: coarsen_space(fl, box), "time": lambda fl, box: coarsen_time(fl),
+           "energy": lambda fl, box: coarsen_energy(fl), None: coarsen}
+SQUARE = {"space": True, "time": False, "energy": False, None: True}   # match to the ~20 km square edge?
+DAILY = {"space": False, "time": True, "energy": False, None: True}    # only the UTC day known?
+
+
 def match_coarse(sq, fi, box, square=True, daily=True):
     """For every fire: the latest coarse flash / square-day near it.
     square: fire <= MATCH_KM from the ~20 km square edge (else from the point itself);
@@ -124,7 +138,10 @@ def match_coarse(sq, fi, box, square=True, daily=True):
     return out
 
 
-PARTS = ("space", "time")
+PARTS = ("space", "time", "energy")
+PART_TEXT = {"space": "~20 km square centre, real hour and energy kept",
+             "time": "exact place and energy, only the UTC day (strike = end of day)",
+             "energy": "exact place and hour, energy := count (no current, like EPSCoR)"}
 
 
 def cells_name(part=None):
@@ -136,9 +153,9 @@ def build_region(r, part=None):
     box = REGION_BOXES[r][0]
     cells_step.BBOX, cells_step.DATA = box, str(paths.data_dir(r))   # cells() reads these globals
     fl, fi, we = cells_step.load()
-    sq = coarsen_space(fl, box) if part == "space" else coarsen_time(fl) if part == "time" else coarsen(fl, box)
+    sq = COARSEN[part](fl, box)
     del fl
-    fires = match_coarse(sq, fi, box, square=part != "time", daily=part != "space")
+    fires = match_coarse(sq, fi, box, square=SQUARE[part], daily=DAILY[part])
     df = cells_step.cells(sq.drop(columns=["day"]), fires, we)
     df.to_csv(paths.results_dir(r) / cells_name(part), index=False)
     print(r, part or "coarse", "cells", len(df), "fire", int(df.fire.sum()), "holdover", int(df.holdover.sum()),
@@ -206,17 +223,18 @@ def evaluate():
     print(json.dumps(out["verdict"], ensure_ascii=False), "| записано results/coarse_lightning.json")
 
 
-def evaluate_parts():
-    """СВІТ-16: full vs space-only vs time-only -> results/coarse_parts.json."""
-    full = load_set("cells.csv")
-    out = {"square_km": SQUARE_KM, "n_boot": N_BOOT,
-           "parts": {"space": "~20 km square centre, real hour and energy kept",
-                     "time": "exact place and energy, only the UTC day (strike = end of day)"}}
-    for part in PARTS:
+def evaluate_parts(only=None):
+    """СВІТ-16/18: full vs each part -> results/coarse_parts.json (only=<part>: just that one, merged in)."""
+    full, f = load_set("cells.csv"), paths.RESULTS / "coarse_parts.json"
+    out = json.load(open(f, encoding="utf-8")) if only and f.exists() else {}
+    out.update({"square_km": SQUARE_KM, "n_boot": N_BOOT})
+    out.setdefault("parts", {})
+    for part in [only] if only else PARTS:
         rows = compare(full, load_set(cells_name(part)))
+        out["parts"][part] = PART_TEXT[part]
         out[part] = {"regions": rows, "verdict": verdict(rows)}
-    json.dump(out, open(paths.RESULTS / "coarse_parts.json", "w"), indent=1, ensure_ascii=False)
-    print({p: out[p]["verdict"]["regions_ok"] for p in PARTS}, "| записано results/coarse_parts.json")
+    json.dump(out, open(f, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print({p: out[p]["verdict"]["regions_ok"] for p in PARTS if p in out}, "| записано results/coarse_parts.json")
 
 
 def selftest():
@@ -242,6 +260,8 @@ def selftest():
     assert abs(ms.delay_h[1] - 1) < 1e-6 and ms.kind[1] == "швидка"  # 05:00 strike -> 06:00 fire
     mt = match_coarse(coarsen_time(fl), fi, box, square=False, daily=True)
     assert abs(mt.delay_h[0] - (2 * 24 + 12)) < 1e-6 and mt.kind[2] == "без удару поруч"
+    en = coarsen_energy(fl)                                       # place and hour exact, energy = count
+    assert (en.time == fl.time).all() and (en.lat == fl.lat).all() and (en.energy_fj == 1).all()
     print("selftest OK")
 
 
@@ -253,7 +273,8 @@ def main():
             build_region(r, part)
         return
     if "--parts" in sys.argv:
-        return evaluate_parts()
+        rest = sys.argv[sys.argv.index("--parts") + 1:]
+        return evaluate_parts(rest[0] if rest and rest[0] in PARTS else None)
     if "--eval" not in sys.argv:
         for r in REGIONS:
             build_region(r)
