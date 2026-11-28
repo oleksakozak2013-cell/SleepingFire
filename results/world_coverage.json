@@ -33,6 +33,20 @@
   "of_land_no_antarctica": 0.1531,
   "mkm2": 20.59
  },
- "forests": null,
- "note": "GLM only (Meteosat LI not counted, no key); no forest map yet"
+ "forests": {
+  "world_mkm2": 49.5,
+  "lightning_seen": {
+   "of_forests": 0.3249,
+   "mkm2": 16.08
+  },
+  "trained_checked": {
+   "of_forests": 0.1122,
+   "mkm2": 5.55
+  },
+  "no_check": {
+   "of_forests": 0.2128,
+   "mkm2": 10.53
+  }
+ },
+ "note": "GLM only (Meteosat LI not counted, no key); forests: Copernicus LC100 2019, classes 111-126"
 }
