@@ -1,5 +1,11 @@
 # Downloaded data and caches (big, everyone downloads their own)
-/data/
+/data/*
+# ...except small files the offline checks need in a fresh clone (README "Check it yourself"):
+# Natural Earth borders (public domain) and each region's dry-days weather (Open-Meteo, CC BY 4.0), ~22 MB
+!/data/*/
+/data/*/*
+!/data/common/ne_50m_*.geojson
+!/data/*/weather_extra.csv
 /cache/
 /dl/
 # Logs and flags of long background jobs

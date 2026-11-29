@@ -12,17 +12,27 @@ These are called *holdover fires*: lightning ignites a root, peat or thick litte
 fire smoulders unseen, and when heat and dry air arrive it breaks out. By then the
 firefighters have left, because the storm was several days ago.
 
-## Check it in 1 minute (for judges)
+## Check it yourself in 5 minutes (for judges)
+
+From the project root, three commands:
 
 ```
 pip install -r requirements.txt
 python backend/tests/check_all.py
+python -m sleeping_fire predict --at 2024-07-17T06
 ```
+
+1. `pip install` installs the libraries (pandas, scikit-learn…) and the `sleeping_fire` package.
+2. `check_all.py` runs 18 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"18 of 18 OK"**.
+3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
+   Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
+   6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
+   then a list of the most dangerous cells (the top one near 42.7° N, 123.8° W, fire chance ~16 %).
 
 Then open `frontend/dist/map.html` in a browser (double-click the file; it is the same map
 as the website, with the storm days of July 2024).
 
-`check_all.py` runs 17 checks, one line each (about 15 seconds in total, no network, no API keys).
+`check_all.py` runs 18 checks, one line each (about 15 seconds in total, no network, no API keys).
 All checks live in `backend/tests/`:
 
 | # | Check | What it proves | Time |
