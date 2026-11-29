@@ -37,4 +37,4 @@ html[lang="uk"] .sfv.v-en{display:none}html:not([lang="uk"]) .sfv.v-uk{display:n
  .hud-live:before,.an-bolt,.an-hit,.an-ember,.an-fire{animation:none}.an-bolt,.an-ember{opacity:1}.an-fire{transform:none;opacity:1}}
 
 /* Phone: readable text >= 14px (SVIT-23) */
-@media (max-width:640px){.kicker,.hud-live,.ctr span,.anim li{font-size:14px}}
+@media (max-width:640px){.kicker,.hud-live,.ctr span,.anim li{font-size:14px}.anim{grid-template-columns:1fr}.anim svg{max-width:150px;margin:0 auto 6px}}

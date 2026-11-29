@@ -1,0 +1,160 @@
+"""Phone test: every website page fits a 375 px phone screen, with readable text.
+
+Input:  frontend/dist/*.html (built by `python -m sleeping_fire site`), Google Chrome
+Output: "OK ..." per page, or one line per problem; exit code 1 on a problem.
+        Skipped (exit code 0, "SKIP ...") when Chrome is not installed.
+Run:    python backend/tests/test_phone_layout.py
+
+How: headless Chrome opens a small wrapper page with an <iframe> 375 px wide (an iPhone
+SE / mini screen) around each page, waits for the page's scripts, then measures inside
+the iframe and writes the result into the wrapper, which Chrome prints (--dump-dom).
+Checks for each page:
+  1) the page is not wider than the screen (no sideways scrolling);
+  2) no visible element sticks out past the right edge (elements inside a box that
+     scrolls or clips sideways on purpose, like a wide table, are allowed);
+  3) no visible text smaller than 14 px (MIN_PX).
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from sleeping_fire import paths
+
+if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without env vars
+    sys.stdout.reconfigure(encoding="utf-8")
+
+WIDTH = 375
+MIN_PX = 14
+PAGES = ["index.html", "map.html", "about.html", "settings.html"]
+CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                 r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                 "/usr/bin/google-chrome", "/usr/bin/chromium",
+                 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+
+# Runs in the wrapper page: measures the page inside the iframe after it has settled.
+PROBE_JS = """
+const W = %d, MIN = %d;
+function clipsSideways(el) {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowX;
+    if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') return true;
+  }
+  return false;
+}
+function shown(el, s) {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0;
+}
+function name(el) {
+  return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
+         (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
+}
+function measure(doc) {
+  const over = [], tiny = [];
+  for (const el of doc.body.querySelectorAll('*')) {
+    const s = getComputedStyle(el);
+    if (!shown(el, s)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.right > W + 1 && !clipsSideways(el)) over.push(name(el) + ' right=' + Math.round(r.right));
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    // SVG text is sized in picture units: multiply by the picture's on-screen scale.
+    const svg = el.closest('svg'), m = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
+    const px = parseFloat(s.fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
+    if (own && px < MIN - 0.5)
+      tiny.push(name(el) + ' ' + px.toFixed(1) + 'px "' + el.textContent.trim().slice(0, 30) + '"');
+  }
+  return {docW: doc.documentElement.scrollWidth, over: over.slice(0, 8), tiny: tiny.slice(0, 8),
+          tinyCount: tiny.length};
+}
+const frame = document.getElementById('f');
+frame.addEventListener('load', () => setTimeout(() => {
+  let out;
+  try { out = measure(frame.contentDocument); } catch (e) { out = {error: String(e)}; }
+  document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END';
+}, 3000));
+""" % (WIDTH, MIN_PX)
+
+
+def find_chrome():
+    """Path to Chrome, or None when it is not installed."""
+    for place in CHROME_PLACES:
+        if os.path.exists(place):
+            return place
+    return shutil.which("chrome") or shutil.which("google-chrome")
+
+
+def wrapper_html(page_path):
+    """The wrapper page: a 375 px iframe around the page and the probe script."""
+    url = page_path.resolve().as_uri()
+    return (f'<!doctype html><html><body style="margin:0">'
+            f'<iframe id="f" src="{url}" style="width:{WIDTH}px;height:812px;border:0"></iframe>'
+            f'<pre id="out"></pre><script>{PROBE_JS}</script></body></html>')
+
+
+def probe(chrome, page_path, tmp):
+    """Open one page in the 375 px iframe and return the measured dict."""
+    wrap = os.path.join(tmp, "wrap_" + page_path.stem + ".html")
+    with open(wrap, "w", encoding="utf-8") as f:
+        f.write(wrapper_html(page_path))
+    profile = tempfile.mkdtemp(prefix="sf_phone_", dir=tmp)
+    cmd = [chrome, "--headless=new", "--allow-file-access-from-files", "--disable-gpu",
+           "--use-angle=swiftshader", "--enable-unsafe-swiftshader", f"--user-data-dir={profile}",
+           "--window-size=800,1000", "--virtual-time-budget=15000", "--dump-dom",
+           "file:///" + wrap.replace("\\", "/")]
+    found, why = None, ""
+    for _ in range(2):  # the map's animation loop can rarely stall virtual time: try twice
+        try:
+            run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace", timeout=60)
+        except subprocess.TimeoutExpired:
+            why = "Chrome did not finish in 60 s"
+            continue
+        found = re.search(r"RESULT(.*?)END", run.stdout, re.S)
+        if found:
+            break
+        why = (run.stderr or "")[-300:]
+    if not found:
+        return {"error": "no result from Chrome: " + why}
+    return json.loads(found.group(1).replace("&quot;", '"').replace("&amp;", "&")
+                      .replace("&lt;", "<").replace("&gt;", ">"))
+
+
+def problems_of(page, res):
+    """Human lines for everything wrong on one page (empty list = fine)."""
+    if "error" in res:
+        return [f"{page}: {res['error']}"]
+    bad = []
+    if res["docW"] > WIDTH + 1:
+        bad.append(f"{page}: page is {res['docW']} px wide on a {WIDTH} px phone (sideways scroll)")
+    bad += [f"{page}: sticks out: {o}" for o in res["over"]]
+    if res["tinyCount"]:
+        bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
+    return bad
+
+
+def main():
+    chrome = find_chrome()
+    if not chrome:
+        print("SKIP test_phone_layout: Google Chrome not found")
+        return 0
+    bad = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for page in PAGES:
+            path = paths.SITE_OUT / page
+            if not path.exists():
+                bad.append(f"{page}: missing, run python -m sleeping_fire site")
+                continue
+            found = problems_of(page, probe(chrome, path, tmp))
+            bad += found
+            if not found:
+                print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px")
+    for line in bad:
+        print("FAIL", line)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

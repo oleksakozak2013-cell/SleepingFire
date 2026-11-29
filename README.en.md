@@ -43,9 +43,10 @@ All checks live in `backend/tests/`:
 | 14 | `test_code_map.py` | every file named in docs/CODE_MAP.md exists and every *.py in `backend/` is in CODE_MAP.md — a new file without its line fails | <1 s |
 | 15 | `test_docstrings.py` | every *.py in `backend/` has an English docstring with what it does, input, output and how to run it | <1 s |
 | 16 | `test_fig_langs.py` | every language picture on the About page has its en/uk pair, with the same numbers | ~2 s |
-| 17 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 17 | `test_phone_layout.py` | all 4 site pages fit a 375 px phone with no sideways scroll, text ≥ 14 px (skipped without Chrome) | ~10 s |
+| 18 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"17 of 17 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"18 of 18 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
