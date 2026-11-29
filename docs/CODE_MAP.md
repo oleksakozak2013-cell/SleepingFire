@@ -95,6 +95,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/figures/night_rh_fig.py` | Jury picture of the three night-humidity checks (en, uk) | `results/night_rh_en.png`, `results/night_rh_uk.png` |
 | `backend/figures/coarse_parts.py` | Jury picture: fire AUC with full vs coarse lightning parts (en, uk) | `results/coarse_parts_en.png`, `results/coarse_parts_uk.png`, `results/coarse_parts_fig.json` |
 | `backend/research/loro_check.py` | Leave-one-region-out: does the model work in a region it never saw? | `results/loro.json` — AUC fire/sleeping: west USA 0.701/0.665, Canada 0.762/0.710 |
+| `backend/research/loro_all.py` | Leave-one-region-out for all regions in one table, with fire counts and 95% bootstrap | `results/loro_all.json` — AUC fire 0.649–0.745, sleeping 0.567–0.719 |
 | `backend/research/time_split.py` | Does the model depend on which days it learned from? | `results/time_split.json` |
 | `backend/research/day_auc.py` | Is the model stable from day to day? | `results/day_auc.csv` |
 | `backend/research/coef_boot.py` | How stable are the model weights? | `results/coef_boot.csv` |

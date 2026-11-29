@@ -1,0 +1,179 @@
+{
+ "firms_weight": 0.5,
+ "min_auc": 0.6,
+ "n_boot": 500,
+ "regions": {
+  "west": {
+   "cells": 80472,
+   "fires": 875,
+   "sleeping": 280,
+   "fire": 0.742,
+   "fire_ci95": [
+    0.726,
+    0.759
+   ],
+   "holdover": 0.702,
+   "holdover_ci95": [
+    0.67,
+    0.731
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "canada": {
+   "cells": 18277,
+   "fires": 249,
+   "sleeping": 110,
+   "fire": 0.745,
+   "fire_ci95": [
+    0.716,
+    0.772
+   ],
+   "holdover": 0.704,
+   "holdover_ci95": [
+    0.655,
+    0.751
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "canada_east": {
+   "cells": 23907,
+   "fires": 22,
+   "sleeping": 19,
+   "fire": 0.649,
+   "fire_ci95": [
+    0.543,
+    0.746
+   ],
+   "holdover": 0.675,
+   "holdover_ci95": [
+    0.57,
+    0.78
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "east_us": {
+   "cells": 175698,
+   "fires": 9,
+   "sleeping": 3,
+   "fire": 0.727,
+   "fire_ci95": [
+    0.582,
+    0.842
+   ],
+   "holdover": 0.567,
+   "holdover_ci95": [
+    0.391,
+    0.673
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "west_aug": {
+   "cells": 73599,
+   "fires": 625,
+   "sleeping": 187,
+   "fire": 0.68,
+   "fire_ci95": [
+    0.658,
+    0.7
+   ],
+   "holdover": 0.69,
+   "holdover_ci95": [
+    0.65,
+    0.725
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "canada_2023": {
+   "cells": 31401,
+   "fires": 362,
+   "sleeping": 262,
+   "fire": 0.722,
+   "fire_ci95": [
+    0.701,
+    0.741
+   ],
+   "holdover": 0.719,
+   "holdover_ci95": [
+    0.695,
+    0.739
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "west_2021": {
+   "cells": 57509,
+   "fires": 688,
+   "sleeping": 374,
+   "fire": 0.683,
+   "fire_ci95": [
+    0.662,
+    0.701
+   ],
+   "holdover": 0.662,
+   "holdover_ci95": [
+    0.635,
+    0.689
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "west_2023": {
+   "cells": 63461,
+   "fires": 708,
+   "sleeping": 321,
+   "fire": 0.675,
+   "fire_ci95": [
+    0.658,
+    0.692
+   ],
+   "holdover": 0.623,
+   "holdover_ci95": [
+    0.594,
+    0.659
+   ],
+   "trusted": true,
+   "in_training": true
+  },
+  "cerrado": {
+   "cells": 38026,
+   "fires": 2514,
+   "sleeping": 2309,
+   "fire": 0.579,
+   "fire_ci95": [
+    0.567,
+    0.59
+   ],
+   "holdover": 0.559,
+   "holdover_ci95": [
+    0.547,
+    0.571
+   ],
+   "trusted": false,
+   "in_training": false,
+   "label": "firms"
+  },
+  "patagonia": {
+   "cells": 9177,
+   "fires": 39,
+   "sleeping": 32,
+   "fire": 0.576,
+   "fire_ci95": [
+    0.5,
+    0.653
+   ],
+   "holdover": 0.627,
+   "holdover_ci95": [
+    0.551,
+    0.715
+   ],
+   "trusted": false,
+   "in_training": false,
+   "label": "firms"
+  }
+ }
+}
