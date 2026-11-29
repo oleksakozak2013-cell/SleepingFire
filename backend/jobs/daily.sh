@@ -39,7 +39,7 @@ node autopilot/tools/ship.js site 2>&1 | tail -4
 # One region after another (the free Open-Meteo limit is shared), smallest first
 # (weather points: patagonia 1181, cerrado 3874, mexico_ca 9323, west_aug 5061).
 cd "$ROOT"
-REGIONS="patagonia cerrado mexico_ca west_aug canada_2023 west_2021 west_2023"
+REGIONS="patagonia cerrado mexico_ca west_aug canada_2023 west_2021 west_2023 canada_east_2023 east_us_2022"
 nohup bash backend/jobs/catch_up_weather.sh $REGIONS > logs/catch_up_weather.log 2>&1 &
 echo "докачку погоди ($REGIONS) запущено у фоні (logs/catch_up_weather.log)"
 echo ГОТОВО

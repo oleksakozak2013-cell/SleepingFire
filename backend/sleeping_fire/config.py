@@ -84,6 +84,14 @@ SEASONS = {
                   "2021-07-06", "2021-07-29", "https://noaa-goes17.s3.amazonaws.com"),
     "west_2023": ("west", datetime(2023, 7, 19, 18, tzinfo=timezone.utc), datetime(2023, 7, 30, 0, tzinfo=timezone.utc),
                   "2023-07-18", "2023-08-10"),
+    # СВІТ-24 (29.11): one more storm season for the two regions with the fewest fires (wide AUC
+    # intervals). Windows = the busiest 11 days of lightning fires in the cause databases:
+    # eastern Canada NFDB 01-11.06.2023 = 436 natural fires (Quebec record start; July 2024 had 179);
+    # eastern US WFIGS 04-14.08.2022 = 75 natural fires (July 2024 window had 7).
+    "canada_east_2023": ("canada_east", datetime(2023, 6, 1, 18, tzinfo=timezone.utc),
+                         datetime(2023, 6, 12, 0, tzinfo=timezone.utc), "2023-05-31", "2023-06-23"),
+    "east_us_2022": ("east_us", datetime(2022, 8, 4, 18, tzinfo=timezone.utc), datetime(2022, 8, 15, 0, tzinfo=timezone.utc),
+                     "2022-08-03", "2022-08-26"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
@@ -165,6 +173,6 @@ def in_canada(lon, lat):
 
 def keep_own_country(d, df):
     """Drop cells outside the country whose fire base the region uses (only canada_east needs it)."""
-    if d.endswith("canada_east"):
+    if "canada_east" in str(d):   # also its extra seasons (canada_east_2023)
         df = df[in_canada(df["lon"].values, df["lat"].values)]
     return df
