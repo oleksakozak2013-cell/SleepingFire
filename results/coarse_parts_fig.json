@@ -1,0 +1,168 @@
+{
+ "source": [
+  "C:\\Home\\Oleksa\\contra\\sleeping-fire\\results\\coarse_parts.json",
+  "C:\\Home\\Oleksa\\contra\\sleeping-fire\\results\\coarse_lightning.json"
+ ],
+ "rows": [
+  {
+   "region": "west",
+   "bar": "full",
+   "auc": 0.701,
+   "lo": null,
+   "hi": null,
+   "fires": 875
+  },
+  {
+   "region": "west",
+   "bar": "space",
+   "auc": 0.685,
+   "lo": 0.668,
+   "hi": 0.706,
+   "fires": 807
+  },
+  {
+   "region": "west",
+   "bar": "time",
+   "auc": 0.724,
+   "lo": 0.71,
+   "hi": 0.74,
+   "fires": 939
+  },
+  {
+   "region": "west",
+   "bar": "energy",
+   "auc": 0.687,
+   "lo": 0.669,
+   "hi": 0.702,
+   "fires": 915
+  },
+  {
+   "region": "west",
+   "bar": "all",
+   "auc": 0.663,
+   "lo": 0.644,
+   "hi": 0.678,
+   "fires": 832
+  },
+  {
+   "region": "canada",
+   "bar": "full",
+   "auc": 0.762,
+   "lo": null,
+   "hi": null,
+   "fires": 249
+  },
+  {
+   "region": "canada",
+   "bar": "space",
+   "auc": 0.743,
+   "lo": 0.71,
+   "hi": 0.772,
+   "fires": 265
+  },
+  {
+   "region": "canada",
+   "bar": "time",
+   "auc": 0.781,
+   "lo": 0.76,
+   "hi": 0.803,
+   "fires": 333
+  },
+  {
+   "region": "canada",
+   "bar": "energy",
+   "auc": 0.757,
+   "lo": 0.726,
+   "hi": 0.787,
+   "fires": 264
+  },
+  {
+   "region": "canada",
+   "bar": "all",
+   "auc": 0.757,
+   "lo": 0.735,
+   "hi": 0.78,
+   "fires": 319
+  },
+  {
+   "region": "canada_east",
+   "bar": "full",
+   "auc": 0.664,
+   "lo": null,
+   "hi": null,
+   "fires": 22
+  },
+  {
+   "region": "canada_east",
+   "bar": "space",
+   "auc": 0.695,
+   "lo": 0.599,
+   "hi": 0.794,
+   "fires": 23
+  },
+  {
+   "region": "canada_east",
+   "bar": "time",
+   "auc": 0.7,
+   "lo": 0.633,
+   "hi": 0.772,
+   "fires": 30
+  },
+  {
+   "region": "canada_east",
+   "bar": "energy",
+   "auc": 0.695,
+   "lo": 0.571,
+   "hi": 0.793,
+   "fires": 26
+  },
+  {
+   "region": "canada_east",
+   "bar": "all",
+   "auc": 0.714,
+   "lo": 0.635,
+   "hi": 0.798,
+   "fires": 29
+  },
+  {
+   "region": "east_us",
+   "bar": "full",
+   "auc": 0.709,
+   "lo": null,
+   "hi": null,
+   "fires": 9
+  },
+  {
+   "region": "east_us",
+   "bar": "space",
+   "auc": 0.745,
+   "lo": 0.534,
+   "hi": 0.907,
+   "fires": 9
+  },
+  {
+   "region": "east_us",
+   "bar": "time",
+   "auc": 0.686,
+   "lo": 0.525,
+   "hi": 0.824,
+   "fires": 9
+  },
+  {
+   "region": "east_us",
+   "bar": "energy",
+   "auc": 0.713,
+   "lo": 0.578,
+   "hi": 0.821,
+   "fires": 9
+  },
+  {
+   "region": "east_us",
+   "bar": "all",
+   "auc": 0.752,
+   "lo": 0.548,
+   "hi": 0.897,
+   "fires": 9
+  }
+ ]
+}
