@@ -60,6 +60,10 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  #legq{width:44px;height:44px;border:0;margin:-10px 0 -10px -10px;
   background:radial-gradient(circle,transparent 11px,var(--line) 11.5px 12.5px,transparent 13px)}
  #legx{min-width:44px;min-height:44px;margin:-12px -12px -12px 0}
+ /* Readable on a phone: legend, zone hint and small labels at least 14 px (SVIT-23). */
+ #leg .lh,#legs,#note,.bar span,#tp span,#sheet .sub,#sheet .sub.hint,.row .m,.acts a,.acts button,.pill{font-size:14px}
+ #ds button{font-size:14px;padding:6px 8px}
+ .bar span{overflow-wrap:anywhere}
 }
 .bar{display:flex;gap:4px;margin-top:5px}.bar span{flex:1;font-size:12px;padding-top:9px;position:relative;color:var(--mute)}
 .bar span:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:4px;background:var(--c)}
