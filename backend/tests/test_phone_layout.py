@@ -12,7 +12,10 @@ Checks for each page:
   1) the page is not wider than the screen (no sideways scrolling);
   2) no visible element sticks out past the right edge (elements inside a box that
      scrolls or clips sideways on purpose, like a wide table, are allowed);
-  3) no visible text smaller than 14 px (MIN_PX).
+  3) no visible text smaller than 14 px (MIN_PX);
+  4) map.html only: the probe opens the first risk zone (showZone) and measures the zone
+     card #sheet, which is hidden at load: its text >= 14 px and its buttons and action
+     links >= 44 px tall and wide (MIN_TAP), so a rule-order slip in map.css cannot hide.
 """
 import json
 import os
@@ -28,6 +31,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 
 WIDTH = 375
 MIN_PX = 14
+MIN_TAP = 44
 PAGES = ["index.html", "map.html", "about.html", "settings.html"]
 CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                  r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -36,7 +40,7 @@ CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 
 # Runs in the wrapper page: measures the page inside the iframe after it has settled.
 PROBE_JS = """
-const W = %d, MIN = %d;
+const W = %d, MIN = %d, TAP = %d;
 function clipsSideways(el) {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const o = getComputedStyle(p).overflowX;
@@ -52,9 +56,9 @@ function name(el) {
   return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
          (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
 }
-function measure(doc) {
+function measure(doc, root) {
   const over = [], tiny = [];
-  for (const el of doc.body.querySelectorAll('*')) {
+  for (const el of (root || doc.body).querySelectorAll('*')) {
     const s = getComputedStyle(el);
     if (!shown(el, s)) continue;
     const r = el.getBoundingClientRect();
@@ -69,13 +73,38 @@ function measure(doc) {
   return {docW: doc.documentElement.scrollWidth, over: over.slice(0, 8), tiny: tiny.slice(0, 8),
           tinyCount: tiny.length};
 }
+// Map page: open the first zone of any dataset and measure the zone card.
+function openZone(win) {
+  return win.eval(`(() => { for (const k of Object.keys(DATA)) {
+    const f = DATA[k].zones && DATA[k].zones.features;
+    if (f && f.length) { if (k !== cur) { cur = k; build(); } showZone(f[0]); return k; } }
+    return null; })()`);
+}
+function measureSheet(doc) {
+  const s = doc.getElementById('sheet');
+  if (!s || getComputedStyle(s).display === 'none') return {error: 'zone card #sheet did not open'};
+  const r = measure(doc, s), small = [];
+  for (const el of s.querySelectorAll('button, .acts a')) {
+    const b = el.getBoundingClientRect();
+    if (b.width && (b.height < TAP - 0.5 || b.width < TAP - 0.5))
+      small.push(name(el) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height));
+  }
+  return {tiny: r.tiny, tinyCount: r.tinyCount, small: small.slice(0, 8), smallCount: small.length};
+}
 const frame = document.getElementById('f');
+const done = out => { document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END'; };
 frame.addEventListener('load', () => setTimeout(() => {
   let out;
-  try { out = measure(frame.contentDocument); } catch (e) { out = {error: String(e)}; }
-  document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END';
+  try { out = measure(frame.contentDocument); } catch (e) { done({error: String(e)}); return; }
+  if (!window.OPEN_ZONE) { done(out); return; }
+  try {
+    const k = openZone(frame.contentWindow);
+    if (!k) { out.sheet = {error: 'no dataset has a zone to open'}; done(out); return; }
+    setTimeout(() => { try { out.sheet = measureSheet(frame.contentDocument); }
+                       catch (e) { out.sheet = {error: String(e)}; } done(out); }, 1500);
+  } catch (e) { out.sheet = {error: String(e)}; done(out); }
 }, 3000));
-""" % (WIDTH, MIN_PX)
+""" % (WIDTH, MIN_PX, MIN_TAP)
 
 
 def find_chrome():
@@ -89,9 +118,10 @@ def find_chrome():
 def wrapper_html(page_path):
     """The wrapper page: a 375 px iframe around the page and the probe script."""
     url = page_path.resolve().as_uri()
+    flag = "true" if page_path.name == "map.html" else "false"
     return (f'<!doctype html><html><body style="margin:0">'
             f'<iframe id="f" src="{url}" style="width:{WIDTH}px;height:812px;border:0"></iframe>'
-            f'<pre id="out"></pre><script>{PROBE_JS}</script></body></html>')
+            f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};{PROBE_JS}</script></body></html>')
 
 
 def probe(chrome, page_path, tmp):
@@ -132,6 +162,17 @@ def problems_of(page, res):
     bad += [f"{page}: sticks out: {o}" for o in res["over"]]
     if res["tinyCount"]:
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
+    card = res.get("sheet")
+    if card is not None:
+        if "error" in card:
+            bad.append(f"{page} zone card: {card['error']}")
+        else:
+            if card["tinyCount"]:
+                bad.append(f"{page} zone card: {card['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. "
+                           + "; ".join(card["tiny"]))
+            if card["smallCount"]:
+                bad.append(f"{page} zone card: {card['smallCount']} button(s) smaller than {MIN_TAP} px, e.g. "
+                           + "; ".join(card["small"]))
     return bad
 
 
@@ -150,7 +191,8 @@ def main():
             found = problems_of(page, probe(chrome, path, tmp))
             bad += found
             if not found:
-                print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px")
+                extra = f", zone card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
+                print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px{extra}")
     for line in bad:
         print("FAIL", line)
     return 1 if bad else 0
