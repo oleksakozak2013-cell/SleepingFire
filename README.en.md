@@ -251,6 +251,30 @@ AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,
 but its exact percentages are not reliable.
 
+## Can we use coarse lightning data?
+
+Alaska, Australia and Africa have no exact flashes — only tables of “strikes per
+~20 km square per day” (like EPSCoR). We coarsened our exact data part by part and
+measured the AUC on a region the model never saw (95% bootstrap, 200 resamples, in brackets).
+
+| What is kept | West US, fire | West US, holdover | West Canada, fire | West Canada, holdover |
+|---|---|---|---|---|
+| Full (exact place, hour, energy) | 0.701 | 0.665 | 0.762 | 0.710 |
+| Coarse place only (20 km square) | 0.685 (0.668–0.706) | 0.675 (0.637–0.709) | 0.743 (0.710–0.772) | 0.755 (0.709–0.807) |
+| Coarse time only (UTC day) | 0.724 (0.710–0.740) | 0.674 (0.636–0.705) | 0.781 (0.760–0.803) | 0.749 (0.671–0.808) |
+| Coarse energy only (count only) | 0.687 (0.669–0.702) | 0.655 (0.622–0.677) | 0.757 (0.726–0.787) | 0.720 (0.670–0.765) |
+| Everything coarse (like EPSCoR) | 0.663 (0.644–0.678) | 0.636 (0.602–0.680) | 0.757 (0.735–0.780) | 0.727 (0.651–0.798) |
+
+Source: `backend/research/coarse_lightning.py` → `results/coarse_parts.json` (one part
+at a time) and `results/coarse_lightning.json` (everything coarse); chart —
+`backend/figures/coarse_parts.py` → `results/coarse_parts_en.png`. East Canada and
+East US are computed too, but have only 9–29 fires — too noisy for the table.
+
+Coarse lightning tables (20 km × 1 day, counts only) keep the fire-risk AUC at
+0.66–0.76 on unseen regions, losing at most 0.04 versus exact flashes, so they are
+usable to extend the map to regions without exact data. Coarse data is weakest for
+holdover fires, so such regions are always labelled “coarse source” on the map.
+
 ## Honest limitations
 
 - **How much of the world is covered** (`python backend/research/world_coverage.py` → `results/world_coverage.json`, 27 Nov 2026):
