@@ -3,7 +3,8 @@
  "n_boot": 200,
  "parts": {
   "space": "~20 km square centre, real hour and energy kept",
-  "time": "exact place and energy, only the UTC day (strike = end of day)"
+  "time": "exact place and energy, only the UTC day (strike = end of day)",
+  "energy": "exact place and hour, energy := count (no current, like EPSCoR)"
  },
  "space": {
   "regions": {
@@ -241,6 +242,132 @@
      "drop_hi": 0.334,
      "cells_full": 175698,
      "cells_coarse": 175698,
+     "pos_full": 3,
+     "pos_coarse": 3
+    }
+   }
+  },
+  "verdict": {
+   "regions_ok": [
+    "west",
+    "canada",
+    "canada_east",
+    "east_us"
+   ],
+   "passed": true,
+   "rule": "fire AUC drop <= 0.03 and coarse AUC >= 0.6 in >= 3 of 4 regions"
+  }
+ },
+ "energy": {
+  "regions": {
+   "west": {
+    "fire": {
+     "auc_full": 0.701,
+     "auc_coarse": 0.687,
+     "coarse_lo": 0.669,
+     "coarse_hi": 0.702,
+     "drop": 0.014,
+     "drop_lo": -0.009,
+     "drop_hi": 0.038,
+     "cells_full": 80472,
+     "cells_coarse": 80472,
+     "pos_full": 875,
+     "pos_coarse": 915
+    },
+    "holdover": {
+     "auc_full": 0.665,
+     "auc_coarse": 0.655,
+     "coarse_lo": 0.622,
+     "coarse_hi": 0.677,
+     "drop": 0.011,
+     "drop_lo": -0.026,
+     "drop_hi": 0.057,
+     "cells_full": 80472,
+     "cells_coarse": 80472,
+     "pos_full": 280,
+     "pos_coarse": 296
+    }
+   },
+   "canada": {
+    "fire": {
+     "auc_full": 0.762,
+     "auc_coarse": 0.757,
+     "coarse_lo": 0.726,
+     "coarse_hi": 0.787,
+     "drop": 0.005,
+     "drop_lo": -0.036,
+     "drop_hi": 0.051,
+     "cells_full": 18277,
+     "cells_coarse": 18278,
+     "pos_full": 249,
+     "pos_coarse": 264
+    },
+    "holdover": {
+     "auc_full": 0.71,
+     "auc_coarse": 0.72,
+     "coarse_lo": 0.67,
+     "coarse_hi": 0.765,
+     "drop": -0.009,
+     "drop_lo": -0.08,
+     "drop_hi": 0.059,
+     "cells_full": 18277,
+     "cells_coarse": 18278,
+     "pos_full": 110,
+     "pos_coarse": 118
+    }
+   },
+   "canada_east": {
+    "fire": {
+     "auc_full": 0.664,
+     "auc_coarse": 0.695,
+     "coarse_lo": 0.571,
+     "coarse_hi": 0.793,
+     "drop": -0.031,
+     "drop_lo": -0.175,
+     "drop_hi": 0.15,
+     "cells_full": 23907,
+     "cells_coarse": 23908,
+     "pos_full": 22,
+     "pos_coarse": 26
+    },
+    "holdover": {
+     "auc_full": 0.643,
+     "auc_coarse": 0.687,
+     "coarse_lo": 0.568,
+     "coarse_hi": 0.795,
+     "drop": -0.044,
+     "drop_lo": -0.208,
+     "drop_hi": 0.116,
+     "cells_full": 23907,
+     "cells_coarse": 23908,
+     "pos_full": 19,
+     "pos_coarse": 23
+    }
+   },
+   "east_us": {
+    "fire": {
+     "auc_full": 0.709,
+     "auc_coarse": 0.713,
+     "coarse_lo": 0.578,
+     "coarse_hi": 0.821,
+     "drop": -0.004,
+     "drop_lo": -0.151,
+     "drop_hi": 0.165,
+     "cells_full": 175698,
+     "cells_coarse": 175704,
+     "pos_full": 9,
+     "pos_coarse": 9
+    },
+    "holdover": {
+     "auc_full": 0.695,
+     "auc_coarse": 0.652,
+     "coarse_lo": 0.573,
+     "coarse_hi": 0.804,
+     "drop": 0.043,
+     "drop_lo": -0.228,
+     "drop_hi": 0.273,
+     "cells_full": 175698,
+     "cells_coarse": 175704,
      "pos_full": 3,
      "pos_coarse": 3
     }
