@@ -10,6 +10,35 @@ English docstring: what it does, what goes in, what comes out, how to run it.
 Where each file and folder lives is written once, in `backend/sleeping_fire/paths.py`.
 Check that everything works: `python backend/tests/check_all.py`.
 
+## 0. Steps — what a person sees after each one
+
+Every step from `backend/sleeping_fire/__main__.py`, with what appears on screen or on disk
+(`backend/tests/test_code_map.py` fails if a step has no line here).
+
+| Command | What you see |
+|---|---|
+| `python -m sleeping_fire lightning` | A file of lightning strikes appears in `data/<region>/`; the console prints how many flashes per day. |
+| `python -m sleeping_fire lightning-meteosat` | Same file for Europe/Africa; without `.eumetsat_key` it says the key is missing and stops. |
+| `python -m sleeping_fire fires-usa` | A table of US lightning fires (place, start time) in `data/<region>/`; the console prints the count. |
+| `python -m sleeping_fire fires-canada` | The same table for Canadian lightning fires. |
+| `python -m sleeping_fire fires-inpe` | A table of South American satellite hot spots in `data/<region>/`. |
+| `python -m sleeping_fire fires-satellite` | Fire labels made from hot spots, for regions with no fire database. |
+| `python -m sleeping_fire weather` | Weather and soil moisture next to every strike cell; progress lines in the console (slow, free API limit). |
+| `python -m sleeping_fire weather-history` | How many dry days came before the storm and how windy it was after, per cell. |
+| `python -m sleeping_fire terrain` | Height and slope of every cell in `data/<region>/`. |
+| `python -m sleeping_fire cells` | `results/regions/<region>/cells.csv`: one row per struck cell — did it burn, and how many days later. |
+| `python -m sleeping_fire train` | `backend/trained/model.json`, plus a printed table of the model's weights (which feature raises the risk). |
+| `python -m sleeping_fire calibrate` | `results/calibration.json`; the console prints AUC with its 95 % range for "any fire" and "sleeping fire". |
+| `python -m sleeping_fire base-rate` | `backend/trained/own_base.json`: how often a struck cell burns in each region. |
+| `python -m sleeping_fire fires-live` | Today's burning fires from NASA FIRMS (needs `.firms_key`), later drawn as "caught live" on the map. |
+| `python -m sleeping_fire predict` | `results/forecast/risk.json`: a risk percentage and "why high here" for every struck cell. |
+| `python -m sleeping_fire zones` | Smooth red/orange risk zones (×2 / ×4) in `frontend/data/` — the coloured patches on the map page. |
+| `python -m sleeping_fire timeline` | The hour-by-hour storm player under the map (play button, flashes appear hour by hour). |
+| `python -m sleeping_fire knowledge` | `frontend/data/kb.json`: facts the future "Ask Sleeping Fire" helper will answer from. |
+| `python -m sleeping_fire site` | The finished website in `frontend/dist/` — open `index.html` in a browser to see the home page and map. |
+| `python -m sleeping_fire land` | Sea cells disappear from the forecast files, so no zone is drawn over water. |
+| `python -m sleeping_fire forest` | `data/common/forest_01.npz`: share of forest, grass and rainforest in every 0.1° cell of the world. |
+
 ## 1. Pipeline (data → model → map) — backend/sleeping_fire/
 
 Read top to bottom: this is the order the pipeline runs.

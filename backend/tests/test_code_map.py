@@ -4,7 +4,9 @@ Two rules, so the code map for the GENIUS jury never goes stale:
   1. every file named in CODE_MAP.md (`*.py`, `*.sh`, `*.js`, `*.html`, written as a path
      from the project folder, like `backend/sleeping_fire/cells.py`) exists;
   2. every *.py in backend/ (except __init__.py) and every file in backend/jobs/ and
-     frontend/src/ is named in CODE_MAP.md (a new file without its line is an error).
+     frontend/src/ is named in CODE_MAP.md (a new file without its line is an error);
+  3. every step of `python -m sleeping_fire` (STEPS in __main__.py) has a table row
+     "| `python -m sleeping_fire <step>` | what a person sees |" with a real sentence.
 Input:  docs/CODE_MAP.md and the files of the project
 Output: "OK ..." or what is missing
 Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
@@ -30,8 +32,19 @@ def project_files():
     return sorted(p for p in rel if not p.endswith("__init__.py"))
 
 
+def steps_without_view(text):
+    """Steps of `python -m sleeping_fire` with no "what you see" row (>= 20 letters) in the map."""
+    from sleeping_fire.__main__ import STEPS
+    seen = dict(re.findall(r"^\|\s*`python -m sleeping_fire ([\w-]+)`\s*\|\s*(.*?)\s*\|\s*$", text, re.M))
+    return [s for s in STEPS if len(seen.get(s, "")) < 20]
+
+
 def main():
     text = open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read()
+    no_view = steps_without_view(text)
+    if no_view:
+        print(f"FAIL: steps with no 'what you see' line in CODE_MAP.md: {no_view}")
+        sys.exit(1)
     named = set(re.findall(r"`([^`\s]+)`", text))
     scripts = {n for n in named if n.endswith(SCRIPT_EXT) and "*" not in n and "/" in n}
     missing = sorted(n for n in scripts if not os.path.exists(os.path.join(ROOT, n)))
