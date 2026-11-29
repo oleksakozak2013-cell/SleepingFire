@@ -1,0 +1,206 @@
+{
+ "results_west": {
+  "cells": 80472,
+  "fires": 875,
+  "bins": [
+   {
+    "bin": 1,
+    "cells": 16095,
+    "risk_from": 0.0,
+    "risk_to": 0.00145,
+    "expected": 13.95,
+    "real": 43
+   },
+   {
+    "bin": 2,
+    "cells": 16095,
+    "risk_from": 0.00145,
+    "risk_to": 0.00263,
+    "expected": 32.49,
+    "real": 80
+   },
+   {
+    "bin": 3,
+    "cells": 16094,
+    "risk_from": 0.00263,
+    "risk_to": 0.00432,
+    "expected": 54.93,
+    "real": 110
+   },
+   {
+    "bin": 4,
+    "cells": 16094,
+    "risk_from": 0.00432,
+    "risk_to": 0.00772,
+    "expected": 92.88,
+    "real": 165
+   },
+   {
+    "bin": 5,
+    "cells": 16094,
+    "risk_from": 0.00772,
+    "risk_to": 0.11194,
+    "expected": 248.96,
+    "real": 477
+   }
+  ],
+  "top_gap": 228.04,
+  "top_gap_ci95": [
+   186.9,
+   269.54
+  ]
+ },
+ "results_canada": {
+  "cells": 18277,
+  "fires": 249,
+  "bins": [
+   {
+    "bin": 1,
+    "cells": 3656,
+    "risk_from": 0.0,
+    "risk_to": 0.00041,
+    "expected": 0.55,
+    "real": 10
+   },
+   {
+    "bin": 2,
+    "cells": 3656,
+    "risk_from": 0.00041,
+    "risk_to": 0.00129,
+    "expected": 2.95,
+    "real": 20
+   },
+   {
+    "bin": 3,
+    "cells": 3655,
+    "risk_from": 0.0013,
+    "risk_to": 0.00334,
+    "expected": 7.85,
+    "real": 28
+   },
+   {
+    "bin": 4,
+    "cells": 3655,
+    "risk_from": 0.00334,
+    "risk_to": 0.01193,
+    "expected": 23.5,
+    "real": 51
+   },
+   {
+    "bin": 5,
+    "cells": 3655,
+    "risk_from": 0.01193,
+    "risk_to": 0.58178,
+    "expected": 186.17,
+    "real": 140
+   }
+  ],
+  "top_gap": 46.17,
+  "top_gap_ci95": [
+   23.65,
+   68.78
+  ]
+ },
+ "results_canada_east": {
+  "cells": 23907,
+  "fires": 22,
+  "bins": [
+   {
+    "bin": 1,
+    "cells": 4782,
+    "risk_from": 0.0,
+    "risk_to": 0.00015,
+    "expected": 0.32,
+    "real": 1
+   },
+   {
+    "bin": 2,
+    "cells": 4782,
+    "risk_from": 0.00015,
+    "risk_to": 0.00039,
+    "expected": 1.24,
+    "real": 2
+   },
+   {
+    "bin": 3,
+    "cells": 4781,
+    "risk_from": 0.00039,
+    "risk_to": 0.00078,
+    "expected": 2.71,
+    "real": 7
+   },
+   {
+    "bin": 4,
+    "cells": 4781,
+    "risk_from": 0.00078,
+    "risk_to": 0.00153,
+    "expected": 5.27,
+    "real": 4
+   },
+   {
+    "bin": 5,
+    "cells": 4781,
+    "risk_from": 0.00153,
+    "risk_to": 0.01885,
+    "expected": 14.69,
+    "real": 8
+   }
+  ],
+  "top_gap": 6.69,
+  "top_gap_ci95": [
+   1.27,
+   11.73
+  ]
+ },
+ "results_east_us": {
+  "cells": 175698,
+  "fires": 9,
+  "bins": [
+   {
+    "bin": 1,
+    "cells": 35140,
+    "risk_from": 1e-05,
+    "risk_to": 0.00019,
+    "expected": 3.92,
+    "real": 0
+   },
+   {
+    "bin": 2,
+    "cells": 35140,
+    "risk_from": 0.00019,
+    "risk_to": 0.00063,
+    "expected": 12.02,
+    "real": 1
+   },
+   {
+    "bin": 3,
+    "cells": 35140,
+    "risk_from": 0.00063,
+    "risk_to": 0.00157,
+    "expected": 37.9,
+    "real": 2
+   },
+   {
+    "bin": 4,
+    "cells": 35139,
+    "risk_from": 0.00157,
+    "risk_to": 0.00318,
+    "expected": 79.76,
+    "real": 3
+   },
+   {
+    "bin": 5,
+    "cells": 35139,
+    "risk_from": 0.00318,
+    "risk_to": 0.03328,
+    "expected": 206.73,
+    "real": 3
+   }
+  ],
+  "top_gap": 203.73,
+  "top_gap_ci95": [
+   199.76,
+   206.8
+  ]
+ }
+}
