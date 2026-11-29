@@ -54,6 +54,9 @@ select{font:inherit;min-height:44px;padding:6px 8px;border-radius:4px;border:1px
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .toast{position:fixed;z-index:3000;left:50%;top:170px;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;
  border-radius:4px;opacity:0;transition:opacity .2s}.toast.show{opacity:1}
+
+/* Phone: readable text >= 14px (SVIT-23) */
+@media (max-width:640px){h2,footer,.kicker{font-size:14px}nav a.l{font-size:14px}}
 </style><style>img.fig{cursor:zoom-in}
 #figbox{position:fixed;inset:0;z-index:100;background:rgba(7,10,18,.94);display:none;overflow:auto;
 -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
