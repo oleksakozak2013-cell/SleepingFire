@@ -268,7 +268,7 @@ Cells over the sea never burn, so they are left out. Picture: `python backend/fi
 
 ![Важливість ознак](results/feat_importance.png)
 
-## Поточні цифри (12.11.2026) — і звідки кожне
+## Поточні цифри (30.11.2026) — і звідки кожне
 
 Ці числа — ті самі, що на сайті (сторінка «Про проєкт» бере їх із
 `results/calibration.json`, нічого не вписано вручну). Розділи нижче — історія
@@ -276,11 +276,11 @@ Cells over the sea never burn, so they are left out. Picture: `python backend/fi
 
 | Що | Число | Звідки (скрипт → файл) |
 |---|---|---|
-| Регіони навчання | захід США, захід Канади, схід Канади | `backend/sleeping_fire/config.py` (REGIONS) |
-| Клітинок «квадрат 10 км × день з ударами» | **122 656** (80 472 + 18 277 + 23 907) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; схід Канади без землі США (`config.in_canada`) |
-| Із них з пожежею / зі сплячою | 1 146 / 409 (захід США 875/280, захід Канади 249/110, схід Канади 22/19) | там само, стовпці `fire`, `holdover` |
-| Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
-| Сплячих серед них (удар поруч, знайдена > 24 год після) | 326 / 128 / 23 | там само |
+| Регіони навчання (липень 2024; інші сезони — лише для перевірки, `loro_all.py`) | захід США, захід Канади, схід Канади, схід США | `backend/sleeping_fire/config.py` (REGIONS) |
+| Клітинок «квадрат 10 км × день з ударами» | **298 354** (80 472 + 18 277 + 23 907 + 175 698) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; схід Канади без землі США (`config.in_canada`) |
+| Із них з пожежею / зі сплячою | 1 155 / 412 (захід США 875/280, захід Канади 249/110, схід Канади 22/19, схід США 9/3) | там само, стовпці `fire`, `holdover` |
+| Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114, схід США 12 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
+| Сплячих серед них (удар поруч, знайдена > 24 год після) | 326 / 128 / 23 / 3 | там само |
 | AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,743** (0,725–0,761), захід Канади **0,764** (0,734–0,791), схід Канади **0,651** (0,553–0,748), схід США **0,701** (0,562–0,820) — лише 12 пожеж, шумно; середня **0,715** | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
 | AUC сплячої пожежі, так само | 0,714 / 0,713 / 0,644 / 0,704; середня **0,694** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
 | Brier будь-якої пожежі (сирий; поправку Platt 14.11 вимкнено — сира чесніша в 3 з 4 регіонів, `backend/research/platt_by_region.py`) | 0,00377 проти «завжди середнє» 0,00391 (skill +0,035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |

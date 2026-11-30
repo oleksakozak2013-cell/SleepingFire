@@ -1,6 +1,8 @@
 """Guard: the AUC numbers in README.md / README.en.md must match calib.py results.
 
 Input:  results/calibration.json (calib.py: fire.raw and holdover.raw AUC per region)
+        results/regions/<region>/cells.csv and summary.txt ('Current numbers' table: regions,
+        cells, fires and sleeping fires; must cover every config.REGIONS region)
         results/lift_boot.csv (lift_boot.py: western US x2 zone area, lift, 95% interval;
         env LIFT_BOOT_CSV overrides the path, used to test this test)
         README.md (Ukrainian, decimal comma), README.en.md (English, decimal point)
@@ -32,6 +34,45 @@ def expected():
     hold = cal["holdover"]["raw"]
     out["holdover regions"] = " / ".join(f3(hold["auc_by_region"][r]) for r in REGS)
     out["holdover mean"] = f"**{f3(hold['auc_region_mean'])}**"
+    return out
+
+
+REG_NAMES = {"README.md": ["захід США", "захід Канади", "схід Канади", "схід США"],
+             "README.en.md": ["western USA", "western Canada", "eastern Canada", "eastern USA"]}
+
+
+def region_numbers():
+    """'Current numbers' table: training regions, cells, fires and sleeping fires per region.
+
+    Cells = results/regions/<r>/cells.csv after keep_own_country (what train.py learns on);
+    lightning fires and sleeping ones = results/regions/<r>/summary.txt. Same order as REGS.
+    """
+    import re
+    import pandas as pd
+    from sleeping_fire.config import keep_own_country
+    if len(REGS) != len(__import__("sleeping_fire.config", fromlist=["REGIONS"]).REGIONS):
+        raise SystemExit("FAIL: REGS in test_readme_numbers.py differs from config.REGIONS")
+    cells, fire, hold, fires_db, sleep_db = [], [], [], [], []
+    for r in REGS:
+        name = r.replace("results_", "")
+        d = keep_own_country(name, pd.read_csv(paths.results_dir(r) / "cells.csv",
+                                               usecols=["lon", "lat", "fire", "holdover"]))
+        cells.append(len(d)); fire.append(int(d["fire"].sum())); hold.append(int(d["holdover"].sum()))
+        s = open(paths.results_dir(r) / "summary.txt", encoding="utf-8").read()
+        fires_db.append(int(re.search(r"Пожеж від блискавок: (\d+)", s).group(1)))
+        sleep_db.append(int(re.search(r"спляча\s+(\d+)", s).group(1)))
+    out = {}
+    for page, sep in [("README.md", " "), ("README.en.md", ",")]:
+        n = lambda x: f"{x:,}".replace(",", sep)
+        names = REG_NAMES[page]
+        out[page] = {
+            "regions": ", ".join(names) + " |",
+            "cells": f"**{n(sum(cells))}** (" + " + ".join(n(c) for c in cells) + ")",
+            "fire/holdover cells": f"{n(sum(fire))} / {n(sum(hold))} ("
+                                   + ", ".join(f"{a} {f}/{h}" for a, f, h in zip(names, fire, hold)) + ")",
+            "fires in databases": ", ".join(f"{a} {n(x)}" for a, x in zip(names, fires_db)) + " |",
+            "sleeping in databases": " / ".join(n(x) for x in sleep_db) + " |",
+        }
     return out
 
 
@@ -136,6 +177,7 @@ def main():
     tests = check_list()
     zones = zone_numbers()
     whys = why_example()
+    regs = region_numbers()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -146,6 +188,9 @@ def main():
         for name, want in zones[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (results/lift_boot.csv)")
+        for name, want in regs[page].items():
+            if want not in text:
+                bad.append(f"{page}: current numbers {name} — '{want}' not found (results/regions/*)")
         for name, want in whys[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (zones_demo.json, model.json)")

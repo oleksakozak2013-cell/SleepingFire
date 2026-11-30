@@ -243,18 +243,18 @@ reads "strong lightning +0.85 · many dry days before the storm +0.84".
 
 ![Feature importance](results/feat_importance.png)
 
-## Current numbers (12.11.2026) — and where each comes from
+## Current numbers (30.11.2026) — and where each comes from
 
 These are the same numbers as on the website (the "About" page reads them from
 `results/calibration.json`, nothing is typed in by hand).
 
 | What | Number | Source (script → file) |
 |---|---|---|
-| Training regions | western USA, western Canada, eastern Canada | `backend/sleeping_fire/config.py` (REGIONS) |
-| Cells "10 km square × day with strikes" | **122,656** (80,472 + 18,277 + 23,907) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; eastern Canada without US land (`config.in_canada`) |
-| Of them with a fire / with a sleeping fire | 1,146 / 409 (western USA 875/280, western Canada 249/110, eastern Canada 22/19) | same, columns `fire`, `holdover` |
-| Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
-| Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 | same |
+| Training regions (July 2024; other seasons are only for checking, `loro_all.py`) | western USA, western Canada, eastern Canada, eastern USA | `backend/sleeping_fire/config.py` (REGIONS) |
+| Cells "10 km square × day with strikes" | **298,354** (80,472 + 18,277 + 23,907 + 175,698) | `backend/sleeping_fire/cells.py` → `results/regions/*/cells.csv`; eastern Canada without US land (`config.in_canada`) |
+| Of them with a fire / with a sleeping fire | 1,155 / 412 (western USA 875/280, western Canada 249/110, eastern Canada 22/19, eastern USA 9/3) | same, columns `fire`, `holdover` |
+| Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114, eastern USA 12 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
+| Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 / 3 | same |
 | AUC for any fire, region the model never saw | western USA **0.743** (0.725–0.761), western Canada **0.764** (0.734–0.791), eastern Canada **0.651** (0.553–0.748), eastern USA **0.701** (0.562–0.820) — only 12 fires, noisy; mean **0.715** | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
 | AUC for a sleeping fire, same way | 0.714 / 0.713 / 0.644 / 0.704; mean **0.694** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
 | Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `backend/research/platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
