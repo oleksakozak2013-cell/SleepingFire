@@ -10,6 +10,36 @@ English docstring: what it does, what goes in, what comes out, how to run it.
 Where each file and folder lives is written once, in `backend/sleeping_fire/paths.py`.
 Check that everything works: `python backend/tests/check_all.py`.
 
+## The whole path in one picture
+
+Data → cells → model → calibration → zones → map. One sentence per stage; the commands
+under it are the steps of `python -m sleeping_fire` in the order they run
+(`backend/tests/test_code_map.py` fails if a step is missing here).
+
+<!-- flow -->
+```
+1. DATA         Download what happened: lightning strikes, lightning fires, weather, ground.
+                python -m sleeping_fire lightning | lightning-meteosat
+                python -m sleeping_fire fires-usa | fires-canada | fires-inpe | fires-satellite
+                python -m sleeping_fire weather | weather-history | terrain | forest | land
+      ↓
+2. CELLS        Cut the map into small squares; for every struck square: did it burn, how late?
+                python -m sleeping_fire cells
+      ↓
+3. MODEL        Learn from all regions which weather and ground make a strike start a fire.
+                python -m sleeping_fire train | base-rate
+      ↓
+4. CALIBRATION  Turn the model's score into an honest percentage and measure AUC.
+                python -m sleeping_fire calibrate
+      ↓
+5. ZONES        Score today's strikes and join risky cells into smooth x2 / x4 zones.
+                python -m sleeping_fire fires-live | predict | zones
+      ↓
+6. MAP          Build the website: the map, the storm player and the facts for the helper.
+                python -m sleeping_fire timeline | knowledge | site
+```
+<!-- /flow -->
+
 ## 0. Steps — what a person sees after each one
 
 Every step from `backend/sleeping_fire/__main__.py`, with what appears on screen or on disk
