@@ -2,6 +2,7 @@
  "results_west": {
   "cells": 80472,
   "fires": 875,
+  "brier": 0.010648,
   "bins": [
    {
     "bin": 1,
@@ -53,6 +54,7 @@
  "results_canada": {
   "cells": 18277,
   "fires": 249,
+  "brier": 0.01348,
   "bins": [
    {
     "bin": 1,
@@ -104,6 +106,7 @@
  "results_canada_east": {
   "cells": 23907,
   "fires": 22,
+  "brier": 0.00092,
   "bins": [
    {
     "bin": 1,
@@ -155,6 +158,7 @@
  "results_east_us": {
   "cells": 175698,
   "fires": 9,
+  "brier": 6.1e-05,
   "bins": [
    {
     "bin": 1,

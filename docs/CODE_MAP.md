@@ -110,7 +110,7 @@ Read top to bottom: this is the order the pipeline runs.
 
 | Script | Question | Result |
 |---|---|---|
-| `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap) | `results/calib_bins.json` |
+| `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap; `--group` = Platt separately for east/west) | `results/calib_bins.json`, `results/calib_bins_group.json` |
 | `backend/research/compare.py` | Do new features help? | `results/` (feature comparison) |
 | `backend/research/feat_importance.py` | Which feature matters most? (permutation importance) | `results/feat_importance.csv` |
 | `backend/research/holdover_feats.py` | What tells a sleeping fire from a fast one? | `results/holdover_feats.csv` |

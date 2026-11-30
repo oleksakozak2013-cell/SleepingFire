@@ -9,9 +9,14 @@ count. For the top bin the gap |expected - real| gets a 95 % bootstrap interval
 Input:  results/regions/*/cells.csv (+ weather extras).
 Output: results/calib_bins.json and a printed table. model.json is not changed.
 
-Usage:  python backend/research/calib_bins.py
+With --group, Platt for a held-out region is learned only on the other
+regions of its group ("east" = east US + east Canada, "west" = the rest), so
+the east does not borrow the west's fire rate. Brier score is printed too.
+
+Usage:  python backend/research/calib_bins.py [--group]
 """
 import json
+import sys
 import os
 
 import numpy as np
@@ -25,6 +30,11 @@ from sleeping_fire.sources.weather_history import add_extra
 
 N_BINS = 5
 N_BOOT = 2000
+EAST = {"results_east_us", "results_canada_east"}
+
+
+def group_of(d):
+    return "east" if d in EAST else "west"
 
 
 def load_parts():
@@ -33,8 +43,8 @@ def load_parts():
             for d in REGIONS if os.path.exists(paths.results_dir(d) / "cells.csv")}
 
 
-def honest_risk(zs, ys, held):
-    others = [d for d in zs if d != held]
+def honest_risk(zs, ys, held, by_group=False):
+    others = [d for d in zs if d != held and (not by_group or group_of(d) == group_of(held))]
     a, b = platt(np.concatenate([zs[d] for d in others]), np.concatenate([ys[d] for d in others]))
     return sig(a * zs[held] + b)
 
@@ -58,21 +68,27 @@ def gap_boot(p, y, seed=0):
 def region_report(p, y):
     rows, top = bins_table(p, y)
     gap = abs(float(p[top].sum()) - float(y[top].sum()))
-    return {"cells": len(y), "fires": int(y.sum()), "bins": rows,
+    return {"cells": len(y), "fires": int(y.sum()), "brier": round(float(np.mean((p - y) ** 2)), 6), "bins": rows,
             "top_gap": round(gap, 2), "top_gap_ci95": gap_boot(p[top], y[top])}
 
 
+def print_table(out):
+    for d, r in out.items():
+        top = r["bins"][-1]
+        print(f"{d:18s} fires {r['fires']:4d}  top bin: expected {top['expected']:7.2f} real {top['real']:4d}"
+              f"  gap {r['top_gap']:.2f} CI95 {r['top_gap_ci95']}  Brier {r['brier']:.5f}")
+
+
 def main():
+    by_group = "--group" in sys.argv
     parts = load_parts()
     z_all, _ = loo_z(parts)
     zs = z_all["fire"]
     ys = {d: parts[d]["fire"].values.astype(float) for d in parts}
-    out = {d: region_report(honest_risk(zs, ys, d), ys[d]) for d in parts}
-    for d, r in out.items():
-        top = r["bins"][-1]
-        print(f"{d:18s} fires {r['fires']:4d}  top bin: expected {top['expected']:7.2f} real {top['real']:4d}"
-              f"  gap {r['top_gap']:.2f} CI95 {r['top_gap_ci95']}")
-    json.dump(out, open(os.path.join(paths.RESULTS, "calib_bins.json"), "w"), indent=1)
+    out = {d: region_report(honest_risk(zs, ys, d, by_group), ys[d]) for d in parts}
+    print_table(out)
+    name = "calib_bins_group.json" if by_group else "calib_bins.json"
+    json.dump(out, open(os.path.join(paths.RESULTS, name), "w"), indent=1)
 
 
 if __name__ == "__main__":
