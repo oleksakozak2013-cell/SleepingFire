@@ -1,0 +1,522 @@
+{
+ "rule_features": [
+  "log_flashes",
+  "soil_before"
+ ],
+ "n_boot": 500,
+ "summary": {
+  "fire": {
+   "regions": 9,
+   "model_wins_clearly": 6,
+   "rule_wins_clearly": 0,
+   "mean_model": 0.693,
+   "mean_rule": 0.555,
+   "mean_rule2": 0.572
+  },
+  "holdover": {
+   "regions": 9,
+   "model_wins_clearly": 7,
+   "rule_wins_clearly": 0,
+   "mean_model": 0.658,
+   "mean_rule": 0.477,
+   "mean_rule2": 0.486
+  }
+ },
+ "regions": {
+  "west": {
+   "cells": 80472,
+   "fires": 875,
+   "sleeping": 280,
+   "fire": {
+    "model": 0.742,
+    "rule": 0.505,
+    "rule2": 0.562,
+    "model_ci95": [
+     0.726,
+     0.759
+    ],
+    "rule_ci95": [
+     0.487,
+     0.521
+    ],
+    "rule2_ci95": [
+     0.545,
+     0.579
+    ],
+    "model_minus_rule_ci95": [
+     0.216,
+     0.261
+    ],
+    "model_minus_rule2_ci95": [
+     0.16,
+     0.2
+    ]
+   },
+   "holdover": {
+    "model": 0.701,
+    "rule": 0.456,
+    "rule2": 0.379,
+    "model_ci95": [
+     0.668,
+     0.73
+    ],
+    "rule_ci95": [
+     0.428,
+     0.487
+    ],
+    "rule2_ci95": [
+     0.351,
+     0.41
+    ],
+    "model_minus_rule_ci95": [
+     0.201,
+     0.284
+    ],
+    "model_minus_rule2_ci95": [
+     0.275,
+     0.366
+    ]
+   }
+  },
+  "canada": {
+   "cells": 18277,
+   "fires": 249,
+   "sleeping": 110,
+   "fire": {
+    "model": 0.745,
+    "rule": 0.606,
+    "rule2": 0.584,
+    "model_ci95": [
+     0.717,
+     0.772
+    ],
+    "rule_ci95": [
+     0.569,
+     0.643
+    ],
+    "rule2_ci95": [
+     0.548,
+     0.619
+    ],
+    "model_minus_rule_ci95": [
+     0.103,
+     0.174
+    ],
+    "model_minus_rule2_ci95": [
+     0.122,
+     0.199
+    ]
+   },
+   "holdover": {
+    "model": 0.704,
+    "rule": 0.581,
+    "rule2": 0.545,
+    "model_ci95": [
+     0.654,
+     0.751
+    ],
+    "rule_ci95": [
+     0.528,
+     0.634
+    ],
+    "rule2_ci95": [
+     0.49,
+     0.6
+    ],
+    "model_minus_rule_ci95": [
+     0.055,
+     0.191
+    ],
+    "model_minus_rule2_ci95": [
+     0.089,
+     0.233
+    ]
+   }
+  },
+  "canada_east": {
+   "cells": 23907,
+   "fires": 22,
+   "sleeping": 19,
+   "fire": {
+    "model": 0.649,
+    "rule": 0.504,
+    "rule2": 0.505,
+    "model_ci95": [
+     0.542,
+     0.745
+    ],
+    "rule_ci95": [
+     0.377,
+     0.649
+    ],
+    "rule2_ci95": [
+     0.375,
+     0.63
+    ],
+    "model_minus_rule_ci95": [
+     -0.03,
+     0.3
+    ],
+    "model_minus_rule2_ci95": [
+     0.011,
+     0.275
+    ]
+   },
+   "holdover": {
+    "model": 0.678,
+    "rule": 0.517,
+    "rule2": 0.557,
+    "model_ci95": [
+     0.573,
+     0.782
+    ],
+    "rule_ci95": [
+     0.371,
+     0.686
+    ],
+    "rule2_ci95": [
+     0.396,
+     0.695
+    ],
+    "model_minus_rule_ci95": [
+     -0.068,
+     0.34
+    ],
+    "model_minus_rule2_ci95": [
+     0.008,
+     0.228
+    ]
+   }
+  },
+  "east_us": {
+   "cells": 175698,
+   "fires": 9,
+   "sleeping": 3,
+   "fire": {
+    "model": 0.729,
+    "rule": 0.584,
+    "rule2": 0.624,
+    "model_ci95": [
+     0.583,
+     0.844
+    ],
+    "rule_ci95": [
+     0.352,
+     0.848
+    ],
+    "rule2_ci95": [
+     0.365,
+     0.902
+    ],
+    "model_minus_rule_ci95": [
+     -0.172,
+     0.392
+    ],
+    "model_minus_rule2_ci95": [
+     -0.193,
+     0.358
+    ]
+   },
+   "holdover": {
+    "model": 0.553,
+    "rule": 0.148,
+    "rule2": 0.38,
+    "model_ci95": [
+     0.382,
+     0.657
+    ],
+    "rule_ci95": [
+     0.062,
+     0.204
+    ],
+    "rule2_ci95": [
+     0.229,
+     0.541
+    ],
+    "model_minus_rule_ci95": [
+     0.204,
+     0.558
+    ],
+    "model_minus_rule2_ci95": [
+     0.115,
+     0.249
+    ]
+   }
+  },
+  "west_aug": {
+   "cells": 73599,
+   "fires": 625,
+   "sleeping": 187,
+   "fire": {
+    "model": 0.682,
+    "rule": 0.533,
+    "rule2": 0.577,
+    "model_ci95": [
+     0.66,
+     0.702
+    ],
+    "rule_ci95": [
+     0.511,
+     0.552
+    ],
+    "rule2_ci95": [
+     0.555,
+     0.597
+    ],
+    "model_minus_rule_ci95": [
+     0.123,
+     0.177
+    ],
+    "model_minus_rule2_ci95": [
+     0.079,
+     0.131
+    ]
+   },
+   "holdover": {
+    "model": 0.698,
+    "rule": 0.473,
+    "rule2": 0.392,
+    "model_ci95": [
+     0.659,
+     0.732
+    ],
+    "rule_ci95": [
+     0.435,
+     0.506
+    ],
+    "rule2_ci95": [
+     0.362,
+     0.422
+    ],
+    "model_minus_rule_ci95": [
+     0.178,
+     0.271
+    ],
+    "model_minus_rule2_ci95": [
+     0.255,
+     0.358
+    ]
+   }
+  },
+  "canada_2023": {
+   "cells": 31401,
+   "fires": 362,
+   "sleeping": 262,
+   "fire": {
+    "model": 0.719,
+    "rule": 0.594,
+    "rule2": 0.577,
+    "model_ci95": [
+     0.699,
+     0.739
+    ],
+    "rule_ci95": [
+     0.566,
+     0.621
+    ],
+    "rule2_ci95": [
+     0.547,
+     0.603
+    ],
+    "model_minus_rule_ci95": [
+     0.099,
+     0.153
+    ],
+    "model_minus_rule2_ci95": [
+     0.115,
+     0.169
+    ]
+   },
+   "holdover": {
+    "model": 0.72,
+    "rule": 0.566,
+    "rule2": 0.566,
+    "model_ci95": [
+     0.696,
+     0.741
+    ],
+    "rule_ci95": [
+     0.535,
+     0.598
+    ],
+    "rule2_ci95": [
+     0.535,
+     0.599
+    ],
+    "model_minus_rule_ci95": [
+     0.121,
+     0.188
+    ],
+    "model_minus_rule2_ci95": [
+     0.119,
+     0.188
+    ]
+   }
+  },
+  "west_2021": {
+   "cells": 57509,
+   "fires": 688,
+   "sleeping": 374,
+   "fire": {
+    "model": 0.683,
+    "rule": 0.532,
+    "rule2": 0.565,
+    "model_ci95": [
+     0.662,
+     0.701
+    ],
+    "rule_ci95": [
+     0.511,
+     0.554
+    ],
+    "rule2_ci95": [
+     0.545,
+     0.588
+    ],
+    "model_minus_rule_ci95": [
+     0.126,
+     0.179
+    ],
+    "model_minus_rule2_ci95": [
+     0.094,
+     0.143
+    ]
+   },
+   "holdover": {
+    "model": 0.662,
+    "rule": 0.49,
+    "rule2": 0.544,
+    "model_ci95": [
+     0.635,
+     0.689
+    ],
+    "rule_ci95": [
+     0.463,
+     0.519
+    ],
+    "rule2_ci95": [
+     0.519,
+     0.573
+    ],
+    "model_minus_rule_ci95": [
+     0.135,
+     0.209
+    ],
+    "model_minus_rule2_ci95": [
+     0.081,
+     0.15
+    ]
+   }
+  },
+  "west_2023": {
+   "cells": 63461,
+   "fires": 708,
+   "sleeping": 321,
+   "fire": {
+    "model": 0.675,
+    "rule": 0.571,
+    "rule2": 0.61,
+    "model_ci95": [
+     0.658,
+     0.692
+    ],
+    "rule_ci95": [
+     0.552,
+     0.591
+    ],
+    "rule2_ci95": [
+     0.59,
+     0.629
+    ],
+    "model_minus_rule_ci95": [
+     0.081,
+     0.126
+    ],
+    "model_minus_rule2_ci95": [
+     0.043,
+     0.086
+    ]
+   },
+   "holdover": {
+    "model": 0.622,
+    "rule": 0.51,
+    "rule2": 0.53,
+    "model_ci95": [
+     0.593,
+     0.657
+    ],
+    "rule_ci95": [
+     0.481,
+     0.538
+    ],
+    "rule2_ci95": [
+     0.502,
+     0.556
+    ],
+    "model_minus_rule_ci95": [
+     0.073,
+     0.153
+    ],
+    "model_minus_rule2_ci95": [
+     0.054,
+     0.133
+    ]
+   }
+  },
+  "canada_east_2023": {
+   "cells": 20284,
+   "fires": 148,
+   "sleeping": 95,
+   "fire": {
+    "model": 0.609,
+    "rule": 0.568,
+    "rule2": 0.545,
+    "model_ci95": [
+     0.565,
+     0.652
+    ],
+    "rule_ci95": [
+     0.524,
+     0.615
+    ],
+    "rule2_ci95": [
+     0.503,
+     0.59
+    ],
+    "model_minus_rule_ci95": [
+     -0.002,
+     0.08
+    ],
+    "model_minus_rule2_ci95": [
+     0.02,
+     0.102
+    ]
+   },
+   "holdover": {
+    "model": 0.584,
+    "rule": 0.556,
+    "rule2": 0.484,
+    "model_ci95": [
+     0.539,
+     0.629
+    ],
+    "rule_ci95": [
+     0.499,
+     0.614
+    ],
+    "rule2_ci95": [
+     0.43,
+     0.534
+    ],
+    "model_minus_rule_ci95": [
+     -0.029,
+     0.083
+    ],
+    "model_minus_rule2_ci95": [
+     0.038,
+     0.169
+    ]
+   }
+  }
+ }
+}
