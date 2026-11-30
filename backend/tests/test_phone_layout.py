@@ -18,6 +18,11 @@ Checks for each page:
      and the first fire of any dataset that has one (CCARD / ACARD) — and measures each: its text >= 14 px and its
      buttons and action links >= 44 px tall and wide (MIN_TAP), so a rule-order slip in
      map.css cannot hide.
+  5) map.html only: the probe also taps the map like a finger (mousedown/mouseup/click on
+     the map canvas) inside the first risk zone it can see, and checks that this one tap
+     opens the card (when headless Chrome does not draw the map, the click goes through
+     the map's own click handler with the zone under the finger); every card must fit the screen: its box inside 0..375 px and no
+     sideways scrolling inside it.
 """
 import json
 import os
@@ -78,6 +83,33 @@ function measure(doc, root) {
 // Map page: the cards the probe opens, in order. Each returns a label, or null when the
 // data has nothing to open. All run in the map page's global scope (DATA, cur, CCARD ...).
 const CARDS = {
+  tap: `(async () => {
+    const f = DATA[cur].zones && DATA[cur].zones.features; if (!f || !f.length) return null;
+    const pts = []; (function walk(c) { if (typeof c[0] === 'number') pts.push(c); else c.forEach(walk); })(f[0].geometry.coordinates);
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {padding: 60, animate: false});
+    await new Promise(r => { map.once('idle', r); setTimeout(r, 2000); });
+    const cv = map.getCanvas(), R = cv.getBoundingClientRect();
+    document.getElementById('sheet').style.display = 'none';
+    if (!map.isSourceLoaded('zones')) {
+      // Headless Chrome under virtual time never lets MapLibre's worker draw the GeoJSON,
+      // so nothing can be hit. Send the same click through the map's own click handler
+      // with the zone as the thing under the finger: the tap -> zoneCard wiring is tested.
+      const zi = ZF.indexOf(f[0]) >= 0 ? ZF.indexOf(f[0]) : 0, q = map.queryRenderedFeatures;
+      map.queryRenderedFeatures = (pt, o) => o && o.layers && o.layers[0] === 'zones-f' ? [{properties: {zi: zi}}] : [];
+      const c = map.getCenter();
+      try { map.fire('click', {point: {x: R.width / 2, y: R.height / 2}, lngLat: c, originalEvent: new MouseEvent('click')}); }
+      finally { map.queryRenderedFeatures = q; }
+      return 'tap via map click handler (map not drawn in headless)';
+    }
+    for (let y = 80; y < R.height - 80; y += 12) for (let x = 12; x < R.width - 12; x += 12) {
+      if (!map.queryRenderedFeatures([x, y], {layers: ['zones-f']}).length) continue;
+      if (map.queryRenderedFeatures([[x - 9, y - 9], [x + 9, y + 9]], {layers: CL}).length) continue;
+      const o = {bubbles: true, cancelable: true, clientX: R.left + x, clientY: R.top + y, button: 0};
+      cv.dispatchEvent(new MouseEvent('mousedown', o)); cv.dispatchEvent(new MouseEvent('mouseup', o));
+      cv.dispatchEvent(new MouseEvent('click', o));
+      return 'tap ' + x + ',' + y; }
+    return null; })()`,
   zone: `(() => { for (const k of Object.keys(DATA)) {
     const f = DATA[k].zones && DATA[k].zones.features;
     if (f && f.length) { if (k !== cur) { cur = k; build(); } showZone(f[0]); return k; } }
@@ -100,7 +132,10 @@ function measureSheet(doc) {
     if (b.width && (b.height < TAP - 0.5 || b.width < TAP - 0.5))
       small.push(name(el) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height));
   }
-  return {tiny: r.tiny, tinyCount: r.tinyCount, small: small.slice(0, 8), smallCount: small.length};
+  const b = s.getBoundingClientRect(), wide = [];
+  if (b.left < -1 || b.right > W + 1) wide.push('card box ' + Math.round(b.left) + '..' + Math.round(b.right) + ' px');
+  if (s.scrollWidth > s.clientWidth + 1) wide.push('scrolls sideways inside: ' + s.scrollWidth + ' > ' + s.clientWidth + ' px');
+  return {tiny: r.tiny, tinyCount: r.tinyCount, small: small.slice(0, 8), smallCount: small.length, wide: wide};
 }
 const frame = document.getElementById('f');
 const done = out => { document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END'; };
@@ -113,12 +148,11 @@ frame.addEventListener('load', () => setTimeout(() => {
   const next = i => {
     if (i >= names.length) { done(out); return; }
     const n = names[i];
-    let k;
-    try { k = frame.contentWindow.eval(CARDS[n]); }
-    catch (e) { out.cards[n] = {error: String(e)}; next(i + 1); return; }
-    if (!k) { out.cards[n] = {error: 'no data to open this card'}; next(i + 1); return; }
-    setTimeout(() => { try { out.cards[n] = measureSheet(frame.contentDocument); }
-                       catch (e) { out.cards[n] = {error: String(e)}; } next(i + 1); }, 1500);
+    Promise.resolve().then(() => frame.contentWindow.eval(CARDS[n])).then(k => {
+      if (!k) { out.cards[n] = {error: 'no data to open this card'}; next(i + 1); return; }
+      setTimeout(() => { try { out.cards[n] = measureSheet(frame.contentDocument); }
+                         catch (e) { out.cards[n] = {error: String(e)}; } next(i + 1); }, 1500);
+    }, e => { out.cards[n] = {error: String(e)}; next(i + 1); });
   };
   next(0);
 }, 3000));
@@ -188,6 +222,7 @@ def problems_of(page, res):
         if card["tinyCount"]:
             bad.append(f"{where}: {card['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. "
                        + "; ".join(card["tiny"]))
+        bad += [f"{where}: does not fit {WIDTH} px: {w}" for w in card.get("wide", [])]
         if card["smallCount"]:
             bad.append(f"{where}: {card['smallCount']} button(s) smaller than {MIN_TAP} px, e.g. "
                        + "; ".join(card["small"]))
@@ -209,7 +244,7 @@ def main():
             found = problems_of(page, probe(chrome, path, tmp))
             bad += found
             if not found:
-                extra = f", zone/fire/spot card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
+                extra = f", one tap opens the zone card, every card fits {WIDTH} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
                 print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px{extra}")
     for line in bad:
         print("FAIL", line)
