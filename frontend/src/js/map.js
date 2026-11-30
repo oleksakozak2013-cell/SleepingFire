@@ -242,6 +242,10 @@ navigator.geolocation.getCurrentPosition(p=>fly(p.coords.latitude,p.coords.longi
 (function(){const g=document.getElementById('leg'),b=document.getElementById('legx');let m=innerWidth<=640;try{const v=localStorage.getItem('sf_leg_min');if(v!==null)m=v==='1'}catch(e){}
  const set=v=>{m=v;g.classList.toggle('min',m);b.textContent=m?'▴':'▾';try{localStorage.setItem('sf_leg_min',m?'1':'0')}catch(e){}};
  set(m);g.querySelector('.lh').onclick=()=>set(!m)})();
+// Phone: the storm player sits just above the legend, whatever the legend's height (SVIT-36).
+(function(){const g=document.getElementById('leg'),p=document.getElementById('tp');
+ const place=()=>{p.style.bottom=innerWidth<=640?Math.round(innerHeight-g.getBoundingClientRect().top+8)+'px':''};
+ if(window.ResizeObserver)new ResizeObserver(place).observe(g);addEventListener('resize',place);place()})();
 document.getElementById('leg').querySelector('.bar').innerHTML=LV.map(l=>`<span style="--c:${COL[l]}" data-t="lv${l}"></span>`).join('');
 const HS=new URLSearchParams(location.hash.slice(1));if(HS.get('ds')in DATA)cur=HS.get('ds');
 applyT();

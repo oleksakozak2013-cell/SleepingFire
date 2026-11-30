@@ -23,6 +23,9 @@ Checks for each page:
      opens the card (when headless Chrome does not draw the map, the click goes through
      the map's own click handler with the zone under the finger); every card must fit the screen: its box inside 0..375 px and no
      sideways scrolling inside it.
+  6) map.html only, at load: the zone legend (#leg) and the storm player (#tp) stay on the
+     screen, do not cover each other or the other map buttons (#ds, #srch, #lyb, #tpb), and
+     together hide at most MAX_COVER of the map, so the map itself stays visible (SVIT-36).
 """
 import json
 import os
@@ -39,6 +42,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
 WIDTH = 375
 MIN_PX = 14
 MIN_TAP = 44
+MAX_COVER = 0.30  # share of the phone screen the legend + storm player may cover
 PAGES = ["index.html", "map.html", "about.html", "settings.html"]
 CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                  r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -47,7 +51,7 @@ CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
 
 # Runs in the wrapper page: measures the page inside the iframe after it has settled.
 PROBE_JS = """
-const W = %d, MIN = %d, TAP = %d;
+const W = %d, MIN = %d, TAP = %d, COVER = %s;
 function clipsSideways(el) {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const o = getComputedStyle(p).overflowX;
@@ -137,6 +141,30 @@ function measureSheet(doc) {
   if (s.scrollWidth > s.clientWidth + 1) wide.push('scrolls sideways inside: ' + s.scrollWidth + ' > ' + s.clientWidth + ' px');
   return {tiny: r.tiny, tinyCount: r.tinyCount, small: small.slice(0, 8), smallCount: small.length, wide: wide};
 }
+// Map page at load: legend and storm player must not hide the map or the other buttons.
+function controls(doc) {
+  const box = id => { const el = doc.getElementById(id); if (!el) return null;
+    const s = getComputedStyle(el); if (!shown(el, s)) return null; return el.getBoundingClientRect(); };
+  const H = doc.documentElement.clientHeight, bad = [];
+  const mine = {leg: box('leg'), tp: box('tp')};
+  const others = {ds: box('ds'), srch: box('srch'), lyb: box('lyb'), tpb: box('tpb')};
+  const cut = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+                        Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  let area = 0;
+  for (const [k, r] of Object.entries(mine)) {
+    if (!r) { bad.push('#' + k + ' not shown at load'); continue; }
+    if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1)
+      bad.push('#' + k + ' off screen ' + Math.round(r.left) + ',' + Math.round(r.top) + '..' + Math.round(r.right) + ',' + Math.round(r.bottom));
+    area += r.width * r.height;
+    for (const [o, q] of Object.entries(others))
+      if (q && cut(r, q) > 4) bad.push('#' + k + ' covers #' + o + ' (' + Math.round(cut(r, q)) + ' px2)');
+  }
+  if (mine.leg && mine.tp) { const c = cut(mine.leg, mine.tp); area -= c;
+    if (c > 4) bad.push('#leg and #tp cover each other (' + Math.round(c) + ' px2)'); }
+  const share = area / (W * H);
+  if (share > COVER) bad.push('legend + storm player hide ' + Math.round(share * 100) + '%% of the map (max ' + Math.round(COVER * 100) + '%%)');
+  return {share: Math.round(share * 100), bad: bad};
+}
 const frame = document.getElementById('f');
 const done = out => { document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END'; };
 frame.addEventListener('load', () => setTimeout(() => {
@@ -144,6 +172,8 @@ frame.addEventListener('load', () => setTimeout(() => {
   try { out = measure(frame.contentDocument); } catch (e) { done({error: String(e)}); return; }
   if (!window.OPEN_ZONE) { done(out); return; }
   out.cards = {};
+  // The storm player shows only on the demo storm: open it, then measure the controls.
+  try { frame.contentWindow.eval("if (DATA.demo && cur !== 'demo') { cur = 'demo'; build(); }"); } catch (e) {}
   const names = Object.keys(CARDS);
   const next = i => {
     if (i >= names.length) { done(out); return; }
@@ -154,9 +184,12 @@ frame.addEventListener('load', () => setTimeout(() => {
                          catch (e) { out.cards[n] = {error: String(e)}; } next(i + 1); }, 1500);
     }, e => { out.cards[n] = {error: String(e)}; next(i + 1); });
   };
-  next(0);
+  setTimeout(() => {
+    try { out.controls = controls(frame.contentDocument); } catch (e) { out.controls = {share: 0, bad: [String(e)]}; }
+    next(0);
+  }, 1500);
 }, 3000));
-""" % (WIDTH, MIN_PX, MIN_TAP)
+""" % (WIDTH, MIN_PX, MIN_TAP, MAX_COVER)
 
 
 def find_chrome():
@@ -214,6 +247,7 @@ def problems_of(page, res):
     bad += [f"{page}: sticks out: {o}" for o in res["over"]]
     if res["tinyCount"]:
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
+    bad += [f"{page} controls: {b}" for b in (res.get("controls") or {}).get("bad", [])]
     for kind, card in (res.get("cards") or {}).items():
         where = f"{page} {kind} card"
         if "error" in card:
@@ -241,10 +275,11 @@ def main():
             if not path.exists():
                 bad.append(f"{page}: missing, run python -m sleeping_fire site")
                 continue
-            found = problems_of(page, probe(chrome, path, tmp))
+            res = probe(chrome, path, tmp)
+            found = problems_of(page, res)
             bad += found
             if not found:
-                extra = f", one tap opens the zone card, every card fits {WIDTH} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
+                extra = f", legend + storm player hide {(res.get('controls') or {}).get('share', '?')}% of the map, one tap opens the zone card, every card fits {WIDTH} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
                 print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px{extra}")
     for line in bad:
         print("FAIL", line)
