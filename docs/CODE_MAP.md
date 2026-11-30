@@ -156,6 +156,8 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/figures/night_rh_fig.py` | Jury picture of the three night-humidity checks (en, uk) | `results/night_rh_en.png`, `results/night_rh_uk.png` |
 | `backend/figures/coarse_parts.py` | Jury picture: fire AUC with full vs coarse lightning parts (en, uk) | `results/coarse_parts_en.png`, `results/coarse_parts_uk.png`, `results/coarse_parts_fig.json` |
 | `backend/research/loro_check.py` | Leave-one-region-out: does the model work in a region it never saw? | `results/loro.json` — AUC fire/sleeping: west USA 0.701/0.665, Canada 0.762/0.710 |
+| `backend/research/heat_effect.py` | Heat and lightning fires: season heat vs fire AUC, fire share by heat quarter (СВІТ-44) | `results/heat_effect.json` — hottest quarter 0.64× the fires of the coolest [0.58–0.69]; heat vs AUC rank corr. 0.15 |
+| `backend/figures/heat_fig.py` | Jury picture of heat and lightning fires (en, uk) | `results/heat_en.png`, `results/heat_uk.png` |
 | `backend/research/loro_all.py` | Leave-one-region-out for all regions in one table, with fire counts and 95% bootstrap | `results/loro_all.json` — AUC fire 0.649–0.745, sleeping 0.567–0.719 |
 | `backend/research/time_split.py` | Does the model depend on which days it learned from? | `results/time_split.json` |
 | `backend/research/day_auc.py` | Is the model stable from day to day? | `results/day_auc.csv` |
@@ -186,7 +188,7 @@ What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of
 ## 3. Pictures for the jury — backend/figures/
 
 `backend/figures/summary.py` (one table of all headline numbers) · `backend/figures/summary_png.py` · `backend/figures/explain_fig.py` ·
-`backend/figures/explain_auc.py` · `backend/figures/explain_lift.py` · `backend/figures/features_fig.py` · `backend/figures/delays_fig.py` · `backend/figures/zones_demo.py` · `backend/figures/night_rh_fig.py` · `backend/figures/coarse_parts.py` ·
+`backend/figures/explain_auc.py` · `backend/figures/explain_lift.py` · `backend/figures/features_fig.py` · `backend/figures/delays_fig.py` · `backend/figures/zones_demo.py` · `backend/figures/night_rh_fig.py` · `backend/figures/coarse_parts.py` · `backend/figures/heat_fig.py` ·
 `video/scene.html` + `video/render.js` (the 3D explainer video).
 
 ## 4. Checks — backend/tests/ (run by `backend/tests/check_all.py`)

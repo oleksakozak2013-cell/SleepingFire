@@ -1,0 +1,131 @@
+{
+ "seasons": [
+  {
+   "region": "canada_2023",
+   "tmax_median": 23.9,
+   "vpd_median": 0.65,
+   "fires": 362,
+   "auc_fire": 0.719,
+   "auc_fire_ci95": [
+    0.699,
+    0.739
+   ]
+  },
+  {
+   "region": "canada_east",
+   "tmax_median": 24.5,
+   "vpd_median": 0.54,
+   "fires": 22,
+   "auc_fire": 0.649,
+   "auc_fire_ci95": [
+    0.542,
+    0.745
+   ]
+  },
+  {
+   "region": "canada_east_2023",
+   "tmax_median": 27.1,
+   "vpd_median": 0.74,
+   "fires": 148,
+   "auc_fire": 0.609,
+   "auc_fire_ci95": [
+    0.565,
+    0.652
+   ]
+  },
+  {
+   "region": "canada",
+   "tmax_median": 28.5,
+   "vpd_median": 1.05,
+   "fires": 249,
+   "auc_fire": 0.745,
+   "auc_fire_ci95": [
+    0.717,
+    0.772
+   ]
+  },
+  {
+   "region": "west_aug",
+   "tmax_median": 29.7,
+   "vpd_median": 1.37,
+   "fires": 625,
+   "auc_fire": 0.682,
+   "auc_fire_ci95": [
+    0.66,
+    0.702
+   ]
+  },
+  {
+   "region": "east_us",
+   "tmax_median": 30.1,
+   "vpd_median": 0.71,
+   "fires": 9,
+   "auc_fire": 0.729,
+   "auc_fire_ci95": [
+    0.583,
+    0.844
+   ]
+  },
+  {
+   "region": "west",
+   "tmax_median": 31.5,
+   "vpd_median": 1.79,
+   "fires": 875,
+   "auc_fire": 0.742,
+   "auc_fire_ci95": [
+    0.726,
+    0.759
+   ]
+  },
+  {
+   "region": "west_2021",
+   "tmax_median": 31.9,
+   "vpd_median": 1.75,
+   "fires": 688,
+   "auc_fire": 0.683,
+   "auc_fire_ci95": [
+    0.662,
+    0.701
+   ]
+  },
+  {
+   "region": "west_2023",
+   "tmax_median": 33.3,
+   "vpd_median": 2.11,
+   "fires": 708,
+   "auc_fire": 0.675,
+   "auc_fire_ci95": [
+    0.658,
+    0.692
+   ]
+  }
+ ],
+ "spearman_tmax_vs_auc": 0.15,
+ "quarters": {
+  "cells": 544608,
+  "fire_share_by_quarter": [
+   0.0089,
+   0.0064,
+   0.006,
+   0.0057
+  ],
+  "hot_vs_cool_ratio": 0.64,
+  "hot_vs_cool_ci95": [
+   0.58,
+   0.69
+  ]
+ },
+ "importance": {
+  "tmax_after": {
+   "auc_drop": 0.0092,
+   "rank": 8,
+   "of": 9
+  },
+  "vpd_after": {
+   "auc_drop": 0.0013,
+   "rank": 9,
+   "of": 9
+  }
+ },
+ "n_boot": 1000
+}
