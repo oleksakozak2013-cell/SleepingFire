@@ -61,7 +61,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 0c | `backend/sleeping_fire/geo/forest.py` | What grows in every 0.1° cell: share of forest, grass and tropical rainforest from the Copernicus 100 m land cover map (`python -m sleeping_fire forest` → `data/common/forest_01.npz`). |
 | 4 | `backend/sleeping_fire/cells.py` | Matches fires to strikes → `results/regions/<region>/cells.csv` (one row per cell, "did it burn, how late"). |
 | 5 | `backend/sleeping_fire/model/train.py` | Trains the logistic regression for "any fire" and "sleeping fire" → `backend/trained/model.json`. |
-| 5b | `backend/sleeping_fire/model/calibrate.py` | Checks and fixes the percentages (calibration), AUC with 95% bootstrap → `results/calibration.json`. |
+| 5b | `backend/sleeping_fire/model/calibrate.py` | Checks and fixes the percentages (calibration), AUC with 95% bootstrap → `results/calibration.json`; saves `fire.calib_group` (one Platt pair for the east, one for the west; predict.py picks it by `config.calib_group(lat, lon)`). |
 | 5c | `backend/sleeping_fire/model/base_rate.py` | Base rate of each region, so map zones compare a cell with its own region → `backend/trained/own_base.json`. |
 | 6 | `backend/sleeping_fire/sources/fires_live.py` | Live fires right now, all causes (for "caught live" on the map). |
 | 6b | `backend/sleeping_fire/model/predict.py` | Live forecast: today's strikes → risk per cell, plus "why is the risk high here" → `results/forecast/risk.json`. |
@@ -110,7 +110,7 @@ Read top to bottom: this is the order the pipeline runs.
 
 | Script | Question | Result |
 |---|---|---|
-| `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap; `--group` = Platt separately for east/west) | `results/calib_bins.json`, `results/calib_bins_group.json` |
+| `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap; `--group` = Platt separately for east/west, `--live` = the east/west pairs saved in model.json) | `results/calib_bins.json`, `results/calib_bins_group.json`, `results/calib_bins_live.json` |
 | `backend/research/compare.py` | Do new features help? | `results/` (feature comparison) |
 | `backend/research/feat_importance.py` | Which feature matters most? (permutation importance) | `results/feat_importance.csv` |
 | `backend/research/holdover_feats.py` | What tells a sleeping fire from a fast one? | `results/holdover_feats.csv` |

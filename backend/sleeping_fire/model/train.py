@@ -123,6 +123,8 @@ def recalibrate(model, old):
     kept = [t for t in TARGETS if "calib" in old.get(t, {})]
     for t in kept:
         model[t]["calib"] = old[t]["calib"]
+        if "calib_group" in old[t]:
+            model[t]["calib_group"] = old[t]["calib_group"]
     if "holdover_share" in old:
         model["holdover_share"] = old["holdover_share"]
     save(model)

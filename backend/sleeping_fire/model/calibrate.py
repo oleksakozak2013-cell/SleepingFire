@@ -7,7 +7,9 @@ Input:  results/regions/<region>/cells.csv (same data as train.py). Reads model.
   only the two calibration numbers per target; the model weights are not touched.
 Output: results/calibration.png (reliability curve, raw vs recalibrated), results/calibration.json
   (Brier scores, AUC by region with 95% intervals) and the recalibration numbers a, b saved
-  into backend/trained/model.json as fire.calib / holdover.calib.
+  into backend/trained/model.json as fire.calib / holdover.calib, plus fire.calib_group =
+  one Platt pair for the east (east US + east Canada) and one for the west; predict.py
+  uses the pair of the cell's place (config.calib_group).
 Brier score = average of (predicted - real)^2. Lower is better. We compare it with
   a "lazy" forecast that always says the base rate (the share of fires in training).
 Run: python -m sleeping_fire calibrate
@@ -26,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 from sleeping_fire import paths
-from sleeping_fire.config import SEASONS
+from sleeping_fire.config import SEASONS, group_of
 from sleeping_fire.model.train import FEATS, fit, load_regions
 from sleeping_fire.sources.weather_history import add_extra
 
@@ -243,9 +245,36 @@ def choose_fixes(h):
     ho_off = sum(ho_wins.values()) >= 3
     if ho_off:
         calib["holdover"] = (1.0, 0.0)
-    checks = {"fire": {"raw_beats_platt_by_region": fire_wins, "platt_off": fire_off},
+    checks = {"fire": {"raw_beats_platt_by_region": fire_wins, "platt_off": fire_off,
+                       "group_brier_by_region": group_brier(h)},
               "holdover": {"raw_beats_platt_by_region": ho_wins, "platt_off": ho_off, "brier_by_region": ho_brier}}
     return calib, checks
+
+
+def group_pairs(h):
+    """СВІТ-35: one Platt pair per calibration group (east / west), learned on ALL held-out
+    predictions of that group. predict.py picks the pair by the cell's place. Why not the
+    raw %: in the top 20 % risk cells raw expects 370 fires in the west (real 477) and 148 in
+    the east US (real 3); the group pairs make that 488 and 116 (calib_bins.py --live)."""
+    pairs = {}
+    for g in ("east", "west"):
+        ds = [d for d in h.parts if group_of(d) == g]
+        if ds:
+            pairs[g] = [round(float(v), 4) for v in platt(*h.z_y("fire", ds))]
+    return pairs
+
+
+def group_brier(h):
+    """Honest Brier of the group fix per region (pair learned on the OTHER regions of the same
+    group) next to raw, so calibration.json shows what the group pairs cost or win."""
+    out = {}
+    for d in h.parts:
+        ds = [o for o in h.parts if o != d and group_of(o) == group_of(d)] or h.others(d)
+        a, b = platt(*h.z_y("fire", ds))
+        y = h.ys["fire"][d]
+        out[d] = {"group": group_of(d), "raw": round(brier(h.raw("fire", d), y), 7),
+                  "group_platt": round(brier(sig(a * h.zs["fire"][d] + b), y), 7)}
+    return out
 
 
 def held_out_predictions(h, target):
@@ -423,6 +452,7 @@ def save(report, calib, h):
     json.dump(report, open(paths.RESULTS / "calibration.json", "w"), indent=1)
     for t in calib:
         model[t]["calib"] = report[t]["calib_a_b"]
+    model["fire"]["calib_group"] = report["fire"]["calib_group"] = group_pairs(h)
     # The map uses the SIMPLE sleeping-fire model (13.11: as good as the own model by
     # per-region AUC, 0.684 vs 0.682, and far easier to explain): sleeping chance =
     # chance of any fire x share of fires that were sleeping (here: all regions).

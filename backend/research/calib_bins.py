@@ -12,8 +12,10 @@ Output: results/calib_bins.json and a printed table. model.json is not changed.
 With --group, Platt for a held-out region is learned only on the other
 regions of its group ("east" = east US + east Canada, "west" = the rest), so
 the east does not borrow the west's fire rate. Brier score is printed too.
+With --live, the risk uses the east/west Platt pairs saved in model.json by
+calibrate (fire.calib_group) - the numbers the map really shows (СВІТ-35).
 
-Usage:  python backend/research/calib_bins.py [--group]
+Usage:  python backend/research/calib_bins.py [--group | --live]
 """
 import json
 import sys
@@ -23,20 +25,13 @@ import numpy as np
 import pandas as pd
 
 from sleeping_fire import paths
-from sleeping_fire.config import keep_own_country
+from sleeping_fire.config import group_of, keep_own_country
 from sleeping_fire.model.calibrate import loo_z, platt, sig
 from sleeping_fire.model.train import FEATS, REGIONS
 from sleeping_fire.sources.weather_history import add_extra
 
 N_BINS = 5
 N_BOOT = 2000
-EAST = {"results_east_us", "results_canada_east"}
-
-
-def group_of(d):
-    return "east" if d in EAST else "west"
-
-
 def load_parts():
     return {d: add_extra(keep_own_country(d, pd.read_csv(paths.results_dir(d) / "cells.csv")),
                          paths.data_dir(d)).dropna(subset=FEATS)
@@ -46,6 +41,12 @@ def load_parts():
 def honest_risk(zs, ys, held, by_group=False):
     others = [d for d in zs if d != held and (not by_group or group_of(d) == group_of(held))]
     a, b = platt(np.concatenate([zs[d] for d in others]), np.concatenate([ys[d] for d in others]))
+    return sig(a * zs[held] + b)
+
+
+def live_risk(zs, held):
+    """The map's own percentages: the model.json pair of the region's group."""
+    a, b = json.load(open(paths.MODEL))["fire"]["calib_group"][group_of(held)]
     return sig(a * zs[held] + b)
 
 
@@ -80,14 +81,15 @@ def print_table(out):
 
 
 def main():
-    by_group = "--group" in sys.argv
+    by_group, live = "--group" in sys.argv, "--live" in sys.argv
     parts = load_parts()
     z_all, _ = loo_z(parts)
     zs = z_all["fire"]
     ys = {d: parts[d]["fire"].values.astype(float) for d in parts}
-    out = {d: region_report(honest_risk(zs, ys, d, by_group), ys[d]) for d in parts}
+    risk = (lambda d: live_risk(zs, d)) if live else (lambda d: honest_risk(zs, ys, d, by_group))
+    out = {d: region_report(risk(d), ys[d]) for d in parts}
     print_table(out)
-    name = "calib_bins_group.json" if by_group else "calib_bins.json"
+    name = "calib_bins_live.json" if live else "calib_bins_group.json" if by_group else "calib_bins.json"
     json.dump(out, open(os.path.join(paths.RESULTS, name), "w"), indent=1)
 
 

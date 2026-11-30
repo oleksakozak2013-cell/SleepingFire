@@ -171,6 +171,24 @@ def in_canada(lon, lat):
     return (lat >= 52) | (lon >= -60) | Path(_CANADA_SOUTH).contains_points(np.c_[lon, lat])
 
 
+# Calibration groups (СВІТ-35, 30.11). One Platt pair for the whole world made the east US
+# look ~70x too risky and the west half as risky as it is (calib_bins.json, 29.11), so the
+# east (east US + east Canada) and the west (everything else) each get their own pair.
+EAST_REGIONS = {"results_east_us", "results_canada_east"}
+
+
+def group_of(d):
+    """Calibration group of a training region folder name: "east" or "west"."""
+    return "east" if any(e in str(d) for e in EAST_REGIONS) else "west"
+
+
+def calib_group(lat, lon):
+    """Calibration group of a place: the east_us / canada_east boxes are "east" (west US ends
+    at 102W, west Canada at 100W); everything else in the world counts as "west"."""
+    edge = -100.0 if lat >= 49.0 else -102.0
+    return "east" if edge <= lon <= -57.0 and 24.0 <= lat <= 62.0 else "west"
+
+
 def keep_own_country(d, df):
     """Drop cells outside the country whose fire base the region uses (only canada_east needs it)."""
     if "canada_east" in str(d):   # also its extra seasons (canada_east_2023)

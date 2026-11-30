@@ -42,7 +42,7 @@ from sleeping_fire.sources import lightning as gl
 from sleeping_fire.sources import terrain as gt
 from sleeping_fire.geo import land
 from sleeping_fire.sources.weather_history import EXTRA, coarse, feats_at
-from sleeping_fire.config import REGIONS as _R, DIRS
+from sleeping_fire.config import REGIONS as _R, DIRS, calib_group
 
 REGION_DEMO = (-130.0, 31.0, -103.0, 55.0)   # демо: захід Північної Америки (там, де вчилась модель)
 # Наживо: обидві Америки — поле зору двох супутників. GOES-18 (137° з. д.) бачить захід,
@@ -282,13 +282,17 @@ def wkey(lat, lon):
     return snap(lat, g), snap(lon, g)
 
 
-def prob(m, x):
+def prob(m, x, group=None):
     # Logistic regression by hand: scale each feature like in training,
     # multiply by its weight, add them up (z), then squash z into 0..1 with the sigmoid.
     # x is a dict {feature: value}; each model reads only its own feature list.
+    # group = "east" / "west" (config.calib_group): its own Platt pair, if calibrate saved one.
     xs = [x[f] for f in m["features"]]
     z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], xs, m["mean"], m["scale"]))
-    if "calib" in m:   # honest-percent fix from calib.py (Platt): same order, truer %
+    if group and group in m.get("calib_group", {}):
+        a, b = m["calib_group"][group]
+        z = a * z + b
+    elif "calib" in m:   # honest-percent fix from calib.py (Platt): same order, truer %
         a, b = m["calib"]
         z = a * z + b
     return 1 / (1 + math.exp(-z))
@@ -396,7 +400,7 @@ def cell_features(r, g, ge, mean_of, model):
 
 def cell_risk(r, v, x, g, fl, model):
     """One forecast row: chances of any fire and of a sleeping fire + what the map shows."""
-    fire = prob(model["fire"], v)
+    fire = prob(model["fire"], v, calib_group(r.lat, r.lon))
     # sleeping = chance of any fire x share of sleeping fires (the simple model from calibrate,
     # 13.11: not worse than a separate one); an old model.json still has the separate model
     holdover = fire * model["holdover_share"] if "holdover_share" in model else min(prob(model["holdover"], v), fire)
