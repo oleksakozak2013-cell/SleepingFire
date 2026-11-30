@@ -168,6 +168,11 @@ function controls(doc) {
   }
   if (mine.leg && mine.tp) { const c = cut(mine.leg, mine.tp); area -= c;
     if (c > 4) bad.push('#leg and #tp cover each other (' + Math.round(c) + ' px2)'); }
+  // SVIT-39: the live flash count (#note, or its one-line copy #notem when sideways) must be readable.
+  const txt = id => { const el = doc.getElementById(id); return el && shown(el, getComputedStyle(el)) &&
+    el.getBoundingClientRect().height > 4 ? el.textContent.trim() : ''; };
+  const leg = doc.getElementById('leg');  // a folded legend (phone default) hides it on purpose
+  if (leg && !leg.classList.contains('min') && !txt('note') && !txt('notem')) bad.push('flash count (#note / #notem) is not visible');
   const share = area / (W * H);
   if (share > COVER) bad.push('legend + storm player hide ' + Math.round(share * 100) + '%% of the map (max ' + Math.round(COVER * 100) + '%%)');
   return {share: Math.round(share * 100), bad: bad};

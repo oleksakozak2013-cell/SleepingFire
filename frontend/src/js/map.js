@@ -197,6 +197,7 @@ function build(){if(!READY)return;TP=1440;if(TT){clearInterval(TT);TT=null}const
  {const R=(D.fires||[]).filter(f=>f.kind!=='no_strike'),a=R.filter(f=>f.zone>=2).length,c=document.getElementById('fcap');c.textContent=R.length?T('fcap').replace('{a}',a).replace('{n}',R.length).replace('{v}',plural(a,T('fcap_v'))):''}
  const p=D.stats,nz=cur==='live'&&!D.zones.features.length;document.querySelector('#leg .bar').style.display=nz?'none':'';document.getElementById('legs').style.display=nz?'none':'';
  document.getElementById('note').innerHTML=(nz?`<b>${T('no_z')}</b><br>`:'')+(cur==='demo'?T('demo_note'):T('live_note')).replace('{n}',(p.flashes||0).toLocaleString(loc)).replace('{f}',plural(p.flashes||0,T('flash_f'))).replace('{t}',U.d(p.generated.slice(0,16)));
+ {const m=document.getElementById('notem'),n=document.getElementById('note');m.textContent=nz?T('no_z'):`⚡ ${(p.flashes||0).toLocaleString(loc)} ${plural(p.flashes||0,T('flash_f'))} · ${U.d(p.generated.slice(0,16))}`;m.title=n.textContent}
  document.querySelectorAll('#ds button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
  tpInit()}
 function tpShow(m){TP=m;const rec=['>',['get','t'],m-60],on=m<1440,zf=['<=',['get','t'],m];
