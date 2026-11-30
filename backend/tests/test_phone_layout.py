@@ -26,6 +26,9 @@ Checks for each page:
   6) map.html only, at load: the zone legend (#leg) and the storm player (#tp) stay on the
      screen, do not cover each other or the other map buttons (#ds, #srch, #lyb, #tpb), and
      together hide at most MAX_COVER of the map, so the map itself stays visible (SVIT-36).
+  7) map.html only: everything above is measured twice — upright (375 x 812) and with the
+     phone turned sideways (812 x 375, LANDSCAPE), and every card must fit the screen
+     height too, so the map stays usable in both orientations (SVIT-37).
 """
 import json
 import os
@@ -40,6 +43,8 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
     sys.stdout.reconfigure(encoding="utf-8")
 
 WIDTH = 375
+HEIGHT = 812
+LANDSCAPE = (812, 375)  # the same phone turned sideways: map.html is measured this way too
 MIN_PX = 14
 MIN_TAP = 44
 MAX_COVER = 0.30  # share of the phone screen the legend + storm player may cover
@@ -138,6 +143,8 @@ function measureSheet(doc) {
   }
   const b = s.getBoundingClientRect(), wide = [];
   if (b.left < -1 || b.right > W + 1) wide.push('card box ' + Math.round(b.left) + '..' + Math.round(b.right) + ' px');
+  const SH = doc.documentElement.clientHeight;
+  if (b.top < -1 || b.bottom > SH + 1) wide.push('card box ' + Math.round(b.top) + '..' + Math.round(b.bottom) + ' px tall on a ' + SH + ' px screen');
   if (s.scrollWidth > s.clientWidth + 1) wide.push('scrolls sideways inside: ' + s.scrollWidth + ' > ' + s.clientWidth + ' px');
   return {tiny: r.tiny, tinyCount: r.tinyCount, small: small.slice(0, 8), smallCount: small.length, wide: wide};
 }
@@ -189,7 +196,12 @@ frame.addEventListener('load', () => setTimeout(() => {
     next(0);
   }, 1500);
 }, 3000));
-""" % (WIDTH, MIN_PX, MIN_TAP, MAX_COVER)
+"""
+
+
+def probe_js(width):
+    """The probe script for a screen `width` px wide."""
+    return PROBE_JS % (width, MIN_PX, MIN_TAP, MAX_COVER)
 
 
 def find_chrome():
@@ -200,20 +212,20 @@ def find_chrome():
     return shutil.which("chrome") or shutil.which("google-chrome")
 
 
-def wrapper_html(page_path):
-    """The wrapper page: a 375 px iframe around the page and the probe script."""
+def wrapper_html(page_path, width=WIDTH, height=HEIGHT):
+    """The wrapper page: a width x height iframe around the page and the probe script."""
     url = page_path.resolve().as_uri()
     flag = "true" if page_path.name == "map.html" else "false"
     return (f'<!doctype html><html><body style="margin:0">'
-            f'<iframe id="f" src="{url}" style="width:{WIDTH}px;height:812px;border:0"></iframe>'
-            f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};{PROBE_JS}</script></body></html>')
+            f'<iframe id="f" src="{url}" style="width:{width}px;height:{height}px;border:0"></iframe>'
+            f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};{probe_js(width)}</script></body></html>')
 
 
-def probe(chrome, page_path, tmp):
-    """Open one page in the 375 px iframe and return the measured dict."""
-    wrap = os.path.join(tmp, "wrap_" + page_path.stem + ".html")
+def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT):
+    """Open one page in a width x height iframe and return the measured dict."""
+    wrap = os.path.join(tmp, f"wrap_{page_path.stem}_{width}.html")
     with open(wrap, "w", encoding="utf-8") as f:
-        f.write(wrapper_html(page_path))
+        f.write(wrapper_html(page_path, width, height))
     profile = tempfile.mkdtemp(prefix="sf_phone_", dir=tmp)
     cmd = [chrome, "--headless=new", "--allow-file-access-from-files", "--disable-gpu",
            "--use-angle=swiftshader", "--enable-unsafe-swiftshader", f"--user-data-dir={profile}",
@@ -237,13 +249,13 @@ def probe(chrome, page_path, tmp):
                       .replace("&lt;", "<").replace("&gt;", ">"))
 
 
-def problems_of(page, res):
+def problems_of(page, res, width=WIDTH):
     """Human lines for everything wrong on one page (empty list = fine)."""
     if "error" in res:
         return [f"{page}: {res['error']}"]
     bad = []
-    if res["docW"] > WIDTH + 1:
-        bad.append(f"{page}: page is {res['docW']} px wide on a {WIDTH} px phone (sideways scroll)")
+    if res["docW"] > width + 1:
+        bad.append(f"{page}: page is {res['docW']} px wide on a {width} px phone (sideways scroll)")
     bad += [f"{page}: sticks out: {o}" for o in res["over"]]
     if res["tinyCount"]:
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
@@ -256,7 +268,7 @@ def problems_of(page, res):
         if card["tinyCount"]:
             bad.append(f"{where}: {card['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. "
                        + "; ".join(card["tiny"]))
-        bad += [f"{where}: does not fit {WIDTH} px: {w}" for w in card.get("wide", [])]
+        bad += [f"{where}: does not fit {width} px: {w}" for w in card.get("wide", [])]
         if card["smallCount"]:
             bad.append(f"{where}: {card['smallCount']} button(s) smaller than {MIN_TAP} px, e.g. "
                        + "; ".join(card["small"]))
@@ -275,12 +287,15 @@ def main():
             if not path.exists():
                 bad.append(f"{page}: missing, run python -m sleeping_fire site")
                 continue
-            res = probe(chrome, path, tmp)
-            found = problems_of(page, res)
-            bad += found
-            if not found:
-                extra = f", legend + storm player hide {(res.get('controls') or {}).get('share', '?')}% of the map, one tap opens the zone card, every card fits {WIDTH} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
-                print(f"OK {page}: fits {WIDTH} px, text >= {MIN_PX} px{extra}")
+            screens = [(WIDTH, HEIGHT)] + ([LANDSCAPE] if page == "map.html" else [])
+            for w, h in screens:
+                name = page if (w, h) == (WIDTH, HEIGHT) else f"{page} {w}x{h}"
+                res = probe(chrome, path, tmp, w, h)
+                found = problems_of(name, res, w)
+                bad += found
+                if not found:
+                    extra = f", legend + storm player hide {(res.get('controls') or {}).get('share', '?')}% of the map, one tap opens the zone card, every card fits {w}x{h} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
+                    print(f"OK {name}: fits {w} px, text >= {MIN_PX} px{extra}")
     for line in bad:
         print("FAIL", line)
     return 1 if bad else 0
