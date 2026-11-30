@@ -97,6 +97,12 @@ SEASONS = {
     # GOES-West was GOES-17 then, so the season carries its own bucket.
     "west_2020": ("west", datetime(2020, 8, 15, 18, tzinfo=timezone.utc), datetime(2020, 8, 26, 0, tzinfo=timezone.utc),
                   "2020-08-14", "2020-09-06", "https://noaa-goes17.s3.amazonaws.com"),
+    # СВІТ-42 (30.11): British Columbia after the June 2021 "heat dome" (Lytton 49.6 C).
+    # Busiest 11 days of NFDB lightning fires in the canada box, summer 2021: 30.06-10.07 = 774
+    # (BC 934, AB 371, SK 349 over 15.06-30.08); the dome storms of 30.06-01.07 open the window.
+    # GOES-West was GOES-17 then.
+    "canada_2021": ("canada", datetime(2021, 6, 29, 18, tzinfo=timezone.utc), datetime(2021, 7, 10, 0, tzinfo=timezone.utc),
+                    "2021-06-28", "2021-07-21", "https://noaa-goes17.s3.amazonaws.com"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.

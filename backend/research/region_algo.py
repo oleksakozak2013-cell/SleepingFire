@@ -37,7 +37,7 @@ BOOT = 300
 MIN_POS = 5    # fewer positives in a test half -> AUC too noisy, skip
 # Climate zone of each territory (Köppen, rough): the world map will use the same 3 groups.
 ZONE = {"west": "arid", "west_aug": "arid", "west_2021": "arid", "west_2023": "arid",
-        "canada": "boreal", "canada_2023": "boreal", "canada_east": "boreal",
+        "canada": "boreal", "canada_2023": "boreal", "canada_2021": "boreal", "canada_east": "boreal",
         "east_us": "humid"}
 ZONES = sorted(set(ZONE.values()))
 rng = np.random.default_rng(0)
