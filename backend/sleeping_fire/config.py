@@ -92,6 +92,11 @@ SEASONS = {
                          datetime(2023, 6, 12, 0, tzinfo=timezone.utc), "2023-05-31", "2023-06-23"),
     "east_us_2022": ("east_us", datetime(2022, 8, 4, 18, tzinfo=timezone.utc), datetime(2022, 8, 15, 0, tzinfo=timezone.utc),
                      "2022-08-03", "2022-08-26"),
+    # СВІТ-41 (30.11): August 2020 California "lightning siege" after a record heat wave
+    # (dry storms 15-19.08.2020 started hundreds of fires: SCU, LNU, CZU complexes).
+    # GOES-West was GOES-17 then, so the season carries its own bucket.
+    "west_2020": ("west", datetime(2020, 8, 15, 18, tzinfo=timezone.utc), datetime(2020, 8, 26, 0, tzinfo=timezone.utc),
+                  "2020-08-14", "2020-09-06", "https://noaa-goes17.s3.amazonaws.com"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
