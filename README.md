@@ -122,16 +122,18 @@ sleeping-fire/
 
 ## How it works — шлях даних одним поглядом
 
-| Крок | Файл | Що виходить |
-|---|---|---|
-| 1. Блискавки | `backend/sleeping_fire/sources/lightning.py` | удари GOES GLM у рамці регіону → `data/<region>/` |
-| 2. Погода | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | спека, вологість, VPD, дні без дощу до грози, вітер після |
-| 3. Клітинки | `backend/sleeping_fire/cells.py` | квадрат ~10 км × день з ударами, мітки «пожежа» / «спляча» → `results/regions/<region>/cells.csv` |
-| 4. Модель | `backend/sleeping_fire/model/train.py` | логістична регресія, перевірка на регіоні, якого не бачила → `backend/trained/model.json` |
-| 5. Чесні відсотки | `backend/sleeping_fire/model/calibrate.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,715**, захід США 0,743) |
-| 6. Прогноз зараз | `backend/sleeping_fire/model/predict.py` | удари за добу + погода → `results/forecast/risk.json` |
-| 7. Зони | `backend/sleeping_fire/map/zones.py` | гладкі зони ×2/×4/×8 від бази регіону; на заході США зона ×2 — 11% площі, у ній у 3,7 раза більше сплячих пожеж (`results/lift_boot.csv`, 95%: 2,5–4,3) |
-| 8. Сайт | `backend/sleeping_fire/site/build.py` | мапа й сторінки → `frontend/dist/` |
+| Крок | Команда | Файл | Що виходить |
+|---|---|---|---|
+| 1. Блискавки | `python -m sleeping_fire lightning`<br>`python -m sleeping_fire lightning-meteosat` | `backend/sleeping_fire/sources/lightning.py` | удари GOES GLM у рамці регіону → `data/<region>/` |
+| 2. Пожежі | `python -m sleeping_fire fires-usa`<br>`python -m sleeping_fire fires-canada`<br>`python -m sleeping_fire fires-inpe`<br>`python -m sleeping_fire fires-satellite` | `backend/sleeping_fire/sources/fires_usa.py` | пожежі від блискавок із баз причин (або супутникові мітки) → `data/<region>/` |
+| 3. Погода | `python -m sleeping_fire weather`<br>`python -m sleeping_fire weather-history` | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | спека, вологість, VPD, дні без дощу до грози, вітер після |
+| 4. Земля | `python -m sleeping_fire terrain`<br>`python -m sleeping_fire forest`<br>`python -m sleeping_fire land` | `backend/sleeping_fire/sources/terrain.py`, `backend/sleeping_fire/geo/forest.py` | висота, перепад, частка лісу; клітинки моря відкидаються |
+| 5. Клітинки | `python -m sleeping_fire cells` | `backend/sleeping_fire/cells.py` | квадрат ~10 км × день з ударами, мітки «пожежа» / «спляча» → `results/regions/<region>/cells.csv` |
+| 6. Модель | `python -m sleeping_fire train`<br>`python -m sleeping_fire base-rate` | `backend/sleeping_fire/model/train.py` | логістична регресія, перевірка на регіоні, якого не бачила → `backend/trained/model.json` |
+| 7. Чесні відсотки | `python -m sleeping_fire calibrate` | `backend/sleeping_fire/model/calibrate.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,715**, захід США 0,743) |
+| 8. Прогноз зараз | `python -m sleeping_fire fires-live`<br>`python -m sleeping_fire predict` | `backend/sleeping_fire/model/predict.py` | удари за добу + погода → `results/forecast/risk.json` |
+| 9. Зони | `python -m sleeping_fire zones` | `backend/sleeping_fire/map/zones.py` | гладкі зони ×2/×4/×8 від бази регіону; на заході США зона ×2 — 11% площі, у ній у 3,7 раза більше сплячих пожеж (`results/lift_boot.csv`, 95%: 2,5–4,3) |
+| 10. Сайт | `python -m sleeping_fire timeline`<br>`python -m sleeping_fire knowledge`<br>`python -m sleeping_fire site` | `backend/sleeping_fire/site/build.py` | мапа й сторінки → `frontend/dist/` |
 
 ## Як повторити за 5 кроків
 

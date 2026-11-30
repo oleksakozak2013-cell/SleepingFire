@@ -123,16 +123,18 @@ does, what goes in, what comes out and how to run it. Map of all files:
 
 ## How it works — the data path at a glance
 
-| Step | File | Output |
-|---|---|---|
-| 1. Lightning | `backend/sleeping_fire/sources/lightning.py` | GOES GLM flashes inside the region box → `data/<region>/` |
-| 2. Weather | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | heat, humidity, VPD, dry days before the storm, wind after |
-| 3. Cells | `backend/sleeping_fire/cells.py` | ~10 km square × day with strikes, labels "fire" / "holdover" → `results/regions/<region>/cells.csv` |
-| 4. Model | `backend/sleeping_fire/model/train.py` | logistic regression, tested on a region it never saw → `backend/trained/model.json` |
-| 5. Honest percentages | `backend/sleeping_fire/model/calibrate.py` | Platt correction, Brier, AUC per region → `results/calibration.json` (mean fire AUC **0.715**, western US 0.743) |
-| 6. Forecast now | `backend/sleeping_fire/model/predict.py` | last day's strikes + weather → `results/forecast/risk.json` |
-| 7. Zones | `backend/sleeping_fire/map/zones.py` | smooth ×2/×4/×8 zones from the region's own base rate; in the western US the ×2 zone is 11% of the area and holds 3.7× more holdover fires (`results/lift_boot.csv`, 95%: 2.5–4.3) |
-| 8. Site | `backend/sleeping_fire/site/build.py` | map and pages → `frontend/dist/` |
+| Step | Command | File | Output |
+|---|---|---|---|
+| 1. Lightning | `python -m sleeping_fire lightning`<br>`python -m sleeping_fire lightning-meteosat` | `backend/sleeping_fire/sources/lightning.py` | GOES GLM flashes inside the region box → `data/<region>/` |
+| 2. Fires | `python -m sleeping_fire fires-usa`<br>`python -m sleeping_fire fires-canada`<br>`python -m sleeping_fire fires-inpe`<br>`python -m sleeping_fire fires-satellite` | `backend/sleeping_fire/sources/fires_usa.py` | lightning fires from cause databases (or satellite labels) → `data/<region>/` |
+| 3. Weather | `python -m sleeping_fire weather`<br>`python -m sleeping_fire weather-history` | `backend/sleeping_fire/sources/weather.py`, `backend/sleeping_fire/sources/weather_history.py` | heat, humidity, VPD, dry days before the storm, wind after |
+| 4. Ground | `python -m sleeping_fire terrain`<br>`python -m sleeping_fire forest`<br>`python -m sleeping_fire land` | `backend/sleeping_fire/sources/terrain.py`, `backend/sleeping_fire/geo/forest.py` | elevation, relief, forest share; sea cells are dropped |
+| 5. Cells | `python -m sleeping_fire cells` | `backend/sleeping_fire/cells.py` | ~10 km square × day with strikes, labels "fire" / "holdover" → `results/regions/<region>/cells.csv` |
+| 6. Model | `python -m sleeping_fire train`<br>`python -m sleeping_fire base-rate` | `backend/sleeping_fire/model/train.py` | logistic regression, tested on a region it never saw → `backend/trained/model.json` |
+| 7. Honest percentages | `python -m sleeping_fire calibrate` | `backend/sleeping_fire/model/calibrate.py` | Platt correction, Brier, AUC per region → `results/calibration.json` (mean fire AUC **0.715**, western US 0.743) |
+| 8. Forecast now | `python -m sleeping_fire fires-live`<br>`python -m sleeping_fire predict` | `backend/sleeping_fire/model/predict.py` | last day's strikes + weather → `results/forecast/risk.json` |
+| 9. Zones | `python -m sleeping_fire zones` | `backend/sleeping_fire/map/zones.py` | smooth ×2/×4/×8 zones from the region's own base rate; in the western US the ×2 zone is 11% of the area and holds 3.7× more holdover fires (`results/lift_boot.csv`, 95%: 2.5–4.3) |
+| 10. Site | `python -m sleeping_fire timeline`<br>`python -m sleeping_fire knowledge`<br>`python -m sleeping_fire site` | `backend/sleeping_fire/site/build.py` | map and pages → `frontend/dist/` |
 
 ## Reproduce in 5 steps
 

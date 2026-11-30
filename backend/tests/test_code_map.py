@@ -7,8 +7,9 @@ Two rules, so the code map for the GENIUS jury never goes stale:
      frontend/src/ is named in CODE_MAP.md (a new file without its line is an error);
   3. every step of `python -m sleeping_fire` (STEPS in __main__.py) has a table row
      "| `python -m sleeping_fire <step>` | what a person sees |" with a real sentence;
-  4. every step is named in the "whole path" picture (between <!-- flow --> markers).
-Input:  docs/CODE_MAP.md and the files of the project
+  4. every step is named in the "whole path" picture (between <!-- flow --> markers);
+  5. every step has its command in the "How it works" table of README.md and README.en.md.
+Input:  docs/CODE_MAP.md, README.md, README.en.md and the files of the project
 Output: "OK ..." or what is missing
 Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
 """
@@ -52,7 +53,21 @@ def steps_not_in_flow(text):
     return [s for s in STEPS if s not in named]
 
 
+def steps_not_in_readme(name):
+    """Steps of `python -m sleeping_fire` missing from the 'How it works' table of one README."""
+    from sleeping_fire.__main__ import STEPS
+    text = open(paths.ROOT / name, encoding="utf-8").read()
+    m = re.search(r"^## How it works.*?(?=^## )", text, re.S | re.M)
+    named = set(re.findall(r"`python -m sleeping_fire ([\w-]+)`", m.group(0) if m else ""))
+    return [s for s in STEPS if s not in named]
+
+
 def main():
+    for readme in ("README.md", "README.en.md"):
+        lost = steps_not_in_readme(readme)
+        if lost:
+            print(f"FAIL: steps missing from the 'How it works' table of {readme}: {lost}")
+            sys.exit(1)
     text = open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read()
     not_in_flow = steps_not_in_flow(text)
     if not_in_flow:
