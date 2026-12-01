@@ -35,6 +35,10 @@ Checks for each page:
   9) map.html only (SVIT-59): the zone card is opened on a zone that has elev_band, and its
      text must contain that band's eb0/eb1/eb2 words from texts.py (English or Ukrainian),
      so the "lowlands / middle / highlands of its region" line cannot vanish silently.
+ 10) map.html in BOTH languages (SVIT-61): English texts are longer, so the map is measured
+     once per language in LANGS (portrait and landscape). The language is chosen the way
+     settings.html does it: sf_settings {lang} in localStorage before the page loads; the
+     probe reads <html lang> back, so a switch that silently failed is a FAIL too.
 """
 import ast
 import json
@@ -54,6 +58,7 @@ HEIGHT = 812
 LANDSCAPE = (812, 375)  # the same phone turned sideways: map.html is measured this way too
 MIN_PX = 14
 MIN_TAP = 44
+LANGS = ["en", "uk"]  # map.html is measured in each language (settings.html switch)
 MAX_COVER = 0.30  # share of the phone screen the legend + storm player may cover
 PAGES = ["index.html", "map.html", "about.html", "settings.html"]
 CHROME_PLACES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -213,6 +218,7 @@ const done = out => { document.getElementById('out').textContent = 'RESULT' + JS
 frame.addEventListener('load', () => setTimeout(() => {
   let out;
   try { out = measure(frame.contentDocument); } catch (e) { done({error: String(e)}); return; }
+  out.lang = frame.contentDocument.documentElement.lang;
   if (window.HOME) { try { out.home = home(frame.contentDocument); } catch (e) { out.home = {bad: [String(e)]}; } }
   if (!window.OPEN_ZONE) { done(out); return; }
   out.cards = {};
@@ -251,21 +257,28 @@ def find_chrome():
     return shutil.which("chrome") or shutil.which("google-chrome")
 
 
-def wrapper_html(page_path, width=WIDTH, height=HEIGHT):
-    """The wrapper page: a width x height iframe around the page and the probe script."""
+def wrapper_html(page_path, width=WIDTH, height=HEIGHT, lang=None):
+    """The wrapper page: a width x height iframe around the page and the probe script.
+
+    lang ("en"/"uk") is saved as sf_settings in localStorage before the iframe loads,
+    the same key settings.html writes, so the page opens in that language."""
     url = page_path.resolve().as_uri()
+    pre = ""
+    if lang:
+        pre = ("<script>try{localStorage.setItem('sf_settings',JSON.stringify({lang:'%s',v16:2}))}"
+               "catch(e){}</script>" % lang)
     flag = "true" if page_path.name == "map.html" else "false"
     home = "true" if page_path.name == "index.html" else "false"
-    return (f'<!doctype html><html><body style="margin:0">'
+    return (f'<!doctype html><html><body style="margin:0">{pre}'
             f'<iframe id="f" src="{url}" style="width:{width}px;height:{height}px;border:0"></iframe>'
             f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};window.HOME={home};{probe_js(width)}</script></body></html>')
 
 
-def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT):
-    """Open one page in a width x height iframe and return the measured dict."""
-    wrap = os.path.join(tmp, f"wrap_{page_path.stem}_{width}.html")
+def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT, lang=None):
+    """Open one page in a width x height iframe (in language lang, if given) and return the measured dict."""
+    wrap = os.path.join(tmp, f"wrap_{page_path.stem}_{width}_{lang or 'def'}.html")
     with open(wrap, "w", encoding="utf-8") as f:
-        f.write(wrapper_html(page_path, width, height))
+        f.write(wrapper_html(page_path, width, height, lang))
     profile = tempfile.mkdtemp(prefix="sf_phone_", dir=tmp)
     cmd = [chrome, "--headless=new", "--allow-file-access-from-files", "--disable-gpu",
            "--use-angle=swiftshader", "--enable-unsafe-swiftshader", f"--user-data-dir={profile}",
@@ -355,10 +368,14 @@ def main():
                 bad.append(f"{page}: missing, run python -m sleeping_fire site")
                 continue
             screens = [(WIDTH, HEIGHT)] + ([LANDSCAPE] if page == "map.html" else [])
-            for w, h in screens:
+            langs = LANGS if page == "map.html" else [None]
+            for (w, h), lang in [(s, l) for l in langs for s in screens]:
                 name = page if (w, h) == (WIDTH, HEIGHT) else f"{page} {w}x{h}"
-                res = probe(chrome, path, tmp, w, h)
+                name += f" [{lang}]" if lang else ""
+                res = probe(chrome, path, tmp, w, h, lang)
                 found = problems_of(name, res, w)
+                if lang and "error" not in res and res.get("lang") != lang:
+                    found.append(f"{name}: language switch failed, page opened in {res.get('lang')!r}")
                 bad += found
                 if not found:
                     if page == "index.html":
