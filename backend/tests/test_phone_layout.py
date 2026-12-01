@@ -29,6 +29,9 @@ Checks for each page:
   7) map.html only: everything above is measured twice — upright (375 x 812) and with the
      phone turned sideways (812 x 375, LANDSCAPE), and every card must fit the screen
      height too, so the map stays usable in both orientations (SVIT-37).
+  8) index.html only (SVIT-45): the first screen shows the "open the map" button whole
+     (no scrolling needed to start), every .btn link is >= 44 px tall and wide, and the
+     three hero counters (.ctr) stay on the screen without covering each other.
 """
 import json
 import os
@@ -177,11 +180,34 @@ function controls(doc) {
   if (share > COVER) bad.push('legend + storm player hide ' + Math.round(share * 100) + '%% of the map (max ' + Math.round(COVER * 100) + '%%)');
   return {share: Math.round(share * 100), bad: bad};
 }
+// Home page: the way into the map is on the first screen and easy to tap (SVIT-45).
+function home(doc) {
+  const H = doc.documentElement.clientHeight, bad = [];
+  const btns = [...doc.querySelectorAll('a.btn')].filter(a => shown(a, getComputedStyle(a)));
+  if (!btns.length) bad.push('no .btn links');
+  for (const a of btns) { const r = a.getBoundingClientRect();
+    if (r.height < TAP - 0.5 || r.width < TAP - 0.5)
+      bad.push('button "' + a.textContent.trim().slice(0, 20) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' px'); }
+  const first = doc.querySelector('.hud a.btn[href="map.html"]');
+  if (!first) bad.push('no map button in the first screen (.hud)');
+  else { const r = first.getBoundingClientRect();
+    if (r.top < -1 || r.bottom > H + 1 || r.left < -1 || r.right > W + 1)
+      bad.push('map button not whole on the first screen: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' px of ' + H); }
+  const ctr = [...doc.querySelectorAll('.ctr > div')].map(d => d.getBoundingClientRect());
+  if (ctr.length !== 3) bad.push('hero counters: ' + ctr.length + ' instead of 3');
+  ctr.forEach((r, i) => {
+    if (r.left < -1 || r.right > W + 1) bad.push('counter ' + (i + 1) + ' off screen ' + Math.round(r.left) + '..' + Math.round(r.right));
+    for (let j = i + 1; j < ctr.length; j++) { const q = ctr[j];
+      if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1)
+        bad.push('counters ' + (i + 1) + ' and ' + (j + 1) + ' cover each other'); } });
+  return {buttons: btns.length, bad: bad};
+}
 const frame = document.getElementById('f');
 const done = out => { document.getElementById('out').textContent = 'RESULT' + JSON.stringify(out) + 'END'; };
 frame.addEventListener('load', () => setTimeout(() => {
   let out;
   try { out = measure(frame.contentDocument); } catch (e) { done({error: String(e)}); return; }
+  if (window.HOME) { try { out.home = home(frame.contentDocument); } catch (e) { out.home = {bad: [String(e)]}; } }
   if (!window.OPEN_ZONE) { done(out); return; }
   out.cards = {};
   // The storm player shows only on the demo storm: open it, then measure the controls.
@@ -221,9 +247,10 @@ def wrapper_html(page_path, width=WIDTH, height=HEIGHT):
     """The wrapper page: a width x height iframe around the page and the probe script."""
     url = page_path.resolve().as_uri()
     flag = "true" if page_path.name == "map.html" else "false"
+    home = "true" if page_path.name == "index.html" else "false"
     return (f'<!doctype html><html><body style="margin:0">'
             f'<iframe id="f" src="{url}" style="width:{width}px;height:{height}px;border:0"></iframe>'
-            f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};{probe_js(width)}</script></body></html>')
+            f'<pre id="out"></pre><script>window.OPEN_ZONE={flag};window.HOME={home};{probe_js(width)}</script></body></html>')
 
 
 def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT):
@@ -265,6 +292,7 @@ def problems_of(page, res, width=WIDTH):
     if res["tinyCount"]:
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
     bad += [f"{page} controls: {b}" for b in (res.get("controls") or {}).get("bad", [])]
+    bad += [f"{page} first screen: {b}" for b in (res.get("home") or {}).get("bad", [])]
     for kind, card in (res.get("cards") or {}).items():
         where = f"{page} {kind} card"
         if "error" in card:
@@ -299,6 +327,8 @@ def main():
                 found = problems_of(name, res, w)
                 bad += found
                 if not found:
+                    if page == "index.html":
+                        print(f"OK {name}: map button whole on the first screen, {res['home']['buttons']} button(s) >= {MIN_TAP} px, 3 counters fit")
                     extra = f", legend + storm player hide {(res.get('controls') or {}).get('share', '?')}% of the map, one tap opens the zone card, every card fits {w}x{h} px, card text >= {MIN_PX} px, buttons >= {MIN_TAP} px" if page == "map.html" else ""
                     print(f"OK {name}: fits {w} px, text >= {MIN_PX} px{extra}")
     for line in bad:
