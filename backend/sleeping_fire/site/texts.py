@@ -331,6 +331,9 @@ def texts(st):
         ab_x_t="What we tested and dropped",
         ab_x="A new clue is added to the model only if it helps everywhere, not just in one place. Night humidity (dew at night keeps roots wet) looked promising in the western US, but in three honest checks — leaving a region out, a strict time split and another month — its 95% interval was not above zero everywhere. So the model does not use it.",
         fig_rh="Each line is one check: the dot is how much the sleeping-fire AUC changed with night humidity, the line is the 95% interval. Added only if every line is right of zero.",
+        ab_h_t="Does heat make lightning fires more likely?",
+        ab_h="GENIUS asks about heat, so we checked it honestly instead of assuming it. Left: how well the model finds fires in each storm season against how hot it was after the storm. Middle: share of cells that burned, from the coolest to the hottest quarter. Right: the same comparison inside lowlands, middle and mountains — the coolest cells are also the highest, so part of the effect is elevation, not heat.",
+        fig_heat="Vertical lines show the 95% interval. A ratio of 1× means heat changes nothing.",
         ab_l_t="Honest limits",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
              "<li>Trained on one wave of summer storms (July 2024); weather grid is ~25 km.</li>"
@@ -437,6 +440,9 @@ def texts(st):
         ab_x_t="Що ми перевіряли й відкинули",
         ab_x="Нову підказку додаємо в модель, лише якщо вона допомагає скрізь, а не в одному місці. Нічна вологість (роса вночі зволожує коріння) виглядала обнадійливо на заході США, але в трьох чесних перевірках — залиш-один-регіон, строгий час і інший місяць — її 95% інтервал не скрізь вище нуля. Тому модель її не використовує.",
         fig_rh="Кожна лінія — одна перевірка: точка — наскільки змінилась AUC сплячої пожежі з нічною вологістю, лінія — 95% інтервал. Додаємо, лише якщо всі лінії праворуч від нуля.",
+        ab_h_t="Чи спека робить пожежі від блискавок частішими?",
+        ab_h="GENIUS питає про спеку, тож ми чесно перевірили це, а не взяли на віру. Ліворуч: як добре модель знаходить пожежі в кожному сезоні гроз проти того, як спекотно було після грози. Посередині: частка клітинок, що згоріли, від найхолоднішої до найспекотнішої чверті. Праворуч: те саме порівняння в низинах, середині й горах — найхолодніші клітинки водночас найвищі, тож частина ефекту — висота, а не спека.",
+        fig_heat="Вертикальні лінії — 95% інтервал. 1× означає, що спека нічого не міняє.",
         ab_l_t="Чесні обмеження",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
              "<li>Навчено на одній хвилі літніх гроз (липень 2024); сітка погоди ~25 км.</li>"

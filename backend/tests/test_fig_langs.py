@@ -13,6 +13,8 @@ or an English and a Ukrainian picture that show different numbers. Checks:
   3) night humidity (second pair): `night_rh_fig.py --check` passes (night_rh.json == source
      files, both png drawn from it), and the coloured pixels differ by < 8 % (axis labels in
      Ukrainian are longer, so the plot area is a little narrower).
+  4) heat (third pair, SVIT-50): `heat_fig.py --check` passes, colour gap < 8 % as above, and the
+     tall phone versions (<source srcset> in <picture>) come in an en/uk pair of the same size.
 """
 import base64
 import io
@@ -29,6 +31,7 @@ from PIL import Image
 
 PAGE = paths.SITE_OUT / "about.html"
 IMG = re.compile(r'<img class="fig" data-l="(\w+)"[^>]*src="data:image/png;base64,([^"]+)"')
+PHONE = re.compile(r'<figure data-l="(\w+)"[^>]*><picture><source [^>]*srcset="data:image/png;base64,([^"]+)"')
 
 
 def colour_hist(img):
@@ -50,7 +53,7 @@ def main():
     pairs = [(pics[i][1], pics[i + 1][1]) for i in range(0, len(pics), 2)]
     for n, (en, uk) in enumerate(pairs, 1):
         assert en.shape == uk.shape, f"pair {n}: sizes differ {en.shape} vs {uk.shape}"
-    assert len(pairs) == 2, f"expected 2 pairs (delays, night humidity), got {len(pairs)} - update this test"
+    assert len(pairs) == 3, f"expected 3 pairs (delays, night humidity, heat), got {len(pairs)} - update this test"
 
     h_en, _ = colour_hist(pairs[0][0])
     h_uk, _ = colour_hist(pairs[0][1])
@@ -64,8 +67,24 @@ def main():
     gap = abs(n_en - n_uk) / max(n_en, n_uk)
     assert gap < 0.08, f"night humidity: coloured pixels differ by {gap:.1%} between en and uk"
 
+    heat_gap = check_heat(html, pairs[2])
     print(f"OK: {len(pairs)} en/uk picture pairs, delay bars identical, night humidity "
-          f"numbers == source files, colour gap {gap:.1%}")
+          f"numbers == source files, colour gap {gap:.1%}, heat gap {heat_gap:.1%} + phone pair")
+
+
+def check_heat(html, pair):
+    """Heat picture: drawn from heat_effect.json, same bars in both languages, phone pair present."""
+    r = subprocess.run([sys.executable, str(paths.ROOT / "backend" / "figures" / "heat_fig.py"), "--check"], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, "heat_fig.py --check failed: " + (r.stdout + r.stderr).strip()[-300:]
+    _, n_en = colour_hist(pair[0])
+    _, n_uk = colour_hist(pair[1])
+    gap = abs(n_en - n_uk) / max(n_en, n_uk)
+    assert gap < 0.08, f"heat: coloured pixels differ by {gap:.1%} between en and uk"
+    phone = [(m.group(1), Image.open(io.BytesIO(base64.b64decode(m.group(2)))).size) for m in PHONE.finditer(html)]
+    assert [l for l, _ in phone] == ["en", "uk"], f"heat phone pictures not an en/uk pair: {phone}"
+    assert phone[0][1] == phone[1][1] and phone[0][1][1] > phone[0][1][0], f"heat phone sizes: {phone}"
+    return gap
 
 
 if __name__ == "__main__":

@@ -64,7 +64,8 @@ def jury_fig(name, width=1200, max_kb=150):
 
 def about_pictures():
     """Pictures of the About page: delays (one per language, else the old single one),
-    feature importance, the two jury pictures and the rejected-feature picture (en, uk)."""
+    feature importance, the two jury pictures, the rejected-feature picture and the heat
+    picture (en, uk; heat also in a tall phone version, SVIT-50)."""
     west = paths.results_dir("west")
     pics = {f"img_delays_{l}": data_uri(west / f"delays_{l}.png") if (west / f"delays_{l}.png").exists() else ""
             for l in ("en", "uk")}
@@ -75,6 +76,8 @@ def about_pictures():
     pics["img_auc"] = jury_fig("auc_explained.png")
     pics["img_lift"] = jury_fig("lift_explained.png")
     pics.update({f"img_rh_{l}": jury_fig(f"night_rh_{l}.png") for l in ("en", "uk")})
+    pics.update({f"img_heat_{l}": jury_fig(f"heat_{l}.png") for l in ("en", "uk")})
+    pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050) for l in ("en", "uk")})
     return pics
 
 
