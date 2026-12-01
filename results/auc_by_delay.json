@@ -1,0 +1,90 @@
+{
+ "what": "LORO AUC by delay after the last strike; percentile scores pooled over regions",
+ "regions": [
+  "canada",
+  "canada_2023",
+  "canada_east",
+  "canada_east_2023",
+  "east_us",
+  "west",
+  "west_2021",
+  "west_2023",
+  "west_aug"
+ ],
+ "no_fire_cells": 540922,
+ "fire_cells_without_delay": 0,
+ "groups": {
+  "day_1": {
+   "fires": 2129,
+   "regions": {
+    "west": 628,
+    "west_aug": 453,
+    "west_2023": 403,
+    "west_2021": 330,
+    "canada": 143,
+    "canada_2023": 109,
+    "canada_east_2023": 54,
+    "east_us": 6,
+    "canada_east": 3
+   },
+   "auc_fire_model": 0.721,
+   "auc_fire_model_ci95": [
+    0.711,
+    0.731
+   ],
+   "auc_holdover_model": 0.698,
+   "auc_holdover_model_ci95": [
+    0.687,
+    0.708
+   ]
+  },
+  "days_2_3": {
+   "fires": 604,
+   "regions": {
+    "west": 133,
+    "west_aug": 106,
+    "west_2023": 101,
+    "west_2021": 75,
+    "canada_2023": 74,
+    "canada": 60,
+    "canada_east_2023": 49,
+    "canada_east": 5,
+    "east_us": 1
+   },
+   "auc_fire_model": 0.68,
+   "auc_fire_model_ci95": [
+    0.659,
+    0.702
+   ],
+   "auc_holdover_model": 0.672,
+   "auc_holdover_model_ci95": [
+    0.651,
+    0.694
+   ]
+  },
+  "day_4_plus": {
+   "fires": 953,
+   "regions": {
+    "west_2021": 283,
+    "west_2023": 204,
+    "canada_2023": 179,
+    "west": 114,
+    "west_aug": 66,
+    "canada": 46,
+    "canada_east_2023": 45,
+    "canada_east": 14,
+    "east_us": 2
+   },
+   "auc_fire_model": 0.662,
+   "auc_fire_model_ci95": [
+    0.647,
+    0.679
+   ],
+   "auc_holdover_model": 0.665,
+   "auc_holdover_model_ci95": [
+    0.651,
+    0.683
+   ]
+  }
+ }
+}
