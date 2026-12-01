@@ -1,0 +1,87 @@
+{
+ "by_elevation_third": {
+  "lower": {
+   "cells": 99451,
+   "fires": 364,
+   "burned_pct": 0.37,
+   "raw": {
+    "predicted_pct": 0.23,
+    "gap_pp": -0.13,
+    "predicted_to_real": 0.63,
+    "gap_ci95": [
+     -0.17,
+     -0.1
+    ]
+   },
+   "calibrated": {
+    "predicted_pct": 0.16,
+    "gap_pp": -0.2,
+    "predicted_to_real": 0.45,
+    "gap_ci95": [
+     -0.24,
+     -0.16
+    ]
+   }
+  },
+  "middle": {
+   "cells": 99451,
+   "fires": 430,
+   "burned_pct": 0.43,
+   "raw": {
+    "predicted_pct": 0.38,
+    "gap_pp": -0.06,
+    "predicted_to_real": 0.87,
+    "gap_ci95": [
+     -0.09,
+     -0.02
+    ]
+   },
+   "calibrated": {
+    "predicted_pct": 0.35,
+    "gap_pp": -0.09,
+    "predicted_to_real": 0.8,
+    "gap_ci95": [
+     -0.13,
+     -0.05
+    ]
+   }
+  },
+  "upper": {
+   "cells": 99452,
+   "fires": 361,
+   "burned_pct": 0.36,
+   "raw": {
+    "predicted_pct": 0.52,
+    "gap_pp": 0.16,
+    "predicted_to_real": 1.45,
+    "gap_ci95": [
+     0.12,
+     0.2
+    ]
+   },
+   "calibrated": {
+    "predicted_pct": 0.53,
+    "gap_pp": 0.16,
+    "predicted_to_real": 1.45,
+    "gap_ci95": [
+     0.12,
+     0.2
+    ]
+   }
+  }
+ },
+ "regions": [
+  "results_canada",
+  "results_canada_east",
+  "results_east_us",
+  "results_west"
+ ],
+ "verdict": {
+  "gap_limit_pp": 2.0,
+  "thirds_over_limit": [],
+  "thirds_off_by_1_5x": [
+   "lower"
+  ],
+  "honest": false
+ }
+}

@@ -159,6 +159,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/heat_effect.py` | Heat and lightning fires: season heat vs fire AUC, fire share by heat quarter (СВІТ-44) | `results/heat_effect.json` — hottest quarter 0.64× the fires of the coolest [0.58–0.69]; heat vs AUC rank corr. 0.15; confounders (СВІТ-46): coolest quarter is higher (1376 vs 786 m), in the lowest third heat gives 1.04× [0.88–1.22] |
 | `backend/figures/heat_fig.py` | Jury picture of heat and lightning fires (en, uk): heat vs AUC, fires by heat quarter, heat effect inside elevation thirds (СВІТ-48) | `results/heat_en.png`, `results/heat_uk.png` |
 | `backend/research/loro_all.py` | Leave-one-region-out for all regions in one table, with fire counts and 95% bootstrap | `results/loro_all.json` — AUC fire 0.649–0.745, sleeping 0.567–0.719 |
+| `backend/research/calib_by_elev.py` | СВІТ-49: honest LORO chance vs real fire share in lower/middle/upper elevation third of each region, 95% bootstrap | `results/calib_by_elev.json` — gaps < 0.2 p.p., but lowlands 2.3x under, mountains 1.5x over |
 | `backend/research/time_split.py` | Does the model depend on which days it learned from? | `results/time_split.json` |
 | `backend/research/day_auc.py` | Is the model stable from day to day? | `results/day_auc.csv` |
 | `backend/research/coef_boot.py` | How stable are the model weights? | `results/coef_boot.csv` |
