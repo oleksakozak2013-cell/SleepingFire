@@ -1,0 +1,62 @@
+{
+ "ratio_by_third": {
+  "plain": {
+   "lower": 0.45,
+   "middle": 0.8,
+   "upper": 1.45
+  },
+  "aware": {
+   "lower": 1.1,
+   "middle": 1.01,
+   "upper": 1.03
+  }
+ },
+ "auc_by_region": {
+  "plain": {
+   "results_canada": 0.764,
+   "results_canada_east": 0.651,
+   "results_east_us": 0.701,
+   "results_west": 0.743
+  },
+  "aware": {
+   "results_canada": 0.765,
+   "results_canada_east": 0.68,
+   "results_east_us": 0.701,
+   "results_west": 0.733
+  }
+ },
+ "aware_coefs_z_mid_up_b": {
+  "results_west": [
+   1.311,
+   -0.649,
+   -1.316,
+   1.938
+  ],
+  "results_canada": [
+   1.278,
+   -0.384,
+   -0.944,
+   1.696
+  ],
+  "results_canada_east": [
+   1.201,
+   -0.32,
+   -0.903,
+   1.395
+  ],
+  "results_east_us": [
+   0.955,
+   -0.128,
+   -0.59,
+   0.309
+  ]
+ },
+ "auc_change": {
+  "results_canada": 0.001,
+  "results_canada_east": 0.029,
+  "results_east_us": 0.0,
+  "results_west": -0.01
+ },
+ "all_thirds_ok": true,
+ "worst_auc_drop": -0.01
+}
