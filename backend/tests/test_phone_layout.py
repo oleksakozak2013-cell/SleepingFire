@@ -32,7 +32,11 @@ Checks for each page:
   8) index.html only (SVIT-45): the first screen shows the "open the map" button whole
      (no scrolling needed to start), every .btn link is >= 44 px tall and wide, and the
      three hero counters (.ctr) stay on the screen without covering each other.
+  9) map.html only (SVIT-59): the zone card is opened on a zone that has elev_band, and its
+     text must contain that band's eb0/eb1/eb2 words from texts.py (English or Ukrainian),
+     so the "lowlands / middle / highlands of its region" line cannot vanish silently.
 """
+import ast
 import json
 import os
 import re
@@ -124,7 +128,9 @@ const CARDS = {
     return null; })()`,
   zone: `(() => { for (const k of Object.keys(DATA)) {
     const f = DATA[k].zones && DATA[k].zones.features;
-    if (f && f.length) { if (k !== cur) { cur = k; build(); } showZone(f[0]); return k; } }
+    if (f && f.length) { if (k !== cur) { cur = k; build(); }
+      const g = f.find(z => z.properties && z.properties.elev_band != null) || f[0];
+      window.__eb = g.properties ? g.properties.elev_band : null; showZone(g); return k; } }
     return null; })()`,
   spot: `(() => { const f = DATA[cur].zones && DATA[cur].zones.features; if (!f || !f.length) return null;
     let c = f[0].geometry.coordinates; while (Array.isArray(c[0])) c = c[0];
@@ -218,7 +224,9 @@ frame.addEventListener('load', () => setTimeout(() => {
     const n = names[i];
     Promise.resolve().then(() => frame.contentWindow.eval(CARDS[n])).then(k => {
       if (!k) { out.cards[n] = {error: 'no data to open this card'}; next(i + 1); return; }
-      setTimeout(() => { try { out.cards[n] = measureSheet(frame.contentDocument); }
+      setTimeout(() => { try { out.cards[n] = measureSheet(frame.contentDocument);
+                               if (n === 'zone') { out.cards[n].eb = frame.contentWindow.__eb;  // SVIT-59
+                                 out.cards[n].text = frame.contentDocument.getElementById('sheet').textContent; } }
                          catch (e) { out.cards[n] = {error: String(e)}; } next(i + 1); }, 1500);
     }, e => { out.cards[n] = {error: String(e)}; next(i + 1); });
   };
@@ -281,6 +289,29 @@ def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT):
                       .replace("&lt;", "<").replace("&gt;", ">"))
 
 
+def elev_band_labels():
+    """{band: [en text, uk text]} for eb0/eb1/eb2, read from texts.py without building stats."""
+    src = paths.ROOT / "backend" / "sleeping_fire" / "site" / "texts.py"
+    labels = {}
+    for node in ast.walk(ast.parse(src.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.keyword) and node.arg in ("eb0", "eb1", "eb2")                 and isinstance(node.value, ast.Constant):
+            labels.setdefault(int(node.arg[2]), []).append(node.value.value)
+    return labels
+
+
+EB_LABELS = elev_band_labels()
+
+
+def elev_band_problem(card):
+    """SVIT-59: a zone with elev_band must say "lowlands/middle/highlands of its region"."""
+    eb = card.get("eb")
+    if eb is None:
+        return None
+    if not any(t in (card.get("text") or "") for t in EB_LABELS.get(int(eb), [])):
+        return f"elev_band={eb} but the card has no eb{eb} text ({' / '.join(EB_LABELS.get(int(eb), []))})"
+    return None
+
+
 def problems_of(page, res, width=WIDTH):
     """Human lines for everything wrong on one page (empty list = fine)."""
     if "error" in res:
@@ -302,6 +333,9 @@ def problems_of(page, res, width=WIDTH):
             bad.append(f"{where}: {card['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. "
                        + "; ".join(card["tiny"]))
         bad += [f"{where}: does not fit {width} px: {w}" for w in card.get("wide", [])]
+        eb_bad = elev_band_problem(card) if kind == "zone" else None
+        if eb_bad:
+            bad.append(f"{where}: {eb_bad}")
         if card["smallCount"]:
             bad.append(f"{where}: {card['smallCount']} button(s) smaller than {MIN_TAP} px, e.g. "
                        + "; ".join(card["small"]))
