@@ -130,6 +130,25 @@ def why_example():
     }
 
 
+def elev_numbers():
+    """Elevation correction (calibrate.py fire.elev_check): promised/true per third, before→after.
+
+    Only groups that passed (use=true) are quoted; e.g. 'гори 1,63→1,29×' / 'mountains 1.63→1.29×'.
+    """
+    cal = json.load(open(os.path.join(paths.RESULTS, "calibration.json"), encoding="utf-8"))
+    chk = cal["fire"].get("elev_check", {})
+    words = {"README.md": {"lower": "низини", "middle": "середина", "upper": "гори"},
+             "README.en.md": {"lower": "lowlands", "middle": "middle", "upper": "mountains"}}
+    out = {page: {} for page in words}
+    for grp in chk.get("use_groups", []):
+        before, after = chk[grp]["group"]["ratio_by_third"], chk[grp]["group_elev"]["ratio_by_third"]
+        for page, names in words.items():
+            for third, name in names.items():
+                s = f"{name} {before[third]:.2f}→{after[third]:.2f}×"
+                out[page][f"elev {grp} {third}"] = s.replace(".", ",") if page == "README.md" else s
+    return out
+
+
 def check_list():
     """TESTS from check_all.py, read with ast (no import, so nothing runs)."""
     import ast
@@ -178,6 +197,7 @@ def main():
     zones = zone_numbers()
     whys = why_example()
     regs = region_numbers()
+    elev = elev_numbers()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -191,6 +211,9 @@ def main():
         for name, want in regs[page].items():
             if want not in text:
                 bad.append(f"{page}: current numbers {name} — '{want}' not found (results/regions/*)")
+        for name, want in elev[page].items():
+            if want not in text:
+                bad.append(f"{page}: {name} — '{want}' not found (calibration.json fire.elev_check)")
         for name, want in whys[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (zones_demo.json, model.json)")

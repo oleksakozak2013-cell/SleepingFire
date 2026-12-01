@@ -264,6 +264,15 @@ AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,
 but its exact percentages are not reliable.
 
+**Elevation correction.** At first the model promised more fires in the mountains than
+really happened. Now the percentages for the west (western USA + Canada) take into
+account which third of its region's elevation a cell lies in. "Promised / true" before →
+after: lowlands 1.03→1.10×, middle 1.08→1.34×, mountains 1.63→1.29× (honestly: each region
+is checked by a model that never saw it; AUC did not change). The east still has too few
+fires (only two regions, 31 fires) — there the correction failed the check and stays off
+until we add new storm seasons. Code: `backend/sleeping_fire/model/calibrate.py` →
+`results/calibration.json` (`fire.elev_check`).
+
 ## Can we use coarse lightning data?
 
 Alaska, Australia and Africa have no exact flashes — only tables of “strikes per
