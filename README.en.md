@@ -260,6 +260,11 @@ These are the same numbers as on the website (the "About" page reads them from
 | Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `backend/research/platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
 | Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `backend/sleeping_fire/model/calibrate.py` → `holdover.calibrated` |
 
+By days after the last strike (`results/auc_by_delay.json`, all regions pooled, region
+the model never saw) the fire AUC is: day 1 0.721 (0.711–0.731), days 2–3 0.680 (0.659–0.702),
+day 4 and later 0.662 (0.647–0.679) — the model still sees sleeping fires that wake up late,
+only weaker.
+
 AUC 0.5 is guessing, 1.0 is perfect. A 0.01 difference between versions is noise (see
 the brackets). We honestly call the sleeping-fire model "rough only": it ranks places,
 but its exact percentages are not reliable.

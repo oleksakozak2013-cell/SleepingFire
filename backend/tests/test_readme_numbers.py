@@ -3,6 +3,7 @@
 Input:  results/calibration.json (calib.py: fire.raw and holdover.raw AUC per region)
         results/regions/<region>/cells.csv and summary.txt ('Current numbers' table: regions,
         cells, fires and sleeping fires; must cover every config.REGIONS region)
+        results/auc_by_delay.json (auc_by_delay: fire AUC by days after the last strike)
         results/lift_boot.csv (lift_boot.py: western US x2 zone area, lift, 95% interval;
         env LIFT_BOOT_CSV overrides the path, used to test this test)
         README.md (Ukrainian, decimal comma), README.en.md (English, decimal point)
@@ -149,6 +150,24 @@ def elev_numbers():
     return out
 
 
+def delay_numbers():
+    """Fire AUC by days after the last strike (results/auc_by_delay.json), per README language.
+
+    E.g. '1-й день 0,721 (0,711–0,731)' / 'day 1 0.721 (0.711–0.731)'.
+    """
+    groups = json.load(open(os.path.join(paths.RESULTS, "auc_by_delay.json"), encoding="utf-8"))["groups"]
+    words = {"README.md": {"day_1": "1-й день", "days_2_3": "2–3-й день", "day_4_plus": "4-й день і пізніше"},
+             "README.en.md": {"day_1": "day 1", "days_2_3": "days 2–3", "day_4_plus": "day 4 and later"}}
+    out = {page: {} for page in words}
+    for key, g in groups.items():
+        lo, hi = g["auc_fire_model_ci95"]
+        s = f"{g['auc_fire_model']:.3f} ({lo:.3f}–{hi:.3f})"
+        for page, names in words.items():
+            want = f"{names[key]} {s}"
+            out[page][f"delay {key}"] = want.replace(".", ",") if page == "README.md" else want
+    return out
+
+
 def check_list():
     """TESTS from check_all.py, read with ast (no import, so nothing runs)."""
     import ast
@@ -198,6 +217,7 @@ def main():
     whys = why_example()
     regs = region_numbers()
     elev = elev_numbers()
+    delay = delay_numbers()
     bad = []
     for page, comma in [("README.md", True), ("README.en.md", False)]:
         text = open(os.path.join(HERE, page), encoding="utf-8").read()
@@ -214,6 +234,9 @@ def main():
         for name, want in elev[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (calibration.json fire.elev_check)")
+        for name, want in delay[page].items():
+            if want not in text:
+                bad.append(f"{page}: {name} — '{want}' not found (results/auc_by_delay.json)")
         for name, want in whys[page].items():
             if want not in text:
                 bad.append(f"{page}: {name} — '{want}' not found (zones_demo.json, model.json)")
@@ -229,7 +252,7 @@ def main():
                   "with the numbers above — the code is fine, only the README example is stale.")
         sys.exit(1)
     print(f"OK: {len(exp)} AUC numbers × 2 READMEs match calibration.json; "
-          f"zone x2 numbers match lift_boot.csv; "
+          f"zone x2 numbers match lift_boot.csv; delay AUC matches auc_by_delay.json; "
           f"{len(tests) + 1} checks listed")
 
 
