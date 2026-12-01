@@ -103,7 +103,7 @@ function zoneCard(z,ll){const p=z.properties,F=DATA[cur].fires||[];
  tr('area',U.a(p.area_km2))+tr('flashes',p.flashes.toLocaleString(loc))+tr('peak','×'+nf(p.risk_max,1)+' '+T('avg').replace('× ',''))+
  tr('p_sleep',T('up_to')+' '+nf(p.sleep_p,2)+'%')+tr('p_fire',T('up_to')+' '+nf(p.fire_p,1)+'%')+
  tr('rain',T('mean')+' '+U.mm(p.rain_mm)+' · '+T('max')+' '+U.mm(p.rain_max))+tr('heat',U.t(p.tmax))+
- tr('elev',U.m(p.elev_min)+' – '+U.m(p.elev_max))+tr('last',U.d(p.last)+agoTxt(p.last))+tr('watch',watchTxt(p.last));
+ tr('elev',U.m(p.elev_min)+' – '+U.m(p.elev_max)+(p.elev_band!=null?' · '+T('eb'+p.elev_band):''))+tr('last',U.d(p.last)+agoTxt(p.last))+tr('watch',watchTxt(p.last));
  if(F.length)h+=tr('later',`<span style="color:#c92a2a">● ${cnt('sleeping')}</span> &nbsp;<span style="color:#777">● ${cnt('quick')}</span>`);
  h+='</table>';history.replaceState(null,'','#ds='+cur+'&'+zoneHash(p));const c=cellRows(ll.lat,ll.lng);if(c)h+=`<h4>${T('spot')}</h4><table>${c}</table>`;sheet(h)}
 function fireCard(f){const e=T('e_'+f.kind).replace('{d}',f.delay_h==null?'':U.dur(f.delay_h));

@@ -73,6 +73,18 @@ def fuel_dry(vpd, rhmin, rain):
     return (vpd >= FUEL_DRY["vpd_min"]) & (rhmin <= FUEL_DRY["rhmin_max"]) & (rain <= FUEL_DRY["rain_max"])
 
 
+def elev_band(lat, lon, elev, _m={}):
+    """0/1/2 = lowlands/middle/highlands of the training region (model.json fire.elev_edges),
+    only where that calibration group has its elevation shift (fire.calib_elev); else None."""
+    if not _m:
+        _m.update(json.load(open(paths.MODEL))["fire"] if os.path.exists(paths.MODEL) else {"none": 1})
+    from sleeping_fire.config import calib_group, train_region
+    edges = _m.get("elev_edges", {}).get(train_region(lat, lon) or "")
+    if edges is None or calib_group(lat, lon) not in _m.get("calib_elev", {}):
+        return None
+    return int(elev >= edges[0]) + int(elev >= edges[1])
+
+
 def own_base(lon, lat):
     """Base rate for every cell: the average of its own region, else the global one."""
     from sleeping_fire.config import REGIONS
@@ -214,6 +226,7 @@ def build(cells, min_km2=MIN_ZONE_KM2, sigma=SIGMA):
                                              rain_mm=round(sel.rain.mean(), 1), rain_max=round(sel.rain.max(), 1),
                                              tmax=round(sel.tmax.max(), 1), elev_min=int(sel.elev.min()),
                                              elev_max=int(sel.elev.max()), last=max(sel["last"]),
+                                             elev_band=elev_band(c.lat, c.lon, c.elev),
                                              peak=[round(c.lat, 2), round(c.lon, 2)], trained=bool(c.trained), weather=bool(sel.weather.all()),
                                              why=list(c.why) if "why" in c else [],
                                              why_push=list(c.why_push) if "why_push" in c else [])})   # why = top pushes in the peak cell (predict.top_pushes), why_push = their strength
