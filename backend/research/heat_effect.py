@@ -66,6 +66,41 @@ def heat_quarters(parts, loro):
                 hot_vs_cool_ci95=[round(float(x), 2) for x in np.percentile(ratios, [2.5, 97.5])])
 
 
+def _quarter_frame(parts, loro):
+    """Pooled cells of database regions with within-region heat quarter, elevation and humidity bands."""
+    q = []
+    for d, df in parts.items():
+        r = loro["regions"].get(d[8:])
+        if r is None or r.get("label") == "firms":
+            continue
+        band = lambda col, n: pd.qcut(df[col].rank(method="first"), n, labels=False).values
+        q.append(pd.DataFrame({"q": band("tmax_after", 4), "elev_band": band("elev_m", 3),
+                               "rh_band": band("rhmin_after", 3), "elev_m": df["elev_m"].values,
+                               "rhmin_after": df["rhmin_after"].values, "fire": df["fire"].values}))
+    return pd.concat(q, ignore_index=True)
+
+
+def _ratio(q, rng):
+    """Hottest / coolest quarter fire share with a 95% bootstrap interval."""
+    hot, cool = q[q.q == 3]["fire"].values, q[q.q == 0]["fire"].values
+    ratios = [rng.choice(hot, len(hot)).mean() / max(rng.choice(cool, len(cool)).mean(), 1e-9)
+              for _ in range(N_BOOT)]
+    return dict(cells=int(len(q)), ratio=round(float(hot.mean() / max(cool.mean(), 1e-9)), 2),
+                ci95=[round(float(x), 2) for x in np.percentile(ratios, [2.5, 97.5])])
+
+
+def confounders(parts, loro):
+    """СВІТ-46: are hot cells lower and more humid? Heat-quarter ratio inside elevation and humidity bands."""
+    q = _quarter_frame(parts, loro)
+    rng = np.random.default_rng(1)
+    by_q = q.groupby("q")[["elev_m", "rhmin_after"]].median().round(1)
+    names = ("low", "mid", "high")
+    return dict(median_by_heat_quarter=dict(elev_m=by_q["elev_m"].tolist(),
+                                            rhmin_after=by_q["rhmin_after"].tolist()),
+                inside_elevation_band={names[b]: _ratio(q[q.elev_band == b], rng) for b in range(3)},
+                inside_humidity_band={names[b]: _ratio(q[q.rh_band == b], rng) for b in range(3)})
+
+
 def heat_importance():
     """AUC drop for the fire target when each heat feature is shuffled, and its rank among all."""
     fi = pd.read_csv(paths.RESULTS / "feat_importance.csv")
@@ -82,7 +117,8 @@ def main():
     out = dict(seasons=seasons,
                spearman_tmax_vs_auc=round(spearman([s["tmax_median"] for s in seasons],
                                                    [s["auc_fire"] for s in seasons]), 2),
-               quarters=heat_quarters(parts, loro), importance=heat_importance(), n_boot=N_BOOT)
+               quarters=heat_quarters(parts, loro), confounders=confounders(parts, loro),
+               importance=heat_importance(), n_boot=N_BOOT)
     json.dump(out, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(json.dumps(out, ensure_ascii=False, indent=1))
 

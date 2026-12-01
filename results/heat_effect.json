@@ -115,6 +115,74 @@
    0.69
   ]
  },
+ "confounders": {
+  "median_by_heat_quarter": {
+   "elev_m": [
+    1376.0,
+    998.0,
+    896.0,
+    786.0
+   ],
+   "rhmin_after": [
+    35.0,
+    31.0,
+    28.0,
+    22.0
+   ]
+  },
+  "inside_elevation_band": {
+   "low": {
+    "cells": 181536,
+    "ratio": 1.04,
+    "ci95": [
+     0.88,
+     1.22
+    ]
+   },
+   "mid": {
+    "cells": 181534,
+    "ratio": 0.36,
+    "ci95": [
+     0.31,
+     0.43
+    ]
+   },
+   "high": {
+    "cells": 181538,
+    "ratio": 0.55,
+    "ci95": [
+     0.44,
+     0.67
+    ]
+   }
+  },
+  "inside_humidity_band": {
+   "low": {
+    "cells": 181536,
+    "ratio": 1.17,
+    "ci95": [
+     0.99,
+     1.41
+    ]
+   },
+   "mid": {
+    "cells": 181534,
+    "ratio": 0.37,
+    "ci95": [
+     0.31,
+     0.44
+    ]
+   },
+   "high": {
+    "cells": 181538,
+    "ratio": 0.44,
+    "ci95": [
+     0.32,
+     0.59
+    ]
+   }
+  }
+ },
  "importance": {
   "tmax_after": {
    "auc_drop": 0.0092,
