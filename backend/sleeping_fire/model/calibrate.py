@@ -9,7 +9,9 @@ Output: results/calibration.png (reliability curve, raw vs recalibrated), result
   (Brier scores, AUC by region with 95% intervals) and the recalibration numbers a, b saved
   into backend/trained/model.json as fire.calib / holdover.calib, plus fire.calib_group =
   one Platt pair for the east (east US + east Canada) and one for the west; predict.py
-  uses the pair of the cell's place (config.calib_group).
+  uses the pair of the cell's place (config.calib_group). СВІТ-52: if the honest check passes,
+  also fire.calib_elev = [a, b, c_mid, c_up] per group and fire.elev_edges = 33/67% elevation
+  of every region, so lowlands and mountains of a region get honest % (predict.py).
 Brier score = average of (predicted - real)^2. Lower is better. We compare it with
   a "lazy" forecast that always says the base rate (the share of fires in training).
 Run: python -m sleeping_fire calibrate
@@ -90,6 +92,38 @@ def boot_ci(y, p, reps=500, seed=0):
     return [round(float(lo), 3), round(float(hi), 3)]
 
 
+# ---------- elevation third inside a region (СВІТ-49/51/52) ----------
+# The model promised too little in a region's lowlands (0.45x) and too much in its mountains
+# (1.45x). Fix: Platt that also knows the cell's elevation third INSIDE its own region:
+#     chance = sigmoid(a*z + b + c_mid*[middle third] + c_up*[upper third])
+ELEV_LIMITS = (1 / 1.5, 1.5)     # every third must promise 0.67x..1.5x of the real fire share
+ELEV_MAX_AUC_DROP = 0.02         # and no region's fire AUC may fall more than this (noise level)
+
+
+def elev_edges(parts):
+    """33% and 67% elevation of every region, {"west": [m, m], ...}; predict.py uses them."""
+    return {paths.region_name(d): [round(float(x), 1) for x in np.percentile(df["elev_m"], [100 / 3, 200 / 3])]
+            for d, df in parts.items()}
+
+
+def third_of(elev, edges):
+    """0 = lower, 1 = middle, 2 = upper third of the region's elevation."""
+    return np.digitize(np.asarray(elev, float), edges)
+
+
+def platt_elev(z, third, y):
+    """Four numbers [a, b, c_mid, c_up] (the lower third is the baseline)."""
+    X = np.column_stack([z, third == 1, third == 2]).astype(float)
+    lr = LogisticRegression(C=1e6, max_iter=1000).fit(X, y)
+    a, c_mid, c_up = lr.coef_[0]
+    return [float(a), float(lr.intercept_[0]), float(c_mid), float(c_up)]
+
+
+def apply_elev(coef, z, third):
+    a, b, c_mid, c_up = coef
+    return sig(a * z + b + c_mid * (third == 1) + c_up * (third == 2))
+
+
 WEIGHT_KEYS = ("features", "mean", "scale", "coef", "intercept")
 
 
@@ -157,9 +191,28 @@ class HeldOut:
         self.parts = parts
         self.zs, self.lazy = loo_z(parts)
         self.ys = {t: {d: parts[d][t].values.astype(float) for d in parts} for t in self.zs}
+        self.edges = elev_edges(parts)
+        self.thirds = {d: third_of(parts[d]["elev_m"].values, self.edges[paths.region_name(d)]) for d in parts}
 
     def others(self, held):
         return [d for d in self.parts if d != held]
+
+    def same_group(self, held):
+        """Other regions of the held-out region's calibration group (all others if it is alone)."""
+        return [o for o in self.others(held) if group_of(o) == group_of(held)] or self.others(held)
+
+    def group_platt(self, held):
+        """What the map did before СВІТ-52: the group's Platt pair, learned on the group's other regions."""
+        a, b = platt(*self.z_y("fire", self.same_group(held)))
+        return sig(a * self.zs["fire"][held] + b)
+
+    def group_elev(self, held):
+        """СВІТ-52: the group's Platt with the elevation-third shift, learned on the group's other regions."""
+        ds = self.same_group(held)
+        coef = platt_elev(np.concatenate([self.zs["fire"][d] for d in ds]),
+                          np.concatenate([self.thirds[d] for d in ds]),
+                          np.concatenate([self.ys["fire"][d] for d in ds]))
+        return apply_elev(coef, self.zs["fire"][held], self.thirds[held])
 
     def z_y(self, t, regions):
         return (np.concatenate([self.zs[t][d] for d in regions]),
@@ -274,6 +327,54 @@ def group_brier(h):
         y = h.ys["fire"][d]
         out[d] = {"group": group_of(d), "raw": round(brier(h.raw("fire", d), y), 7),
                   "group_platt": round(brier(sig(a * h.zs["fire"][d] + b), y), 7)}
+    return out
+
+
+def elev_check(h):
+    """Honest test of the elevation fix: every region gets the numbers learned on the OTHER
+    regions of its group. Ratio predicted/real per third (all regions together) and fire AUC
+    per region, old group Platt vs group Platt + third. Decided per group (east / west):
+    use_groups = the groups where the fix passes both rules (all thirds 0.67-1.5x AND both
+    better than or equal to the old pair's worst third, no region's AUC down > 0.02)."""
+    old = {d: h.group_platt(d) for d in h.parts}
+    new = {d: h.group_elev(d) for d in h.parts}
+    out, use = {}, []
+    for g in ("east", "west"):
+        ds = [d for d in h.parts if group_of(d) == g]
+        if not ds:
+            continue
+        y = np.concatenate([h.ys["fire"][d] for d in ds])
+        t = np.concatenate([h.thirds[d] for d in ds])
+        res = {}
+        for name, p in (("group", old), ("group_elev", new)):
+            p_all = np.concatenate([p[d] for d in ds])
+            res[name] = {"ratio_by_third": {k: round(float(p_all[t == i].mean() / max(y[t == i].mean(), 1e-9)), 2)
+                                            for i, k in enumerate(("lower", "middle", "upper"))},
+                         "auc_by_region": {d: round(float(roc_auc_score(h.ys["fire"][d], p[d])), 4) for d in ds
+                                           if 0 < h.ys["fire"][d].sum() < len(p[d])}}
+        drop = {d: round(res["group_elev"]["auc_by_region"][d] - res["group"]["auc_by_region"][d], 4)
+                for d in res["group"]["auc_by_region"]}
+        lo, hi = ELEV_LIMITS
+        ok = all(lo <= r <= hi for r in res["group_elev"]["ratio_by_third"].values())
+        res.update({"auc_change": drop, "thirds_ok": ok,
+                    "use": bool(ok and min(drop.values(), default=0) >= -ELEV_MAX_AUC_DROP)})
+        out[g] = res
+        if res["use"]:
+            use.append(g)
+    out["use_groups"] = use
+    return out
+
+
+def group_elev_pairs(h):
+    """[a, b, c_mid, c_up] per group, learned on ALL held-out predictions of that group."""
+    out = {}
+    for g in ("east", "west"):
+        ds = [d for d in h.parts if group_of(d) == g]
+        if ds:
+            coef = platt_elev(np.concatenate([h.zs["fire"][d] for d in ds]),
+                              np.concatenate([h.thirds[d] for d in ds]),
+                              np.concatenate([h.ys["fire"][d] for d in ds]))
+            out[g] = [round(v, 4) for v in coef]
     return out
 
 
@@ -453,6 +554,15 @@ def save(report, calib, h):
     for t in calib:
         model[t]["calib"] = report[t]["calib_a_b"]
     model["fire"]["calib_group"] = report["fire"]["calib_group"] = group_pairs(h)
+    # СВІТ-52: the elevation-third fix goes into model.json only if the honest check passed;
+    # without "calib_elev" predict.py simply keeps using calib_group.
+    model["fire"].pop("calib_elev", None)
+    model["fire"].pop("elev_edges", None)
+    use = report["fire"]["elev_check"]["use_groups"]
+    if use:
+        pairs = {g: c for g, c in group_elev_pairs(h).items() if g in use}
+        model["fire"]["calib_elev"] = report["fire"]["calib_elev"] = pairs
+        model["fire"]["elev_edges"] = h.edges
     # The map uses the SIMPLE sleeping-fire model (13.11: as good as the own model by
     # per-region AUC, 0.684 vs 0.682, and far easier to explain): sleeping chance =
     # chance of any fire x share of fires that were sleeping (here: all regions).
@@ -482,8 +592,10 @@ def main():
     report, fig = reliability(h, calib, checks)
     os.makedirs(paths.RESULTS, exist_ok=True)
     fig.savefig(paths.RESULTS / "calibration.png", dpi=120)
+    report["fire"]["elev_check"] = elev_check(h)
     report["season_holdout"] = season_holdout({**parts, **season_regions()})
     save(report, calib, h)
+    print("elevation fix:", json.dumps(report["fire"]["elev_check"]))
     print_report(report)
 
 

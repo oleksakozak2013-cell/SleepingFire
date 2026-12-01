@@ -200,6 +200,16 @@ def calib_group(lat, lon):
     return "east" if edge <= lon <= -57.0 and 24.0 <= lat <= 62.0 else "west"
 
 
+def train_region(lat, lon):
+    """Short name of the training region a place lies in ("west", "canada", ...) or None.
+    Boxes touch at the border (49-49.5N, 45-49.5N): there the country decides."""
+    hits = [k for k, v in REGIONS.items() if v[0][0] <= lon <= v[0][2] and v[0][1] <= lat <= v[0][3]]
+    if len(hits) > 1:
+        ca = bool(in_canada([lon], [lat])[0])
+        hits = [k for k in hits if k.startswith("canada") == ca] or hits
+    return hits[0] if hits else None
+
+
 def keep_own_country(d, df):
     """Drop cells outside the country whose fire base the region uses (only canada_east needs it)."""
     if "canada_east" in str(d):   # also its extra seasons (canada_east_2023)
