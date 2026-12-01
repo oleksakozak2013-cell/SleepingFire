@@ -1,0 +1,68 @@
+{
+ "what": "LORO AUC by fire size (largest fire in the cell); percentile scores pooled over regions",
+ "threshold_acres": 24.71,
+ "threshold_ha": 10,
+ "regions": [
+  "canada",
+  "canada_2023",
+  "canada_east",
+  "canada_east_2023",
+  "east_us",
+  "west",
+  "west_2021",
+  "west_2023",
+  "west_aug"
+ ],
+ "no_fire_cells": 540922,
+ "fire_cells_without_size": 28,
+ "groups": {
+  "small_under_10ha": {
+   "fires": 3082,
+   "regions": {
+    "west": 704,
+    "west_2023": 624,
+    "west_2021": 608,
+    "west_aug": 563,
+    "canada_2023": 280,
+    "canada": 191,
+    "canada_east_2023": 89,
+    "canada_east": 18,
+    "east_us": 5
+   },
+   "auc_fire_model": 0.695,
+   "auc_fire_model_ci95": [
+    0.687,
+    0.704
+   ],
+   "auc_holdover_model": 0.679,
+   "auc_holdover_model_ci95": [
+    0.671,
+    0.688
+   ]
+  },
+  "large_10ha_plus": {
+   "fires": 576,
+   "regions": {
+    "west": 157,
+    "west_2023": 84,
+    "canada_2023": 82,
+    "west_2021": 80,
+    "canada_east_2023": 59,
+    "canada": 58,
+    "west_aug": 48,
+    "east_us": 4,
+    "canada_east": 4
+   },
+   "auc_fire_model": 0.718,
+   "auc_fire_model_ci95": [
+    0.697,
+    0.737
+   ],
+   "auc_holdover_model": 0.715,
+   "auc_holdover_model_ci95": [
+    0.696,
+    0.735
+   ]
+  }
+ }
+}
