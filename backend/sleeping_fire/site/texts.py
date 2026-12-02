@@ -504,11 +504,13 @@ def glossary_text():
 # where today's real flashes (site/flashes.json) strike one after another and the live risk zones glow.
 HOME_TX = {
     "en": dict(hud_f="lightning flashes, last 24 h", hud_z="risk zones now", hud_c="places with fire in our zones",
-               hud_live="LIVE · GOES-18/19 · 24 h to {t} UTC", an1="Strike", an2="Smoulders in the roots",
+               hud_live="LIVE · GOES-18/19 · 24 h to {t} UTC", hs1="strike", hs2="smouldering", hs3="flare-up", hs_h="h",
+               an1="Strike", an2="Smoulders in the roots",
                an3="Flares up days later", an_t="What we are looking for",
                vid_t="How a fire sleeps — in 50 seconds", vid_s="Lightning, roots, days of waiting, the flare-up — and the map that says where to check first."),
     "uk": dict(hud_f="спалахів блискавки за добу", hud_z="зон ризику зараз", hud_c="місць із вогнем у наших зонах",
-               hud_live="НАЖИВО · GOES-18/19 · доба до {t} UTC", an1="Удар", an2="Тліє в коренях",
+               hud_live="НАЖИВО · GOES-18/19 · доба до {t} UTC", hs1="удар", hs2="тліє", hs3="спалах", hs_h="год",
+               an1="Удар", an2="Тліє в коренях",
                an3="Спалах через кілька днів", an_t="Що ми шукаємо",
                vid_t="Як вогонь спить — за 50 секунд", vid_s="Блискавка, коріння, доби очікування, спалах — і мапа, що каже, де перевірити першими."),
 }
