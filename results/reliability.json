@@ -1,0 +1,816 @@
+{
+ "baskets": 5,
+ "method": "leave one region out, Platt learned on the other regions (calibrate.HeldOut.calibrated); equal-size baskets by promised chance",
+ "worst": {
+  "fire": {
+   "region": "east_us",
+   "target": "fire",
+   "off_by": 53.0,
+   "promised": 0.00477,
+   "real": 9e-05,
+   "too_high": true
+  },
+  "holdover": {
+   "region": "east_us_2022",
+   "target": "holdover",
+   "off_by": 5.08,
+   "promised": 0.00325,
+   "real": 0.00064,
+   "too_high": true
+  }
+ },
+ "regions": {
+  "west": {
+   "fire": [
+    {
+     "cells": 16095,
+     "fires": 39,
+     "promised": 0.00285,
+     "real": 0.00242
+    },
+    {
+     "cells": 16095,
+     "fires": 84,
+     "promised": 0.00554,
+     "real": 0.00522
+    },
+    {
+     "cells": 16094,
+     "fires": 97,
+     "promised": 0.00837,
+     "real": 0.00603
+    },
+    {
+     "cells": 16094,
+     "fires": 191,
+     "promised": 0.01261,
+     "real": 0.01187
+    },
+    {
+     "cells": 16094,
+     "fires": 464,
+     "promised": 0.02587,
+     "real": 0.02883
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 16095,
+     "fires": 17,
+     "promised": 0.00178,
+     "real": 0.00106
+    },
+    {
+     "cells": 16095,
+     "fires": 30,
+     "promised": 0.00317,
+     "real": 0.00186
+    },
+    {
+     "cells": 16094,
+     "fires": 41,
+     "promised": 0.00467,
+     "real": 0.00255
+    },
+    {
+     "cells": 16094,
+     "fires": 59,
+     "promised": 0.00678,
+     "real": 0.00367
+    },
+    {
+     "cells": 16094,
+     "fires": 133,
+     "promised": 0.01253,
+     "real": 0.00826
+    }
+   ]
+  },
+  "canada": {
+   "fire": [
+    {
+     "cells": 3656,
+     "fires": 7,
+     "promised": 0.00122,
+     "real": 0.00191
+    },
+    {
+     "cells": 3656,
+     "fires": 27,
+     "promised": 0.00318,
+     "real": 0.00739
+    },
+    {
+     "cells": 3655,
+     "fires": 30,
+     "promised": 0.0054,
+     "real": 0.00821
+    },
+    {
+     "cells": 3655,
+     "fires": 48,
+     "promised": 0.00989,
+     "real": 0.01313
+    },
+    {
+     "cells": 3655,
+     "fires": 137,
+     "promised": 0.02999,
+     "real": 0.03748
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 3656,
+     "fires": 6,
+     "promised": 0.00053,
+     "real": 0.00164
+    },
+    {
+     "cells": 3656,
+     "fires": 10,
+     "promised": 0.00156,
+     "real": 0.00274
+    },
+    {
+     "cells": 3655,
+     "fires": 21,
+     "promised": 0.00256,
+     "real": 0.00575
+    },
+    {
+     "cells": 3655,
+     "fires": 25,
+     "promised": 0.00427,
+     "real": 0.00684
+    },
+    {
+     "cells": 3655,
+     "fires": 48,
+     "promised": 0.01267,
+     "real": 0.01313
+    }
+   ]
+  },
+  "canada_east": {
+   "fire": [
+    {
+     "cells": 4782,
+     "fires": 1,
+     "promised": 0.00057,
+     "real": 0.00021
+    },
+    {
+     "cells": 4782,
+     "fires": 3,
+     "promised": 0.00133,
+     "real": 0.00063
+    },
+    {
+     "cells": 4781,
+     "fires": 4,
+     "promised": 0.00211,
+     "real": 0.00084
+    },
+    {
+     "cells": 4781,
+     "fires": 9,
+     "promised": 0.0031,
+     "real": 0.00188
+    },
+    {
+     "cells": 4781,
+     "fires": 5,
+     "promised": 0.00524,
+     "real": 0.00105
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 4782,
+     "fires": 1,
+     "promised": 0.00032,
+     "real": 0.00021
+    },
+    {
+     "cells": 4782,
+     "fires": 1,
+     "promised": 0.00071,
+     "real": 0.00021
+    },
+    {
+     "cells": 4781,
+     "fires": 5,
+     "promised": 0.00102,
+     "real": 0.00105
+    },
+    {
+     "cells": 4781,
+     "fires": 4,
+     "promised": 0.00137,
+     "real": 0.00084
+    },
+    {
+     "cells": 4781,
+     "fires": 8,
+     "promised": 0.00219,
+     "real": 0.00167
+    }
+   ]
+  },
+  "east_us": {
+   "fire": [
+    {
+     "cells": 35140,
+     "fires": 0,
+     "promised": 0.00013,
+     "real": 0.0
+    },
+    {
+     "cells": 35140,
+     "fires": 1,
+     "promised": 0.00039,
+     "real": 3e-05
+    },
+    {
+     "cells": 35140,
+     "fires": 1,
+     "promised": 0.00107,
+     "real": 3e-05
+    },
+    {
+     "cells": 35139,
+     "fires": 4,
+     "promised": 0.00209,
+     "real": 0.00011
+    },
+    {
+     "cells": 35139,
+     "fires": 3,
+     "promised": 0.00477,
+     "real": 9e-05
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 35140,
+     "fires": 0,
+     "promised": 0.0001,
+     "real": 0.0
+    },
+    {
+     "cells": 35140,
+     "fires": 0,
+     "promised": 0.00032,
+     "real": 0.0
+    },
+    {
+     "cells": 35140,
+     "fires": 1,
+     "promised": 0.0009,
+     "real": 3e-05
+    },
+    {
+     "cells": 35139,
+     "fires": 2,
+     "promised": 0.00155,
+     "real": 6e-05
+    },
+    {
+     "cells": 35139,
+     "fires": 0,
+     "promised": 0.00286,
+     "real": 0.0
+    }
+   ]
+  },
+  "west_aug": {
+   "fire": [
+    {
+     "cells": 14720,
+     "fires": 50,
+     "promised": 0.00215,
+     "real": 0.0034
+    },
+    {
+     "cells": 14720,
+     "fires": 76,
+     "promised": 0.0045,
+     "real": 0.00516
+    },
+    {
+     "cells": 14720,
+     "fires": 95,
+     "promised": 0.00677,
+     "real": 0.00645
+    },
+    {
+     "cells": 14720,
+     "fires": 145,
+     "promised": 0.01032,
+     "real": 0.00985
+    },
+    {
+     "cells": 14719,
+     "fires": 259,
+     "promised": 0.02201,
+     "real": 0.0176
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 14720,
+     "fires": 14,
+     "promised": 0.00125,
+     "real": 0.00095
+    },
+    {
+     "cells": 14720,
+     "fires": 23,
+     "promised": 0.00237,
+     "real": 0.00156
+    },
+    {
+     "cells": 14720,
+     "fires": 28,
+     "promised": 0.00346,
+     "real": 0.0019
+    },
+    {
+     "cells": 14720,
+     "fires": 39,
+     "promised": 0.00518,
+     "real": 0.00265
+    },
+    {
+     "cells": 14719,
+     "fires": 83,
+     "promised": 0.01028,
+     "real": 0.00564
+    }
+   ]
+  },
+  "canada_2023": {
+   "fire": [
+    {
+     "cells": 6281,
+     "fires": 2,
+     "promised": 0.00096,
+     "real": 0.00032
+    },
+    {
+     "cells": 6280,
+     "fires": 33,
+     "promised": 0.00248,
+     "real": 0.00525
+    },
+    {
+     "cells": 6280,
+     "fires": 59,
+     "promised": 0.0051,
+     "real": 0.00939
+    },
+    {
+     "cells": 6280,
+     "fires": 119,
+     "promised": 0.0095,
+     "real": 0.01895
+    },
+    {
+     "cells": 6280,
+     "fires": 149,
+     "promised": 0.02159,
+     "real": 0.02373
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 6281,
+     "fires": 2,
+     "promised": 0.0004,
+     "real": 0.00032
+    },
+    {
+     "cells": 6280,
+     "fires": 19,
+     "promised": 0.00098,
+     "real": 0.00303
+    },
+    {
+     "cells": 6280,
+     "fires": 48,
+     "promised": 0.00204,
+     "real": 0.00764
+    },
+    {
+     "cells": 6280,
+     "fires": 82,
+     "promised": 0.00394,
+     "real": 0.01306
+    },
+    {
+     "cells": 6280,
+     "fires": 111,
+     "promised": 0.00884,
+     "real": 0.01768
+    }
+   ]
+  },
+  "west_2021": {
+   "fire": [
+    {
+     "cells": 11502,
+     "fires": 36,
+     "promised": 0.00176,
+     "real": 0.00313
+    },
+    {
+     "cells": 11502,
+     "fires": 71,
+     "promised": 0.00354,
+     "real": 0.00617
+    },
+    {
+     "cells": 11502,
+     "fires": 120,
+     "promised": 0.00578,
+     "real": 0.01043
+    },
+    {
+     "cells": 11502,
+     "fires": 183,
+     "promised": 0.0095,
+     "real": 0.01591
+    },
+    {
+     "cells": 11501,
+     "fires": 278,
+     "promised": 0.02265,
+     "real": 0.02417
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 11502,
+     "fires": 24,
+     "promised": 0.00077,
+     "real": 0.00209
+    },
+    {
+     "cells": 11502,
+     "fires": 30,
+     "promised": 0.00143,
+     "real": 0.00261
+    },
+    {
+     "cells": 11502,
+     "fires": 75,
+     "promised": 0.00225,
+     "real": 0.00652
+    },
+    {
+     "cells": 11502,
+     "fires": 111,
+     "promised": 0.00366,
+     "real": 0.00965
+    },
+    {
+     "cells": 11501,
+     "fires": 134,
+     "promised": 0.0085,
+     "real": 0.01165
+    }
+   ]
+  },
+  "west_2023": {
+   "fire": [
+    {
+     "cells": 12693,
+     "fires": 35,
+     "promised": 0.00208,
+     "real": 0.00276
+    },
+    {
+     "cells": 12692,
+     "fires": 76,
+     "promised": 0.00442,
+     "real": 0.00599
+    },
+    {
+     "cells": 12692,
+     "fires": 133,
+     "promised": 0.00723,
+     "real": 0.01048
+    },
+    {
+     "cells": 12692,
+     "fires": 195,
+     "promised": 0.01209,
+     "real": 0.01536
+    },
+    {
+     "cells": 12692,
+     "fires": 269,
+     "promised": 0.03096,
+     "real": 0.02119
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 12693,
+     "fires": 24,
+     "promised": 0.00107,
+     "real": 0.00189
+    },
+    {
+     "cells": 12692,
+     "fires": 52,
+     "promised": 0.00212,
+     "real": 0.0041
+    },
+    {
+     "cells": 12692,
+     "fires": 58,
+     "promised": 0.00331,
+     "real": 0.00457
+    },
+    {
+     "cells": 12692,
+     "fires": 86,
+     "promised": 0.00513,
+     "real": 0.00678
+    },
+    {
+     "cells": 12692,
+     "fires": 101,
+     "promised": 0.01035,
+     "real": 0.00796
+    }
+   ]
+  },
+  "canada_east_2023": {
+   "fire": [
+    {
+     "cells": 4057,
+     "fires": 11,
+     "promised": 0.0007,
+     "real": 0.00271
+    },
+    {
+     "cells": 4057,
+     "fires": 28,
+     "promised": 0.00178,
+     "real": 0.0069
+    },
+    {
+     "cells": 4057,
+     "fires": 31,
+     "promised": 0.0034,
+     "real": 0.00764
+    },
+    {
+     "cells": 4057,
+     "fires": 29,
+     "promised": 0.00585,
+     "real": 0.00715
+    },
+    {
+     "cells": 4056,
+     "fires": 49,
+     "promised": 0.01115,
+     "real": 0.01208
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 4057,
+     "fires": 6,
+     "promised": 0.00043,
+     "real": 0.00148
+    },
+    {
+     "cells": 4057,
+     "fires": 17,
+     "promised": 0.00095,
+     "real": 0.00419
+    },
+    {
+     "cells": 4057,
+     "fires": 27,
+     "promised": 0.00146,
+     "real": 0.00666
+    },
+    {
+     "cells": 4057,
+     "fires": 23,
+     "promised": 0.00209,
+     "real": 0.00567
+    },
+    {
+     "cells": 4056,
+     "fires": 22,
+     "promised": 0.00342,
+     "real": 0.00542
+    }
+   ]
+  },
+  "east_us_2022": {
+   "fire": [
+    {
+     "cells": 31443,
+     "fires": 0,
+     "promised": 0.00013,
+     "real": 0.0
+    },
+    {
+     "cells": 31442,
+     "fires": 3,
+     "promised": 0.00033,
+     "real": 0.0001
+    },
+    {
+     "cells": 31442,
+     "fires": 6,
+     "promised": 0.0009,
+     "real": 0.00019
+    },
+    {
+     "cells": 31442,
+     "fires": 18,
+     "promised": 0.00193,
+     "real": 0.00057
+    },
+    {
+     "cells": 31442,
+     "fires": 40,
+     "promised": 0.00528,
+     "real": 0.00127
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 31443,
+     "fires": 0,
+     "promised": 0.0001,
+     "real": 0.0
+    },
+    {
+     "cells": 31442,
+     "fires": 1,
+     "promised": 0.00024,
+     "real": 3e-05
+    },
+    {
+     "cells": 31442,
+     "fires": 2,
+     "promised": 0.00072,
+     "real": 6e-05
+    },
+    {
+     "cells": 31442,
+     "fires": 5,
+     "promised": 0.00149,
+     "real": 0.00016
+    },
+    {
+     "cells": 31442,
+     "fires": 20,
+     "promised": 0.00325,
+     "real": 0.00064
+    }
+   ]
+  },
+  "west_2020": {
+   "fire": [
+    {
+     "cells": 9137,
+     "fires": 36,
+     "promised": 0.00393,
+     "real": 0.00394
+    },
+    {
+     "cells": 9137,
+     "fires": 75,
+     "promised": 0.00825,
+     "real": 0.00821
+    },
+    {
+     "cells": 9137,
+     "fires": 127,
+     "promised": 0.01238,
+     "real": 0.0139
+    },
+    {
+     "cells": 9137,
+     "fires": 191,
+     "promised": 0.01836,
+     "real": 0.0209
+    },
+    {
+     "cells": 9137,
+     "fires": 360,
+     "promised": 0.03583,
+     "real": 0.0394
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 9137,
+     "fires": 14,
+     "promised": 0.00173,
+     "real": 0.00153
+    },
+    {
+     "cells": 9137,
+     "fires": 30,
+     "promised": 0.00345,
+     "real": 0.00328
+    },
+    {
+     "cells": 9137,
+     "fires": 49,
+     "promised": 0.0051,
+     "real": 0.00536
+    },
+    {
+     "cells": 9137,
+     "fires": 81,
+     "promised": 0.0074,
+     "real": 0.00887
+    },
+    {
+     "cells": 9137,
+     "fires": 88,
+     "promised": 0.01422,
+     "real": 0.00963
+    }
+   ]
+  },
+  "canada_2021": {
+   "fire": [
+    {
+     "cells": 4481,
+     "fires": 15,
+     "promised": 0.00117,
+     "real": 0.00335
+    },
+    {
+     "cells": 4480,
+     "fires": 38,
+     "promised": 0.00346,
+     "real": 0.00848
+    },
+    {
+     "cells": 4480,
+     "fires": 55,
+     "promised": 0.00688,
+     "real": 0.01228
+    },
+    {
+     "cells": 4480,
+     "fires": 98,
+     "promised": 0.01298,
+     "real": 0.02187
+    },
+    {
+     "cells": 4480,
+     "fires": 162,
+     "promised": 0.03475,
+     "real": 0.03616
+    }
+   ],
+   "holdover": [
+    {
+     "cells": 4481,
+     "fires": 9,
+     "promised": 0.00054,
+     "real": 0.00201
+    },
+    {
+     "cells": 4480,
+     "fires": 27,
+     "promised": 0.00138,
+     "real": 0.00603
+    },
+    {
+     "cells": 4480,
+     "fires": 48,
+     "promised": 0.00264,
+     "real": 0.01071
+    },
+    {
+     "cells": 4480,
+     "fires": 58,
+     "promised": 0.00529,
+     "real": 0.01295
+    },
+    {
+     "cells": 4480,
+     "fires": 118,
+     "promised": 0.01321,
+     "real": 0.02634
+    }
+   ]
+  }
+ }
+}

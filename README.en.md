@@ -325,6 +325,7 @@ holdover fires, so such regions are always labelled “coarse source” on the m
   The average chance is close (0.73% promised, 0.85% burned), but the highest percentages cannot
   be trusted: the top 1% of cells were promised 6.3% and burned 3.0%
   (`backend/sleeping_fire/model/calibrate.py` → `season_holdout` in `results/calibration.json`). Other regions and seasons are untested.
+- The sleeping-fire percentages are least trustworthy in the eastern US (2022 season): in the riskiest fifth of squares the model promises 0.33 % but 0.06 % burned — 5 times less; in the eastern US 2024 that basket had no sleeping fire at all. In the West and Canada that basket is off by at most 2 times, either way (`backend/research/reliability.py` → `results/reliability.png`).
 - Fuel type (forest / grass) is not in the model yet. We tested a forest map (Copernicus, 100 m): in the western US and Canada it lifts the sleeping-fire AUC from 0.69-0.70 to 0.77, but in the eastern US and Canada (only 9 and 22 fires) it does not help, because forest there is wet. It fails the "helps in >= 3 of 4 regions" rule, so the model does not use it yet (`backend/research/feat_forest.py`). The "untested" layer now leaves out tropical rainforest: the model has never seen it.
 - The GLM lightning satellite sees only up to ~56° N (and ~49° S), so Alaska is not in the model
   and northern Canada on the map means "not seen", not "safe": the boxes are cut to the coverage

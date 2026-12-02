@@ -151,6 +151,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/model_compare.py` | Is a "smarter" model (boosting, neural net) better? | `results/model_compare.json` — no: logistic regression stays (not beaten outside noise in ≥ 3 of 4 regions) |
 | `backend/research/feat_new.py` | Do new features (dry days after the strike, night humidity, slope) help? | `results/feat_new.json` — no feature kept (better outside noise in only 2 of 4 regions) |
 | `backend/research/feat_forest.py` | Does the forest map help the model (share of forest / grass in the cell)? | `results/feat_forest.json` |
+| `backend/research/reliability.py` | Can we trust the % in each region? Promised chance vs real share, 5 baskets, region never seen | `results/reliability.json`, `results/reliability.png` |
 | `backend/research/caught_chance.py` | Do the live zones catch more fires than a random pick? | `results/caught_chance.json` — not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) |
 | `backend/research/rh_night_check.py` | Second check of night humidity | `results/rh_night_check.json` |
 | `backend/research/rh_night_aug.py` | Night humidity in another month (August) | `results/rh_night_aug.json` |
