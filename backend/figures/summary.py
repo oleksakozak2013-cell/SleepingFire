@@ -85,7 +85,7 @@ def zone_rows():
 
 
 def live_rows():
-    log = load_json("site/data/caught_log.json", []) or []
+    log = load_json(paths.SITE_DATA / "caught_log.json", []) or []
     days = sorted(os.path.basename(f)[6:16]
                   for f in glob.glob(os.path.join(paths.SITE_DATA, "history", "zones_*.json")))
     since = days[0] if days else "-"

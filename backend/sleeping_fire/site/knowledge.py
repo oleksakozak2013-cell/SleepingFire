@@ -1,15 +1,15 @@
 """Build the knowledge base for the future "Ask Sleeping Fire" assistant.
 
-Input:  results/calibration.json, site/data/stats.json, site/data/zones_live.json
-Output: site/data/kb.json (en + uk). Every number is read from the result files
-(results/calibration.json, site/data/stats.json, site/data/zones_live.json),
+Input:  results/calibration.json, frontend/data/stats.json, frontend/data/zones_live.json
+Output: frontend/data/kb.json (en + uk). Every number is read from the result files
+(results/calibration.json, frontend/data/stats.json, frontend/data/zones_live.json),
 nothing is typed in by hand, so the assistant cannot repeat a stale number.
 
-The assistant (site/web/sf-ask.js) sends this file to a server endpoint together
+The assistant (frontend/src/js/sf-ask.js) sends this file to a server endpoint together
 with the question; the server must answer ONLY from it and say "I don't know"
 otherwise. The endpoint does not exist yet, so the widget stays switched off.
 
-Usage:  python -m sleeping_fire knowledge            -> writes site/data/kb.json
+Usage:  python -m sleeping_fire knowledge            -> writes frontend/data/kb.json
         python -m sleeping_fire knowledge --selftest -> checks the file matches the sources
 """
 import json
@@ -40,9 +40,52 @@ def auc_list(d, lang):
     return ", ".join(f"{REG[k][i]} {fmt(round(v, 3), lang)}" for k, v in d.items() if k in REG)
 
 
+MIN_SLEEPING = 100   # a period needs this many sleeping fires before its top-1% check counts
+
+
+def season_check(cal):
+    """Numbers of the "other month / other year" check (calibrate.py season_holdout).
+
+    Each storm period was held out in turn: train on the others, test on it.
+    Returns periods, years, months, sleeping-fire AUC range and how many times the top 1%
+    of cells overstated the sleeping-fire chance (periods with >= MIN_SLEEPING sleeping fires).
+    """
+    sh = cal["season_holdout"]
+    per = sh["by_period"]
+    ho = [v["holdover"] for v in per.values()]
+    big = [h for h in ho if h["fires"] >= MIN_SLEEPING and h["top1pct_burned"] > 0]
+    over = [h["top1pct_forecast"] / h["top1pct_burned"] for h in big]
+    years = sorted({m[:4] for m in sh["months_in_data"]})
+    return dict(periods=len(per), year0=years[0], year1=years[-1],
+                months=sorted({int(m[5:]) for m in sh["months_in_data"]}),
+                auc_lo=round(min(h["auc_region_mean"] for h in ho), 2),
+                auc_hi=round(max(h["auc_region_mean"] for h in ho), 2),
+                over_lo=round(min(over), 1), over_hi=round(max(over), 1), over_periods=len(big))
+
+
+MONTHS = {"en": {6: "June", 7: "July", 8: "August"}, "uk": {6: "червень", 7: "липень", 8: "серпень"}}
+
+
+def season_text(cal, lang):
+    """One honest sentence about other months and years, every number from calibration.json."""
+    c, u = season_check(cal), lang == "uk"
+    n = lambda x: fmt(x, lang)
+    months = "–".join([MONTHS[lang][c["months"][0]], MONTHS[lang][c["months"][-1]]])
+    if u:
+        return (f"Дані — {c['periods']} грозових періодів по ~11 днів ({c['year0']}–{c['year1']}, {months}). "
+                f"Коли модель перевіряли на періоді, якого вона не бачила, AUC сплячої пожежі був "
+                f"{n(c['auc_lo'])}–{n(c['auc_hi'])}, а в найризиковішому 1% квадратів вона обіцяла сплячу "
+                f"в {n(c['over_lo'])}–{n(c['over_hi'])} раза частіше, ніж справді горіло "
+                f"(у {c['over_periods']} періодах, де сплячих пожеж ≥ {MIN_SLEEPING}).")
+    return (f"Data is {c['periods']} storm periods of ~11 days ({c['year0']}–{c['year1']}, {months}). "
+            f"Tested on a period it never saw, the model's sleeping-fire AUC was {n(c['auc_lo'])}–{n(c['auc_hi'])}, "
+            f"and in the riskiest 1% of squares it promised a sleeping fire {n(c['over_lo'])}–{n(c['over_hi'])} "
+            f"times more often than one really burned ({c['over_periods']} periods with >= {MIN_SLEEPING} sleeping fires).")
+
+
 def build():
-    cal, st = load(paths.RESULTS / "calibration.json"), load("site/data/stats.json")
-    zl = load("site/data/zones_live.json")
+    cal, st = load(paths.RESULTS / "calibration.json"), load(paths.SITE_DATA / "stats.json")
+    zl = load(paths.SITE_DATA / "zones_live.json")
     fa, ho = cal["fire"]["raw"]["auc_by_region"], cal["holdover"]["raw"]["auc_by_region"]
     lift, demo, live = st["demo"]["lift"], st["demo"], st["live"]
     zones = [f["properties"] for f in zl["features"]]
@@ -106,11 +149,11 @@ def build():
              (f"In the 24 h up to {live['window_end'][:16].replace('T', ' ')} UTC: {f(live['flashes'])} "
               f"flashes, {f(live['zones'])} risk zones.")),
             ("limits", "Чесні межі" if u else "Honest limits",
-             ("Дані — одна грозова декада (15–25.07.2024); тип палива модель ще не знає; відсотки для "
+             (season_text(cal, "uk") + " Тип палива модель ще не знає; відсотки для "
               "сплячої пожежі грубі — модель упорядковує місця, але точним % не варто вірити. Поза "
               "регіонами навчання — шар «не перевірено». Азія й Австралія не покриті: безкоштовних "
               "супутникових блискавок там немає.") if u else
-             ("Data is one storm period (15–25 July 2024); the model does not know fuel type yet; "
+             (season_text(cal, "en") + " The model does not know fuel type yet; "
               "sleeping-fire percentages are rough — it ranks places, but do not trust exact %. Outside "
               "training regions the map shows an 'untested' layer. Asia and Australia are not covered: "
               "no free satellite lightning data there.")),
@@ -120,8 +163,8 @@ def build():
                    "Never give evacuation or safety orders: for danger, call local emergency services.",
              "uk": "Відповідай лише з цих фактів. Якщо відповіді тут немає — скажи, що не знаєш. "
                    "Не давай наказів про евакуацію чи безпеку: при небезпеці — місцеві рятувальники."}
-    return {"generated_from": ["results/calibration.json", "site/data/stats.json",
-                               "site/data/zones_live.json"],
+    return {"generated_from": ["results/calibration.json", "frontend/data/stats.json",
+                               "frontend/data/zones_live.json"],
             "facts": facts,
             **{lang: {"rules": rules[lang],
                       "sections": [{"id": i, "title": t, "text": x} for i, t, x in text(lang)]}

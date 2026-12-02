@@ -12,6 +12,7 @@ import json
 import os
 
 from sleeping_fire import paths
+from sleeping_fire.site.knowledge import season_text
 
 
 def uk_plural(n, one, few, many):
@@ -336,7 +337,7 @@ def texts(st):
         fig_heat="Vertical lines show the 95% interval. A ratio of 1× means heat changes nothing.",
         ab_l_t="Honest limits",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
-             "<li>Trained on one wave of summer storms (July 2024); weather grid is ~25 km.</li>"
+             f"<li>{season_text(cal, 'en')} Weather grid is ~25 km.</li>"
              + (f"<li>{chance['en']}</li>" if chance else ""),
         ab_who_t="Who made it",
         ab_who="A student from Ukraine, for the GENIUS Olympiad. Everything — downloading data, the model and this website — is written in Python.",
@@ -445,7 +446,7 @@ def texts(st):
         fig_heat="Вертикальні лінії — 95% інтервал. 1× означає, що спека нічого не міняє.",
         ab_l_t="Чесні обмеження",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
-             "<li>Навчено на одній хвилі літніх гроз (липень 2024); сітка погоди ~25 км.</li>"
+             f"<li>{season_text(cal, 'uk')} Сітка погоди ~25 км.</li>"
              + (f"<li>{chance['uk']}</li>" if chance else ""),
         ab_who_t="Хто зробив",
         ab_who="Учень з України, для олімпіади GENIUS. Усе — завантаження даних, модель і цей сайт — написано на Python.",
