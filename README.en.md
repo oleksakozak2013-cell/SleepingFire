@@ -235,7 +235,7 @@ checks the sum). A zone card names the two biggest upward pushes in its riskiest
 tiny pushes (below 0.05) are not shown. We compare with this storm, not with all the data:
 otherwise every zone would say "dry air after the strike", because the whole storm was dry.
 Example — the largest demo zone (`frontend/data/zones_demo.json`, southern Oregon): its highest
-fire chance is 7.7%, reasons "strong lightning · hilly ground"; the
+fire chance is 6.9%, reasons "strong lightning · hilly ground"; the
 weights of these two features in `backend/trained/model.json` are +0.47 and +0.29 per one spread.
 The card also shows how strong each reason is: their pushes in the peak cell are
 +0.97 and +0.67 (`why_push` in the zone, from `predict.top_pushes()`), so the card

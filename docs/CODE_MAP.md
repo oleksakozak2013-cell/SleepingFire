@@ -162,6 +162,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/loro_all.py` | Leave-one-region-out for all regions in one table, with fire counts and 95% bootstrap | `results/loro_all.json` — AUC fire 0.649–0.745, sleeping 0.567–0.719 |
 | `backend/research/calib_by_elev.py` | СВІТ-49: honest LORO chance vs real fire share in lower/middle/upper elevation third of each region, 95% bootstrap | `results/calib_by_elev.json` — gaps < 0.2 p.p., but lowlands 2.3x under, mountains 1.5x over |
 | `backend/research/elev_fix.py` | СВІТ-51: honest LORO Platt that also knows the elevation third inside the region, sigmoid(a*z+b+c_third) vs plain Platt | `results/elev_fix.json` — thirds 1.10/1.01/1.03x (was 0.45/0.80/1.45x), region AUC change -0.01..+0.03 |
+| `backend/research/elev_noise.py` | СВІТ-70: is the elevation fix's AUC loss noise? Paired bootstrap of AUC(fix)-AUC(group Platt) per part, plus a mountain-only variant | `results/elev_noise.json` — 02.12: west loses 0.013-0.019 outside noise in 4 of 6 parts (mountain-only: 3 of 6) → calibrate.py got the rule ELEV_REAL_DROP |
 | `backend/research/time_split.py` | Does the model depend on which days it learned from? | `results/time_split.json` |
 | `backend/research/day_auc.py` | Is the model stable from day to day? | `results/day_auc.csv` |
 | `backend/research/coef_boot.py` | How stable are the model weights? | `results/coef_boot.csv` |

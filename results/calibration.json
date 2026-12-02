@@ -765,6 +765,25 @@
      "results_canada_east_2023": -0.0042,
      "results_east_us_2022": 0.0001
     },
+    "auc_change_ci95": {
+     "results_canada_east": [
+      -0.0008,
+      0.0077
+     ],
+     "results_east_us": [
+      -0.0475,
+      0.0487
+     ],
+     "results_canada_east_2023": [
+      -0.0058,
+      -0.0029
+     ],
+     "results_east_us_2022": [
+      -0.0003,
+      0.0005
+     ]
+    },
+    "real_auc_loss": [],
     "thirds_ok": true,
     "use": true
    },
@@ -807,12 +826,43 @@
      "results_west_2021": -0.0188,
      "results_west_2023": -0.0159
     },
+    "auc_change_ci95": {
+     "results_west": [
+      -0.023,
+      -0.0127
+     ],
+     "results_canada": [
+      0.0007,
+      0.0049
+     ],
+     "results_west_aug": [
+      -0.0189,
+      -0.0081
+     ],
+     "results_canada_2023": [
+      0.0029,
+      0.0043
+     ],
+     "results_west_2021": [
+      -0.0234,
+      -0.0149
+     ],
+     "results_west_2023": [
+      -0.0201,
+      -0.0122
+     ]
+    },
+    "real_auc_loss": [
+     "results_west",
+     "results_west_aug",
+     "results_west_2021",
+     "results_west_2023"
+    ],
     "thirds_ok": true,
-    "use": true
+    "use": false
    },
    "use_groups": [
-    "east",
-    "west"
+    "east"
    ]
   }
  },

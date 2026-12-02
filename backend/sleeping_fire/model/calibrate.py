@@ -116,6 +116,21 @@ def boot_ci(y, p, reps=500, seed=0):
 #     chance = sigmoid(a*z + b + c_mid*[middle third] + c_up*[upper third])
 ELEV_LIMITS = (1 / 1.5, 1.5)     # every third must promise 0.67x..1.5x of the real fire share
 ELEV_MAX_AUC_DROP = 0.02         # and no region's fire AUC may fall more than this (noise level)
+# СВІТ-70: a fall of 0.013-0.019 in four western parts was NOT noise (paired bootstrap,
+# backend/research/elev_noise.py). So also: no part may lose more than ELEV_REAL_DROP
+# of AUC with the whole 95% interval of the change below zero.
+ELEV_REAL_DROP = 0.01
+
+
+def paired_auc_ci(y, p_old, p_new, reps=200, seed=0):
+    """95% interval of AUC(new) - AUC(old), both scored on the SAME resampled cells."""
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(reps):
+        i = rng.integers(0, len(y), len(y))
+        if 0 < y[i].sum() < len(i):
+            diffs.append(roc_auc_score(y[i], p_new[i]) - roc_auc_score(y[i], p_old[i]))
+    return [round(float(v), 4) for v in np.percentile(diffs, [2.5, 97.5])]
 
 
 def elev_edges(parts):
@@ -353,7 +368,8 @@ def elev_check(h):
     regions of its group. Ratio predicted/real per third (all regions together) and fire AUC
     per region, old group Platt vs group Platt + third. Decided per group (east / west):
     use_groups = the groups where the fix passes both rules (all thirds 0.67-1.5x AND both
-    better than or equal to the old pair's worst third, no region's AUC down > 0.02)."""
+    better than or equal to the old pair's worst third, no region's AUC down > 0.02,
+    СВІТ-70: no region losing > 0.01 AUC outside bootstrap noise)."""
     old = {d: h.group_platt(d) for d in h.parts}
     new = {d: h.group_elev(d) for d in h.parts}
     out, use = {}, []
@@ -374,8 +390,10 @@ def elev_check(h):
                 for d in res["group"]["auc_by_region"]}
         lo, hi = ELEV_LIMITS
         ok = all(lo <= r <= hi for r in res["group_elev"]["ratio_by_third"].values())
-        res.update({"auc_change": drop, "thirds_ok": ok,
-                    "use": bool(ok and min(drop.values(), default=0) >= -ELEV_MAX_AUC_DROP)})
+        ci = {d: paired_auc_ci(h.ys["fire"][d], old[d], new[d]) for d in drop}
+        real = [d for d in drop if drop[d] < -ELEV_REAL_DROP and ci[d][1] < 0]
+        res.update({"auc_change": drop, "auc_change_ci95": ci, "real_auc_loss": real, "thirds_ok": ok,
+                    "use": bool(ok and not real and min(drop.values(), default=0) >= -ELEV_MAX_AUC_DROP)})
         out[g] = res
         if res["use"]:
             use.append(g)

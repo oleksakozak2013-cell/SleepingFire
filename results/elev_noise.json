@@ -1,0 +1,251 @@
+{
+ "by_part": {
+  "results_west": {
+   "group": "west",
+   "fires": 875,
+   "group_elev": {
+    "auc_change": -0.0175,
+    "ci95": [
+     -0.0233,
+     -0.0126
+    ],
+    "worse_outside_noise": true
+   },
+   "mountain": {
+    "auc_change": -0.0033,
+    "ci95": [
+     -0.0047,
+     -0.002
+    ],
+    "worse_outside_noise": true
+   }
+  },
+  "results_canada": {
+   "group": "west",
+   "fires": 249,
+   "group_elev": {
+    "auc_change": 0.003,
+    "ci95": [
+     0.0009,
+     0.0048
+    ],
+    "worse_outside_noise": false
+   },
+   "mountain": {
+    "auc_change": 0.003,
+    "ci95": [
+     0.0009,
+     0.0048
+    ],
+    "worse_outside_noise": false
+   }
+  },
+  "results_canada_east": {
+   "group": "east",
+   "fires": 22,
+   "group_elev": {
+    "auc_change": 0.0031,
+    "ci95": [
+     -0.001,
+     0.0074
+    ],
+    "worse_outside_noise": false
+   },
+   "mountain": {
+    "auc_change": 0.0059,
+    "ci95": [
+     0.0017,
+     0.0095
+    ],
+    "worse_outside_noise": false
+   }
+  },
+  "results_east_us": {
+   "group": "east",
+   "fires": 9,
+   "group_elev": {
+    "auc_change": -0.0029,
+    "ci95": [
+     -0.0513,
+     0.0529
+    ],
+    "worse_outside_noise": false
+   },
+   "mountain": {
+    "auc_change": 0.0008,
+    "ci95": [
+     -0.0319,
+     0.0405
+    ],
+    "worse_outside_noise": false
+   }
+  },
+  "results_west_aug": {
+   "group": "west",
+   "fires": 625,
+   "group_elev": {
+    "auc_change": -0.0134,
+    "ci95": [
+     -0.0189,
+     -0.0074
+    ],
+    "worse_outside_noise": true
+   },
+   "mountain": {
+    "auc_change": -0.0013,
+    "ci95": [
+     -0.0028,
+     0.0005
+    ],
+    "worse_outside_noise": false
+   }
+  },
+  "results_canada_2023": {
+   "group": "west",
+   "fires": 362,
+   "group_elev": {
+    "auc_change": 0.0037,
+    "ci95": [
+     0.0029,
+     0.0044
+    ],
+    "worse_outside_noise": false
+   },
+   "mountain": {
+    "auc_change": 0.0042,
+    "ci95": [
+     0.0034,
+     0.005
+    ],
+    "worse_outside_noise": false
+   }
+  },
+  "results_west_2021": {
+   "group": "west",
+   "fires": 688,
+   "group_elev": {
+    "auc_change": -0.0188,
+    "ci95": [
+     -0.0234,
+     -0.0147
+    ],
+    "worse_outside_noise": true
+   },
+   "mountain": {
+    "auc_change": -0.0182,
+    "ci95": [
+     -0.0227,
+     -0.0141
+    ],
+    "worse_outside_noise": true
+   }
+  },
+  "results_west_2023": {
+   "group": "west",
+   "fires": 708,
+   "group_elev": {
+    "auc_change": -0.0159,
+    "ci95": [
+     -0.0198,
+     -0.0115
+    ],
+    "worse_outside_noise": true
+   },
+   "mountain": {
+    "auc_change": -0.015,
+    "ci95": [
+     -0.0192,
+     -0.0104
+    ],
+    "worse_outside_noise": true
+   }
+  },
+  "results_canada_east_2023": {
+   "group": "east",
+   "fires": 148,
+   "group_elev": {
+    "auc_change": -0.0042,
+    "ci95": [
+     -0.0057,
+     -0.0029
+    ],
+    "worse_outside_noise": true
+   },
+   "mountain": {
+    "auc_change": -0.0041,
+    "ci95": [
+     -0.0059,
+     -0.0023
+    ],
+    "worse_outside_noise": true
+   }
+  },
+  "results_east_us_2022": {
+   "group": "east",
+   "fires": 67,
+   "group_elev": {
+    "auc_change": 0.0001,
+    "ci95": [
+     -0.0004,
+     0.0005
+    ],
+    "worse_outside_noise": false
+   },
+   "mountain": {
+    "auc_change": 0.0035,
+    "ci95": [
+     0.0023,
+     0.0046
+    ],
+    "worse_outside_noise": false
+   }
+  }
+ },
+ "summary": {
+  "east": {
+   "group_elev": {
+    "worse_outside_noise": 1,
+    "parts": 4,
+    "ratio_by_third": {
+     "lower": 0.93,
+     "middle": 1.05,
+     "upper": 1.42
+    },
+    "thirds_ok": true
+   },
+   "mountain": {
+    "worse_outside_noise": 1,
+    "parts": 4,
+    "ratio_by_third": {
+     "lower": 1.0,
+     "middle": 1.0,
+     "upper": 1.45
+    },
+    "thirds_ok": true
+   }
+  },
+  "west": {
+   "group_elev": {
+    "worse_outside_noise": 4,
+    "parts": 6,
+    "ratio_by_third": {
+     "lower": 0.95,
+     "middle": 1.07,
+     "upper": 1.08
+    },
+    "thirds_ok": true
+   },
+   "mountain": {
+    "worse_outside_noise": 3,
+    "parts": 6,
+    "ratio_by_third": {
+     "lower": 1.04,
+     "middle": 1.02,
+     "upper": 1.08
+    },
+    "thirds_ok": true
+   }
+  }
+ },
+ "reps": 400
+}
