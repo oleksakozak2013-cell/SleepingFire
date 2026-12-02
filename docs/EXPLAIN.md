@@ -1,14 +1,13 @@
 # Sleeping Fire — the model in 5 steps
 
 Every number below is copied from a file in `results/` (checked by
-`python backend/tests/test_explain_numbers.py`). The model learns from lightning of 15–25 July 2024.
-A test on August 2024 (western US only) showed it is weaker in another month and
-overestimates its highest percentages there: see "Honest limitations" in `README.en.md`.
+`python backend/tests/test_explain_numbers.py`). The model learns from 10 storm
+seasons of 2021–2024 in the US and Canada (list: `trained_on` in `backend/trained/model.json`).
 
 **1. Data.** Lightning flashes from the GOES satellite (GLM), lightning-caused fires
 from US (WFIGS) and Canadian (NFDB) fire records, weather from Open-Meteo and
 terrain height. The land is cut into ~10 km squares (0.1°). Each square on each
-day with lightning is one example: **298354** examples in four regions.
+day with lightning is one example: **701819** examples in 10 seasons.
 
 **2. Features.** For each example the model looks at a few plain facts: how dry
 the air is after the storm (`rhmin_after`), how strong the lightning was
@@ -21,19 +20,24 @@ than 24 hours after the strike.
 **3. Logistic regression.** One weight per feature; the weighted sum becomes a
 probability (`backend/sleeping_fire/model/train.py`). It is simple on purpose: a judge can read every weight.
 
-**4. Test on a region it never saw.** The model is trained on three regions and
-tested on the fourth, so it cannot memorise the place. AUC for a sleeping fire
-(0.5 = guessing, 1.0 = perfect), `calibration.json → holdover.raw`:
+**4. Test on a season it never saw.** The model is trained on 9 seasons and
+tested on the 10th, then again for each season, so it cannot memorise the place or
+the year. AUC for a sleeping fire (0.5 = guessing, 1.0 = perfect), `loro_all.json`:
 
-| Region | AUC | 95% interval |
+| Season | AUC | 95% interval |
 |---|---|---|
-| Western US | 0.697 | 0.665–0.726 |
-| Western Canada | 0.707 | 0.658–0.753 |
-| Eastern Canada | 0.6749 | 0.561–0.782 |
-| Eastern US | 0.6501 | 0.502–0.734 |
-| Mean | 0.681 | |
+| Western US, July 2024 | 0.7 | 0.669–0.73 |
+| Western US, August 2024 | 0.691 | 0.652–0.726 |
+| Western US, 2021 | 0.661 | 0.634–0.688 |
+| Western US, 2023 | 0.62 | 0.59–0.656 |
+| Western Canada, July 2024 | 0.705 | 0.656–0.751 |
+| Western Canada, 2023 | 0.725 | 0.7–0.747 |
+| Eastern Canada, July 2024 | 0.674 | 0.566–0.778 |
+| Eastern Canada, 2023 | 0.584 | 0.541–0.627 |
+| Eastern US, July 2024 | 0.638 | 0.481–0.727 |
+| Eastern US, 2022 | 0.807 | 0.747–0.869 |
 
-Eastern Canada and the eastern US have very few fires, so their intervals are wide.
+Eastern Canada 2024 and the eastern US 2024 have very few fires, so their intervals are wide.
 
 **5. Zones ×2 / ×4 / ×8.** The map draws only squares where the chance is 2, 4 or
 8 times the region's own average. Lift = how many times more sleeping fires fall
@@ -47,7 +51,7 @@ of storm days):
 | Western Canada, ×2 | 0.1227 | 3.19 | 2.28–4.81 |
 | Eastern Canada, ×2 | 0.1251 | 1.68 | 0.76–2.99 |
 
-Honest limits: only 11 storm days of one summer; in eastern Canada the lift is not
+Honest limits: the zone lift is measured on the demo storm only (11 days of July 2024); in eastern Canada the lift is not
 proven (interval goes below 1), and the eastern US had only 3 sleeping fires.
 
 ## Glossary (for the jury)
@@ -57,7 +61,7 @@ Each word below is used in `README.md` and `README.en.md` (checked by
 
 - **AUC** — take one square that got a fire and one that did not; AUC is how often
   the model gives the fire square the higher risk. 0.5 is a coin, 1.0 is perfect.
-  Ours for a sleeping fire in the western US is 0.697: right about 7 times in 10.
+  Ours for a sleeping fire in the western US (July 2024) is 0.7: right about 7 times in 10.
 - **Lift** — how many times more fires fall inside a zone than its share of land
   would give by luck. Western US ×2 covers 0.1087 of struck land but catches
   3.71 times more sleeping fires than that.

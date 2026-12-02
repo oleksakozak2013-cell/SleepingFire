@@ -49,6 +49,15 @@ if "## Словник" not in uk_text:
     sys.exit(1)
 print("ok: EXPLAIN.uk.md has the same numbers as EXPLAIN.md")
 
+# The example count must be the live model's, not an old one (СВІТ-67).
+import json
+cells = str(json.load(open(paths.MODEL, encoding="utf-8"))["cells"])
+for name, body in (("EXPLAIN.md", text), ("EXPLAIN.uk.md", uk_text)):
+    if f"**{cells}**" not in body:
+        print(f"{name} does not say **{cells}** examples (cells in model.json)")
+        sys.exit(1)
+print(f"ok: both EXPLAIN files say {cells} examples, as model.json")
+
 # Glossary words must appear in both READMEs (jury reads README first).
 GLOSSARY = {
     "README.md": ["AUC", "підсилення", "сплячі", "бутстреп", "своєї бази"],
