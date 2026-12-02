@@ -23,7 +23,7 @@ python -m sleeping_fire predict --at 2024-07-17T06
 ```
 
 1. `pip install` installs the libraries (pandas, scikit-learn…) and the `sleeping_fire` package.
-2. `check_all.py` runs 19 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"19 of 19 OK"**.
+2. `check_all.py` runs 20 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"20 of 20 OK"**.
 3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
    Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
    6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
@@ -55,9 +55,10 @@ All checks live in `backend/tests/`:
 | 15 | `test_docstrings.py` | every *.py in `backend/` has an English docstring with what it does, input, output and how to run it | <1 s |
 | 16 | `test_fig_langs.py` | every language picture on the About page has its en/uk pair, with the same numbers | ~2 s |
 | 17 | `test_phone_layout.py` | all 4 site pages fit a 375 px phone with no sideways scroll, text ≥ 14 px (skipped without Chrome) | ~10 s |
+| 17b | `test_how_glossary.py` | glossary: all 7 terms are in HOW_IT_WORKS.md (en) and in the Ukrainian glossary of README.md | <1 s |
 | 18 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"19 of 19 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"20 of 20 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
