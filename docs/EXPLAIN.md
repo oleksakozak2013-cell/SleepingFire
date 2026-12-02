@@ -1,13 +1,13 @@
 # Sleeping Fire — the model in 5 steps
 
 Every number below is copied from a file in `results/` (checked by
-`python backend/tests/test_explain_numbers.py`). The model learns from 10 storm
-seasons of 2021–2024 in the US and Canada (list: `trained_on` in `backend/trained/model.json`).
+`python backend/tests/test_explain_numbers.py`). The model learns from 11 storm
+seasons of 2020–2024 in the US and Canada (list: `trained_on` in `backend/trained/model.json`).
 
 **1. Data.** Lightning flashes from the GOES satellite (GLM), lightning-caused fires
 from US (WFIGS) and Canadian (NFDB) fire records, weather from Open-Meteo and
 terrain height. The land is cut into ~10 km squares (0.1°). Each square on each
-day with lightning is one example: **701819** examples in 10 seasons.
+day with lightning is one example: **747504** examples in 11 seasons.
 
 **2. Features.** For each example the model looks at a few plain facts: how dry
 the air is after the storm (`rhmin_after`), how strong the lightning was
@@ -20,22 +20,23 @@ than 24 hours after the strike.
 **3. Logistic regression.** One weight per feature; the weighted sum becomes a
 probability (`backend/sleeping_fire/model/train.py`). It is simple on purpose: a judge can read every weight.
 
-**4. Test on a season it never saw.** The model is trained on 9 seasons and
-tested on the 10th, then again for each season, so it cannot memorise the place or
+**4. Test on a season it never saw.** The model is trained on 10 seasons and
+tested on the 11th, then again for each season, so it cannot memorise the place or
 the year. AUC for a sleeping fire (0.5 = guessing, 1.0 = perfect), `loro_all.json`:
 
 | Season | AUC | 95% interval |
 |---|---|---|
-| Western US, July 2024 | 0.7 | 0.669–0.73 |
-| Western US, August 2024 | 0.691 | 0.652–0.726 |
-| Western US, 2021 | 0.661 | 0.634–0.688 |
-| Western US, 2023 | 0.62 | 0.59–0.656 |
-| Western Canada, July 2024 | 0.705 | 0.656–0.751 |
-| Western Canada, 2023 | 0.725 | 0.7–0.747 |
-| Eastern Canada, July 2024 | 0.674 | 0.566–0.778 |
-| Eastern Canada, 2023 | 0.584 | 0.541–0.627 |
-| Eastern US, July 2024 | 0.638 | 0.481–0.727 |
-| Eastern US, 2022 | 0.807 | 0.747–0.869 |
+| Western US, July 2024 | 0.702 | 0.67–0.731 |
+| Western US, August 2024 | 0.696 | 0.657–0.731 |
+| Western US, August 2020 | 0.652 | 0.621–0.678 |
+| Western US, 2021 | 0.666 | 0.639–0.692 |
+| Western US, 2023 | 0.63 | 0.6–0.666 |
+| Western Canada, July 2024 | 0.7 | 0.652–0.747 |
+| Western Canada, 2023 | 0.719 | 0.694–0.74 |
+| Eastern Canada, July 2024 | 0.673 | 0.567–0.777 |
+| Eastern Canada, 2023 | 0.586 | 0.541–0.631 |
+| Eastern US, July 2024 | 0.628 | 0.466–0.715 |
+| Eastern US, 2022 | 0.812 | 0.753–0.873 |
 
 Eastern Canada 2024 and the eastern US 2024 have very few fires, so their intervals are wide.
 

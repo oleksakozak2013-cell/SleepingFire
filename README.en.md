@@ -235,11 +235,11 @@ checks the sum). A zone card names the two biggest upward pushes in its riskiest
 tiny pushes (below 0.05) are not shown. We compare with this storm, not with all the data:
 otherwise every zone would say "dry air after the strike", because the whole storm was dry.
 Example — the largest demo zone (`frontend/data/zones_demo.json`, southern Oregon): its highest
-fire chance is 6.9%, reasons "strong lightning · hilly ground"; the
-weights of these two features in `backend/trained/model.json` are +0.47 and +0.29 per one spread.
+fire chance is 7.7%, reasons "strong lightning · hilly ground"; the
+weights of these two features in `backend/trained/model.json` are +0.49 and +0.32 per one spread.
 The card also shows how strong each reason is: their pushes in the peak cell are
-+0.97 and +0.67 (`why_push` in the zone, from `predict.top_pushes()`), so the card
-reads "strong lightning +0.97 · hilly ground +0.67".
++1.03 and +0.72 (`why_push` in the zone, from `predict.top_pushes()`), so the card
+reads "strong lightning +1.03 · hilly ground +0.72".
 
 ![Feature importance](results/feat_importance.png)
 
@@ -255,8 +255,8 @@ These are the same numbers as on the website (the "About" page reads them from
 | Of them with a fire / with a sleeping fire | 1,155 / 412 (western USA 875/280, western Canada 249/110, eastern Canada 22/19, eastern USA 9/3) | same, columns `fire`, `holdover` |
 | Lightning-caused fires in the databases | western USA 1,233, western Canada 818, eastern Canada 114, eastern USA 12 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
 | Sleeping ones among them (strike nearby, found > 24 h later) | 326 / 128 / 23 / 3 | same |
-| AUC for any fire, region the model never saw | western USA **0.736** (0.720–0.754), western Canada **0.746** (0.717–0.773), eastern Canada **0.637** (0.535–0.726), eastern USA **0.711** (0.570–0.829) — only 12 fires, noisy; mean **0.695** (since 02.12 the checking model also learns on other years' seasons, never on the same place in the same year) | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
-| AUC for a sleeping fire, same way | 0.697 / 0.707 / 0.675 / 0.650; mean **0.681** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
+| AUC for any fire, region the model never saw | western USA **0.738** (0.721–0.756), western Canada **0.749** (0.720–0.776), eastern Canada **0.642** (0.541–0.735), eastern USA **0.713** (0.570–0.828) — only 12 fires, noisy; mean **0.699** (since 02.12 the checking model also learns on other years' seasons, never on the same place in the same year) | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, brackets = 95% bootstrap) |
+| AUC for a sleeping fire, same way | 0.699 / 0.703 / 0.675 / 0.644; mean **0.680** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
 | Brier for any fire (raw; the Platt correction was switched off on 14.11 — raw is more honest in 3 of 4 regions, `backend/research/platt_by_region.py`) | 0.00377 vs "always the average" 0.00391 (skill +0.035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
 | Brier for a sleeping fire | 0.00137 vs 0.00139 (skill +0.009 — barely better than the average; do not trust its %) | `backend/sleeping_fire/model/calibrate.py` → `holdover.calibrated` |
 
@@ -272,8 +272,8 @@ but its exact percentages are not reliable.
 **Elevation correction.** At first the model promised more fires in the mountains than
 really happened. Now the percentages take into account which third of its region's
 elevation a cell lies in. "Promised / true" before → after: west — lowlands 1.02→0.95×,
-middle 0.99→1.07×, mountains 1.13→1.08×; east — lowlands 0.89→0.93×, middle 0.88→1.05×,
-mountains 1.67→1.42× (honestly: each part is checked by a model that saw neither it nor
+middle 0.99→1.07×, mountains 1.13→1.08×; east — lowlands 0.84→0.89×, middle 0.90→1.07×,
+mountains 1.68→1.44× (honestly: each part is checked by a model that saw neither it nor
 the same place in the same year; AUC changed little, at most −0.02 in the west). Since 02.12
 the check also uses other years' seasons, so the east has enough fires and passes too. Code: `backend/sleeping_fire/model/calibrate.py` →
 `results/calibration.json` (`fire.elev_check`).
@@ -315,7 +315,7 @@ holdover fires, so such regions are always labelled “coarse source” on the m
 - ERA5 is a ~25 km grid, it smooths out small local downpours.
 - Eastern Canada has only 22 cells with a fire, so its AUC is noisy (wide bracket);
   it is also wetter and flatter, so the strongest western signals (dry days, relief) barely work there.
-- Since 02.12.2026 the live model also learns on six more seasons of the same places (August 2024, west 2021 and 2023, western and eastern Canada 2023, eastern US 2022; 701,819 cells). Each month is still checked by a model that never saw it (`season_holdout` in `results/calibration.json`).
+- Since 02.12.2026 the live model also learns on seven more seasons of the same places (August 2024, west 2020, 2021 and 2023, western and eastern Canada 2023, eastern US 2022; 747,504 cells). Each month is still checked by a model that never saw it (`season_holdout` in `results/calibration.json`).
 - A model trained only on 15–25 July 2024 is **weaker in another month**. On August 2024
   (15–25 August, western US only, measured before August joined training): AUC for any fire is
   0.662 [0.639–0.684] against 0.743 [0.725–0.761] in July in the same west; for sleeping fires
