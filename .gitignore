@@ -24,3 +24,4 @@ results/loo_z.npz
 .pilot-lock
 # Video frames
 video/tmp/
+results/calib_seasons_z.npz

@@ -1,0 +1,291 @@
+{
+ "summary": {
+  "group": {
+   "within_limit": 4,
+   "brier_not_worse": 10,
+   "brier_total": 0.0052664
+  },
+  "pool": {
+   "within_limit": 6,
+   "brier_not_worse": 4,
+   "brier_total": 0.0052672
+  },
+  "group_level": {
+   "within_limit": 5,
+   "brier_not_worse": 6,
+   "brier_total": 0.0052665
+  },
+  "pool_level": {
+   "within_limit": 4,
+   "brier_not_worse": 4,
+   "brier_total": 0.0052692
+  },
+  "place": {
+   "within_limit": 5,
+   "brier_not_worse": 7,
+   "brier_total": 0.0052655
+  }
+ },
+ "by_variant": {
+  "group": {
+   "west": {
+    "top_ratio": 0.777,
+    "ok": true,
+    "brier": 0.010649262514900849
+   },
+   "canada": {
+    "top_ratio": 0.634,
+    "ok": false,
+    "brier": 0.013239247745954055
+   },
+   "canada_east": {
+    "top_ratio": 2.112,
+    "ok": false,
+    "brier": 0.0009192781159565712
+   },
+   "east_us": {
+    "top_ratio": 29.847,
+    "ok": false,
+    "brier": 5.29634251916153e-05
+   },
+   "west_aug": {
+    "top_ratio": 1.277,
+    "ok": true,
+    "brier": 0.008401458097769847
+   },
+   "canada_2023": {
+    "top_ratio": 1.001,
+    "ok": true,
+    "brier": 0.011338002964259629
+   },
+   "west_2021": {
+    "top_ratio": 1.043,
+    "ok": true,
+    "brier": 0.011780195395173873
+   },
+   "west_2023": {
+    "top_ratio": 1.662,
+    "ok": false,
+    "brier": 0.011020297276768658
+   },
+   "canada_east_2023": {
+    "top_ratio": 0.24,
+    "ok": false,
+    "brier": 0.0072759886504670515
+   },
+   "east_us_2022": {
+    "top_ratio": 3.178,
+    "ok": false,
+    "brier": 0.00042658046169224723
+   }
+  },
+  "pool": {
+   "west": {
+    "top_ratio": 0.822,
+    "ok": true,
+    "brier": 0.010629882396836286
+   },
+   "canada": {
+    "top_ratio": 0.714,
+    "ok": true,
+    "brier": 0.013224955717749528
+   },
+   "canada_east": {
+    "top_ratio": 4.597,
+    "ok": false,
+    "brier": 0.0009226418845454004
+   },
+   "east_us": {
+    "top_ratio": 47.3,
+    "ok": false,
+    "brier": 5.596262924900132e-05
+   },
+   "west_aug": {
+    "top_ratio": 1.287,
+    "ok": true,
+    "brier": 0.008398823762575653
+   },
+   "canada_2023": {
+    "top_ratio": 1.016,
+    "ok": true,
+    "brier": 0.011351589029779166
+   },
+   "west_2021": {
+    "top_ratio": 1.053,
+    "ok": true,
+    "brier": 0.011796304463518526
+   },
+   "west_2023": {
+    "top_ratio": 1.678,
+    "ok": false,
+    "brier": 0.011030980753305518
+   },
+   "canada_east_2023": {
+    "top_ratio": 0.735,
+    "ok": true,
+    "brier": 0.007245470411923328
+   },
+   "east_us_2022": {
+    "top_ratio": 6.511,
+    "ok": false,
+    "brier": 0.00042999874788560713
+   }
+  },
+  "group_level": {
+   "west": {
+    "top_ratio": 0.818,
+    "ok": true,
+    "brier": 0.01064732744830533
+   },
+   "canada": {
+    "top_ratio": 0.648,
+    "ok": false,
+    "brier": 0.013235755876859748
+   },
+   "canada_east": {
+    "top_ratio": 1.455,
+    "ok": true,
+    "brier": 0.0009191827197050156
+   },
+   "east_us": {
+    "top_ratio": 16.823,
+    "ok": false,
+    "brier": 5.2024108107149835e-05
+   },
+   "west_aug": {
+    "top_ratio": 1.28,
+    "ok": true,
+    "brier": 0.00840051878724075
+   },
+   "canada_2023": {
+    "top_ratio": 0.971,
+    "ok": true,
+    "brier": 0.01134079200354793
+   },
+   "west_2021": {
+    "top_ratio": 1.049,
+    "ok": true,
+    "brier": 0.011781503142030875
+   },
+   "west_2023": {
+    "top_ratio": 1.729,
+    "ok": false,
+    "brier": 0.011026609808226548
+   },
+   "canada_east_2023": {
+    "top_ratio": 0.152,
+    "ok": false,
+    "brier": 0.007277569434048534
+   },
+   "east_us_2022": {
+    "top_ratio": 1.553,
+    "ok": false,
+    "brier": 0.0004258971322009056
+   }
+  },
+  "pool_level": {
+   "west": {
+    "top_ratio": 0.86,
+    "ok": true,
+    "brier": 0.010652622037870046
+   },
+   "canada": {
+    "top_ratio": 0.613,
+    "ok": false,
+    "brier": 0.013245314860566394
+   },
+   "canada_east": {
+    "top_ratio": 1.972,
+    "ok": false,
+    "brier": 0.0009192748136221004
+   },
+   "east_us": {
+    "top_ratio": 36.855,
+    "ok": false,
+    "brier": 5.437160660431327e-05
+   },
+   "west_aug": {
+    "top_ratio": 1.154,
+    "ok": true,
+    "brier": 0.008395104583250015
+   },
+   "canada_2023": {
+    "top_ratio": 0.805,
+    "ok": true,
+    "brier": 0.011354847954628102
+   },
+   "west_2021": {
+    "top_ratio": 0.957,
+    "ok": true,
+    "brier": 0.011782112324295817
+   },
+   "west_2023": {
+    "top_ratio": 1.907,
+    "ok": false,
+    "brier": 0.011046034954845374
+   },
+   "canada_east_2023": {
+    "top_ratio": 0.399,
+    "ok": false,
+    "brier": 0.007258057143912913
+   },
+   "east_us_2022": {
+    "top_ratio": 1.838,
+    "ok": false,
+    "brier": 0.00042595661948797027
+   }
+  },
+  "place": {
+   "west": {
+    "top_ratio": 0.688,
+    "ok": true,
+    "brier": 0.010655684585648107
+   },
+   "canada": {
+    "top_ratio": 0.838,
+    "ok": true,
+    "brier": 0.013202733007971484
+   },
+   "canada_east": {
+    "top_ratio": 7.26,
+    "ok": false,
+    "brier": 0.0009463309982235702
+   },
+   "east_us": {
+    "top_ratio": 16.278,
+    "ok": false,
+    "brier": 5.168268635408597e-05
+   },
+   "west_aug": {
+    "top_ratio": 1.14,
+    "ok": true,
+    "brier": 0.008396382715923583
+   },
+   "canada_2023": {
+    "top_ratio": 1.412,
+    "ok": true,
+    "brier": 0.011333675276647286
+   },
+   "west_2021": {
+    "top_ratio": 0.989,
+    "ok": true,
+    "brier": 0.011783815014631658
+   },
+   "west_2023": {
+    "top_ratio": 1.59,
+    "ok": false,
+    "brier": 0.011015756621385639
+   },
+   "canada_east_2023": {
+    "top_ratio": 0.385,
+    "ok": false,
+    "brier": 0.007264637002879408
+   },
+   "east_us_2022": {
+    "top_ratio": 0.498,
+    "ok": false,
+    "brier": 0.00042608732289678664
+   }
+  }
+ }
+}

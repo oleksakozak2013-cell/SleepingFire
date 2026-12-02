@@ -11,9 +11,13 @@ into 10 equal deciles by risk: promised fires (sum of %) vs burned (count).
 For the top decile the ratio promised/burned gets a 95 % bootstrap interval.
 Input:  results/regions/*/cells.csv (+ weather extras), same pool as train.py.
 Output: results/calib_seasons.json and a printed table. model.json is not changed.
-Usage:  python backend/research/calib_seasons.py
+Usage:  python backend/research/calib_seasons.py [--fix]
+  --fix (СВІТ-68): also try other Platt variants and print which one keeps the top
+  decile within 1.5x in the most parts with a Brier not worse than "group".
+  Raw z are cached in results/calib_seasons_z.npz (retrained when the parts change).
 """
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -22,6 +26,7 @@ from sleeping_fire import paths
 from sleeping_fire.config import SEASONS, group_of
 from sleeping_fire.model.calibrate import logit, platt, sig
 from sleeping_fire.model.train import FEATS, fit, load_regions, load_seasons
+from sklearn.linear_model import LogisticRegression
 
 N_DEC = 10
 N_BOOT = 2000
@@ -55,6 +60,87 @@ def group_risk(zs, ys, held):
     others = others or [d for d in zs if place_year(d) != place_year(held)]
     a, b = platt(np.concatenate([zs[d] for d in others]), np.concatenate([ys[d] for d in others]))
     return sig(a * zs[held] + b)
+
+
+def level(z):
+    """Label-free "how hot is this part": logit of its mean predicted chance (as platt_region)."""
+    m = float(np.clip(sig(z).mean(), 1e-6, 1 - 1e-6))
+    return np.full(len(z), np.log(m / (1 - m)))
+
+
+def others_of(zs, held, same_group):
+    o = [d for d in zs if place_year(d) != place_year(held)]
+    g = [d for d in o if group_of(d) == group_of(held)]
+    return g if (same_group and g) else o
+
+
+def platt_level(zs, ys, held, same_group):
+    """Platt with a third number c * level(part), learned on the other parts."""
+    o = others_of(zs, held, same_group)
+    X = np.column_stack([np.concatenate([zs[d] for d in o]), np.concatenate([level(zs[d]) for d in o])])
+    lr = LogisticRegression(C=1e6, max_iter=1000).fit(X, np.concatenate([ys[d] for d in o]))
+    return lr.predict_proba(np.column_stack([zs[held], level(zs[held])]))[:, 1]
+
+
+def pool_risk(zs, ys, held):
+    o = others_of(zs, held, False)
+    a, b = platt(np.concatenate([zs[d] for d in o]), np.concatenate([ys[d] for d in o]))
+    return sig(a * zs[held] + b)
+
+
+def place_risk(zs, ys, held):
+    """Own place's Platt from its OTHER years (east_us <- east_us_2022 ...); group if none."""
+    o = [d for d in zs if place_year(d)[0] == place_year(held)[0] and place_year(d) != place_year(held)]
+    if not o:
+        return group_risk(zs, ys, held)
+    a, b = platt(np.concatenate([zs[d] for d in o]), np.concatenate([ys[d] for d in o]))
+    return sig(a * zs[held] + b)
+
+
+VARIANTS = {
+    "group": group_risk,
+    "pool": pool_risk,
+    "group_level": lambda zs, ys, h: platt_level(zs, ys, h, True),
+    "pool_level": lambda zs, ys, h: platt_level(zs, ys, h, False),
+    "place": place_risk,
+}
+
+
+def cached_z(parts):
+    """held_out_z, cached by the part names and sizes (10 models take a while)."""
+    f = paths.RESULTS / "calib_seasons_z.npz"
+    key = ",".join(f"{paths.region_name(d)}:{len(p)}" for d, p in parts.items())
+    if f.exists():
+        c = np.load(f, allow_pickle=False)
+        if str(c["key"]) == key:
+            return {d: c[paths.region_name(d)] for d in parts}
+    zs = held_out_z(parts)
+    np.savez(f, key=key, **{paths.region_name(d): z for d, z in zs.items()})
+    return zs
+
+
+def compare_fixes(parts, zs, ys):
+    """Every variant on every part: top-decile ratio within 1.5x? Brier vs "group"."""
+    res = {}
+    for v, fn in VARIANTS.items():
+        rows = {}
+        for d in parts:
+            p = fn(zs, ys, d)
+            r = report(p, ys[d])
+            rows[paths.region_name(d)] = {"top_ratio": r["top_ratio"], "ok": r["top_within_limit"],
+                                          "brier": float(np.mean((p - ys[d]) ** 2))}
+        res[v] = rows
+    base = res["group"]
+    summary = {}
+    for v, rows in res.items():
+        summary[v] = {"within_limit": sum(r["ok"] for r in rows.values()),
+                      "brier_not_worse": sum(r["brier"] <= base[k]["brier"] * 1.0001 for k, r in rows.items()),
+                      "brier_total": round(sum(r["brier"] * len(ys_d) for (k, r), ys_d in
+                                               zip(rows.items(), ys.values())) / sum(len(y) for y in ys.values()), 7)}
+        print(f"{v:12s} within 1.5x: {summary[v]['within_limit']:2d}/10  Brier not worse: "
+              f"{summary[v]['brier_not_worse']:2d}/10  pooled Brier {summary[v]['brier_total']}")
+        print("   " + "  ".join(f"{k} {r['top_ratio']:.2f}" for k, r in rows.items()))
+    return {"summary": summary, "by_variant": res}
 
 
 def ratio_boot(p, y, seed=0):
@@ -92,8 +178,12 @@ def print_table(out):
 
 def main():
     parts = {**load_regions(), **load_seasons()}
-    zs = held_out_z(parts)
+    zs = cached_z(parts)
     ys = {d: parts[d]["fire"].values.astype(float) for d in parts}
+    if "--fix" in sys.argv:
+        out = compare_fixes(parts, zs, ys)
+        json.dump(out, open(paths.RESULTS / "calib_seasons_fix.json", "w"), indent=1)
+        return
     out = {paths.region_name(d): report(group_risk(zs, ys, d), ys[d]) for d in parts}
     print_table(out)
     json.dump({"limit": LIMIT, "by_part": out}, open(paths.RESULTS / "calib_seasons.json", "w"), indent=1)
