@@ -335,6 +335,8 @@ async function runThin(theme) {
     for (const lang of ['en', 'uk']) {
       const r = JSON.parse((await c.send('Runtime.evaluate', { expression: `(() => {
         ST.lang = '${lang}'; applyT();
+        // live may have no zones today (no fresh rain data) -> borrow the first view that has some
+        if (!(DATA[cur].zones?.features || []).length) cur = Object.keys(DATA).find(k => (DATA[k].zones?.features || []).length);
         const z = JSON.parse(JSON.stringify(DATA[cur].zones.features[0]));
         z.properties.peak = [${la}, ${lo}];
         // "why the risk is here" line (predict.why): live zones may not have it yet, so force two pushes
