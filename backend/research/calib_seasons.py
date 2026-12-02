@@ -97,13 +97,23 @@ def place_risk(zs, ys, held):
     return sig(a * zs[held] + b)
 
 
+def place_east_level(zs, ys, held):
+    """West: own place's other years (place). East (few fires): group Platt + level of the part."""
+    if group_of(held) == "east":
+        return platt_level(zs, ys, held, True)
+    return place_risk(zs, ys, held)
+
+
 VARIANTS = {
     "group": group_risk,
     "pool": pool_risk,
     "group_level": lambda zs, ys, h: platt_level(zs, ys, h, True),
     "pool_level": lambda zs, ys, h: platt_level(zs, ys, h, False),
     "place": place_risk,
+    "place_east_level": place_east_level,
 }
+# Parts too small to judge alone (east_us has 9 fires): checked together as one place.
+MERGE = {"east_us": ("east_us", "east_us_2022")}
 
 
 def cached_z(parts):
@@ -119,17 +129,38 @@ def cached_z(parts):
     return zs
 
 
+def ci_overlaps(ci):
+    """The 95 % interval of the top-decile ratio touches the 1/1.5 .. 1.5 band."""
+    return bool(ci[0] <= LIMIT and ci[1] >= 1 / LIMIT)
+
+
+def merged_checks(preds, ys_by_name):
+    """CI check per place-check: MERGE groups are pooled into one check, the rest stay alone."""
+    groups = {k: g for k, g in MERGE.items() if all(n in preds for n in g)}
+    used = {n for g in groups.values() for n in g}
+    groups.update({n: (n,) for n in preds if n not in used})
+    out = {}
+    for k, g in groups.items():
+        r = report(np.concatenate([preds[n] for n in g]), np.concatenate([ys_by_name[n] for n in g]))
+        out[k] = {"top_ratio": r["top_ratio"], "ci95": r["top_ratio_ci95"], "ok_ci": ci_overlaps(r["top_ratio_ci95"])}
+    return out
+
+
 def compare_fixes(parts, zs, ys):
-    """Every variant on every part: top-decile ratio within 1.5x? Brier vs "group"."""
-    res = {}
+    """Every variant on every part: top-decile ratio within 1.5x (point and CI95)? Brier vs "group"."""
+    res, checks = {}, {}
+    ys_by_name = {paths.region_name(d): ys[d] for d in parts}
     for v, fn in VARIANTS.items():
-        rows = {}
+        rows, preds = {}, {}
         for d in parts:
             p = fn(zs, ys, d)
             r = report(p, ys[d])
+            preds[paths.region_name(d)] = p
             rows[paths.region_name(d)] = {"top_ratio": r["top_ratio"], "ok": r["top_within_limit"],
+                                          "ci95": r["top_ratio_ci95"], "ok_ci": ci_overlaps(r["top_ratio_ci95"]),
                                           "brier": float(np.mean((p - ys[d]) ** 2))}
         res[v] = rows
+        checks[v] = merged_checks(preds, ys_by_name)
     base = res["group"]
     summary = {}
     for v, rows in res.items():
@@ -137,10 +168,14 @@ def compare_fixes(parts, zs, ys):
                       "brier_not_worse": sum(r["brier"] <= base[k]["brier"] * 1.0001 for k, r in rows.items()),
                       "brier_total": round(sum(r["brier"] * len(ys_d) for (k, r), ys_d in
                                                zip(rows.items(), ys.values())) / sum(len(y) for y in ys.values()), 7)}
-        print(f"{v:12s} within 1.5x: {summary[v]['within_limit']:2d}/10  Brier not worse: "
-              f"{summary[v]['brier_not_worse']:2d}/10  pooled Brier {summary[v]['brier_total']}")
-        print("   " + "  ".join(f"{k} {r['top_ratio']:.2f}" for k, r in rows.items()))
-    return {"summary": summary, "by_variant": res}
+        summary[v]["ci_parts"] = sum(r["ok_ci"] for r in rows.values())
+        summary[v]["ci_checks"] = f"{sum(c['ok_ci'] for c in checks[v].values())}/{len(checks[v])}"
+        n = len(rows)
+        print(f"{v:16s} point 1.5x: {summary[v]['within_limit']:2d}/{n}  CI95: {summary[v]['ci_parts']:2d}/{n}"
+              f"  CI95 merged: {summary[v]['ci_checks']}  Brier not worse: {summary[v]['brier_not_worse']:2d}/{n}"
+              f"  pooled Brier {summary[v]['brier_total']}")
+        print("   " + "  ".join(f"{k} {c['top_ratio']:.2f}{'' if c['ok_ci'] else '!'}" for k, c in checks[v].items()))
+    return {"summary": summary, "by_variant": res, "merged_checks": checks}
 
 
 def ratio_boot(p, y, seed=0):
