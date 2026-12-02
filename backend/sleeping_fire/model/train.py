@@ -1,7 +1,8 @@
 """STEP 5 - TRAIN THE MODEL (English summary for the GENIUS final)
 What it does: learns, from past lightning storms, which lightning cells later
   turned into a wildfire. Two models: "any fire" and "holdover (sleeping) fire".
-Input:  results/regions/<region>/cells.csv for every region (made by the "cells" step)
+Input:  results/regions/<region>/cells.csv for every region (made by the "cells" step),
+        plus every extra season of config.SEASONS that has one (СВІТ-65)
   + extra daily weather (dry days before the storm, wind after) from weather_history.py.
 Output: backend/trained/model.json - plain numbers (means, scales, coefficients) so the
   website and predict.py can use the model without any ML library.
@@ -25,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 
 from sleeping_fire import paths
 from sleeping_fire.cells import FEATS as BASE
-from sleeping_fire.config import REGIONS as _R, DIRS, keep_own_country
+from sleeping_fire.config import REGIONS as _R, DIRS, SEASONS, keep_own_country
 from sleeping_fire.sources.weather_history import add_extra, EXTRA
 
 if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
@@ -83,6 +84,19 @@ def load_regions():
     return parts
 
 
+def load_seasons():
+    """СВІТ-65: other years / months of the same places (config.SEASONS) that already have
+    cells.csv. The live model learns on them too - the same pool loro_all.py checks honestly.
+    They stay out of REGIONS, so the map and the cross-region table do not draw a place twice."""
+    out = {}
+    for k in SEASONS:
+        d = "results_" + k
+        f = paths.results_dir(d) / "cells.csv"
+        if f.exists():
+            out[d] = add_extra(keep_own_country(d, pd.read_csv(f)), paths.data_dir(d)).dropna(subset=FEATS)
+    return out
+
+
 def cross_region_check(parts):
     """Honest check: learn on region A, measure on region B, for every pair."""
     check = {}
@@ -101,8 +115,15 @@ def final_model(parts, check):
     df = pd.concat(parts.values(), ignore_index=True)
     q = df[FEATS].quantile([0.01, 0.99])
     return {"features": FEATS, "lo": q.loc[0.01].tolist(), "hi": q.loc[0.99].tolist(),
-            "trained_on": " + ".join(REGIONS[d] for d in parts) + ", 15-26.07.2024", "cells": len(df), "check": check,
+            "trained_on": trained_on(parts), "cells": len(df), "check": check,
             "fire": fit(df, "fire"), "holdover": fit(df, "holdover")}
+
+
+def trained_on(parts):
+    """Readable list: base regions (July 2024) plus the extra seasons, if any."""
+    text = " + ".join(REGIONS[d] for d in parts if d in REGIONS) + ", 15-26.07.2024"
+    extra = [paths.region_name(d) for d in parts if d not in REGIONS]
+    return text + ("; seasons: " + ", ".join(extra) if extra else "")
 
 
 def save(model):
@@ -135,7 +156,7 @@ def main():
     parts = load_regions()
     check = cross_region_check(parts) if len(parts) > 1 else {}
     print("перевірка між регіонами (AUC):", check)
-    model = final_model(parts, check)
+    model = final_model({**parts, **load_seasons()}, check)
     old = json.load(open(paths.MODEL)) if paths.MODEL.exists() else {}
     save(model)
     for t in TARGETS:

@@ -235,11 +235,11 @@ checks the sum). A zone card names the two biggest upward pushes in its riskiest
 tiny pushes (below 0.05) are not shown. We compare with this storm, not with all the data:
 otherwise every zone would say "dry air after the strike", because the whole storm was dry.
 Example — the largest demo zone (`frontend/data/zones_demo.json`, southern Oregon): its highest
-fire chance is 18.2%, reasons "strong lightning · many dry days before the storm"; the
-weights of these two features in `backend/trained/model.json` are +0.56 and +0.40 per one spread.
+fire chance is 13.7%, reasons "strong lightning · hilly ground"; the
+weights of these two features in `backend/trained/model.json` are +0.47 and +0.29 per one spread.
 The card also shows how strong each reason is: their pushes in the peak cell are
-+1.14 and +0.84 (`why_push` in the zone, from `predict.top_pushes()`), so the card
-reads "strong lightning +1.14 · many dry days before the storm +0.84".
++0.97 and +0.67 (`why_push` in the zone, from `predict.top_pushes()`), so the card
+reads "strong lightning +0.97 · hilly ground +0.67".
 
 ![Feature importance](results/feat_importance.png)
 
@@ -315,8 +315,9 @@ holdover fires, so such regions are always labelled “coarse source” on the m
 - ERA5 is a ~25 km grid, it smooths out small local downpours.
 - Eastern Canada has only 22 cells with a fire, so its AUC is noisy (wide bracket);
   it is also wetter and flatter, so the strongest western signals (dry days, relief) barely work there.
-- The model is trained only on 15–25 July 2024, and **it is weaker in another month**. On August 2024
-  (15–25 August, western US only, never used to train the live model): AUC for any fire is
+- Since 02.12.2026 the live model also learns on six more seasons of the same places (August 2024, west 2021 and 2023, western and eastern Canada 2023, eastern US 2022; 701,819 cells). Each month is still checked by a model that never saw it (`season_holdout` in `results/calibration.json`).
+- A model trained only on 15–25 July 2024 is **weaker in another month**. On August 2024
+  (15–25 August, western US only, measured before August joined training): AUC for any fire is
   0.662 [0.639–0.684] against 0.743 [0.725–0.761] in July in the same west; for sleeping fires
   0.655 [0.614–0.692] against 0.714 [0.683–0.748], where the brackets overlap.
   The average chance is close (0.73% promised, 0.85% burned), but the highest percentages cannot

@@ -90,7 +90,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 3d | `backend/sleeping_fire/geo/land.py` | Land mask: the sea does not burn, sea cells are dropped. |
 | 0c | `backend/sleeping_fire/geo/forest.py` | What grows in every 0.1° cell: share of forest, grass and tropical rainforest from the Copernicus 100 m land cover map (`python -m sleeping_fire forest` → `data/common/forest_01.npz`). |
 | 4 | `backend/sleeping_fire/cells.py` | Matches fires to strikes → `results/regions/<region>/cells.csv` (one row per cell, "did it burn, how late"). |
-| 5 | `backend/sleeping_fire/model/train.py` | Trains the logistic regression for "any fire" and "sleeping fire" → `backend/trained/model.json`. |
+| 5 | `backend/sleeping_fire/model/train.py` | Trains the logistic regression for "any fire" and "sleeping fire" on the 4 base regions plus every extra season with cells (`load_seasons`, СВІТ-65) → `backend/trained/model.json`. |
 | 5b | `backend/sleeping_fire/model/calibrate.py` | Checks and fixes the percentages (calibration), AUC with 95% bootstrap → `results/calibration.json`; saves `fire.calib_group` (one Platt pair for the east, one for the west; predict.py picks it by `config.calib_group(lat, lon)`); СВІТ-52: `fire.calib_elev` (pair + shift for the elevation third inside the cell's training region, `fire.elev_edges`, region by `config.train_region`) — saved only for groups that pass the honest check `fire.elev_check` in calibration.json. |
 | 5c | `backend/sleeping_fire/model/base_rate.py` | Base rate of each region, so map zones compare a cell with its own region → `backend/trained/own_base.json`. |
 | 6 | `backend/sleeping_fire/sources/fires_live.py` | Live fires right now, all causes (for "caught live" on the map). |
