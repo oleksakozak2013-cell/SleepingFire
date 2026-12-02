@@ -91,6 +91,17 @@ checks whether NASA saw fire inside them ("caught live").
 - Percentages for sleeping fire are rough; use the zones as "look here first",
   not as an exact chance.
 
+<!-- late-big:start -->
+**Does the model see late and big fires?** Yes, but late ones a bit worse. Each region
+was tested by a model that never saw it (AUC: 0.5 = guessing, 1 = perfect; the range in
+brackets is 95 % bootstrap). Fires found the day after the strike: AUC 0.721
+(0.711–0.731, 2129 fires); 2–3 days later: 0.68 (0.659–0.702, 604 fires); 4+ days
+later — the real "sleeping" ones: 0.662 (0.647–0.679, 953 fires). Size does not hurt:
+small fires under 10 ha get 0.695 (0.687–0.704, 3082 fires), big ones of 10 ha and
+more get 0.718 (0.697–0.737, 576 fires). Numbers: `results/auc_by_delay.json`,
+`results/auc_by_size.json`.
+<!-- late-big:end -->
+
 ## Files: what each one does
 
 Run them in this order, each with `python -m sleeping_fire <step>` (the daily job runs only the last four).

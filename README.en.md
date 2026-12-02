@@ -23,7 +23,7 @@ python -m sleeping_fire predict --at 2024-07-17T06
 ```
 
 1. `pip install` installs the libraries (pandas, scikit-learn…) and the `sleeping_fire` package.
-2. `check_all.py` runs 18 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"18 of 18 OK"**.
+2. `check_all.py` runs 19 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"19 of 19 OK"**.
 3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
    Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
    6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
@@ -49,6 +49,7 @@ All checks live in `backend/tests/`:
 | 10 | `test_why_labels.py` | every model feature has a "high/low" label in English and Ukrainian — no raw names on a zone card | <1 s |
 | 11 | `test_how_files.py` | every script in the "Files" table of HOW_IT_WORKS.md exists | <1 s |
 | 12 | `test_explain_numbers.py` | every decimal number in EXPLAIN.md is found in results/*.json or *.csv — stale numbers after calibrate.py are caught at once | <1 s |
+| 12b | `test_late_big_numbers.py` | the "late and big fires" paragraph in HOW_IT_WORKS.md = results/auc_by_delay.json and auc_by_size.json | <1 s |
 | 13 | `test_pack.py` | map borders after pack() and the JS unpack move at most 0.0005° — the shape is not broken | ~2 s |
 | 14 | `test_code_map.py` | every file named in docs/CODE_MAP.md exists and every *.py in `backend/` is in CODE_MAP.md — a new file without its line fails | <1 s |
 | 15 | `test_docstrings.py` | every *.py in `backend/` has an English docstring with what it does, input, output and how to run it | <1 s |
@@ -56,7 +57,7 @@ All checks live in `backend/tests/`:
 | 17 | `test_phone_layout.py` | all 4 site pages fit a 375 px phone with no sideways scroll, text ≥ 14 px (skipped without Chrome) | ~10 s |
 | 18 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 
-**"18 of 18 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"19 of 19 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
