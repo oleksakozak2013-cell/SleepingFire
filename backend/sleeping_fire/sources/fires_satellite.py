@@ -107,6 +107,8 @@ def download(cfg, key, path):
 
 def read_spots(path):
     df = pd.read_csv(path)
+    if "type" in df:  # 0 = vegetation fire; 2 = static land source (gas flares, plants), 3 = offshore, 1 = volcano
+        df = df[df["type"] == 0]
     hhmm = df["acq_time"].astype(int).astype(str).str.zfill(4)
     df["time"] = pd.to_datetime(df["acq_date"] + " " + hhmm, format="%Y-%m-%d %H%M", utc=True)
     return df.rename(columns={"latitude": "lat", "longitude": "lon"})[["time", "lat", "lon"]]
