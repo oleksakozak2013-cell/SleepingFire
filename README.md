@@ -130,7 +130,7 @@ sleeping-fire/
 | 4. Земля | `python -m sleeping_fire terrain`<br>`python -m sleeping_fire forest`<br>`python -m sleeping_fire land` | `backend/sleeping_fire/sources/terrain.py`, `backend/sleeping_fire/geo/forest.py` | висота, перепад, частка лісу; клітинки моря відкидаються |
 | 5. Клітинки | `python -m sleeping_fire cells` | `backend/sleeping_fire/cells.py` | квадрат ~10 км × день з ударами, мітки «пожежа» / «спляча» → `results/regions/<region>/cells.csv` |
 | 6. Модель | `python -m sleeping_fire train`<br>`python -m sleeping_fire base-rate` | `backend/sleeping_fire/model/train.py` | логістична регресія, перевірка на регіоні, якого не бачила → `backend/trained/model.json` |
-| 7. Чесні відсотки | `python -m sleeping_fire calibrate` | `backend/sleeping_fire/model/calibrate.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,715**, захід США 0,743) |
+| 7. Чесні відсотки | `python -m sleeping_fire calibrate` | `backend/sleeping_fire/model/calibrate.py` | поправка Platt, Brier, AUC по регіонах → `results/calibration.json` (середня AUC пожежі **0,695**, захід США 0,736) |
 | 8. Прогноз зараз | `python -m sleeping_fire fires-live`<br>`python -m sleeping_fire predict` | `backend/sleeping_fire/model/predict.py` | удари за добу + погода → `results/forecast/risk.json` |
 | 9. Зони | `python -m sleeping_fire zones` | `backend/sleeping_fire/map/zones.py` | гладкі зони ×2/×4/×8 від бази регіону; на заході США зона ×2 — 11% площі, у ній у 3,7 раза більше сплячих пожеж (`results/lift_boot.csv`, 95%: 2,5–4,3) |
 | 10. Сайт | `python -m sleeping_fire timeline`<br>`python -m sleeping_fire knowledge`<br>`python -m sleeping_fire site` | `backend/sleeping_fire/site/build.py` | мапа й сторінки → `frontend/dist/` |
@@ -260,7 +260,7 @@ Cells over the sea never burn, so they are left out. Picture: `python backend/fi
 Порівнюємо саме з цією грозою, а не з усіма даними: інакше кожна зона казала б
 «сухе повітря після удару», бо вся гроза була суха. Приклад — найбільша
 демо-зона (`frontend/data/zones_demo.json`, південний Орегон): найвищий шанс пожежі
-в ній 13,7 %, причини — «сильна блискавка · горбиста місцевість»; ваги
+в ній 7,7 %, причини — «сильна блискавка · горбиста місцевість»; ваги
 цих двох ознак у `backend/trained/model.json` — +0,47 і +0,29 на один розкид.
 Картка показує й силу кожної причини: внески в піковій клітинці — +0,97 і +0,67
 (`why_push` у зоні, з `predict.top_pushes()`), тож на картці написано
@@ -281,8 +281,8 @@ Cells over the sea never burn, so they are left out. Picture: `python backend/fi
 | Із них з пожежею / зі сплячою | 1 155 / 412 (захід США 875/280, захід Канади 249/110, схід Канади 22/19, схід США 9/3) | там само, стовпці `fire`, `holdover` |
 | Пожеж від блискавок у базах | захід США 1 233, захід Канади 818, схід Канади 114, схід США 12 | `backend/sleeping_fire/cells.py` → `results/regions/*/summary.txt` |
 | Сплячих серед них (удар поруч, знайдена > 24 год після) | 326 / 128 / 23 / 3 | там само |
-| AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,743** (0,725–0,761), захід Канади **0,764** (0,734–0,791), схід Канади **0,651** (0,553–0,748), схід США **0,701** (0,562–0,820) — лише 12 пожеж, шумно; середня **0,715** | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
-| AUC сплячої пожежі, так само | 0,714 / 0,713 / 0,644 / 0,704; середня **0,694** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
+| AUC будь-якої пожежі, регіон, якого модель не бачила | захід США **0,736** (0,720–0,754), захід Канади **0,746** (0,717–0,773), схід Канади **0,637** (0,535–0,726), схід США **0,711** (0,570–0,829) — лише 12 пожеж, шумно; середня **0,695** (з 02.12 модель для перевірки вчиться й на сезонах інших років, без того самого місця того самого року) | `backend/sleeping_fire/model/calibrate.py` → `results/calibration.json` (`fire.raw.auc_by_region`, у дужках — 95% бутстрап) |
+| AUC сплячої пожежі, так само | 0,697 / 0,707 / 0,675 / 0,650; середня **0,681** | `backend/sleeping_fire/model/calibrate.py` → `holdover.raw.auc_by_region` |
 | Brier будь-якої пожежі (сирий; поправку Platt 14.11 вимкнено — сира чесніша в 3 з 4 регіонів, `backend/research/platt_by_region.py`) | 0,00377 проти «завжди середнє» 0,00391 (skill +0,035) | `backend/sleeping_fire/model/calibrate.py` → `fire.raw`, `fire.brier_lazy` |
 | Brier сплячої | 0,00137 проти 0,00139 (skill +0,009 — ледь краще за середнє, відсоткам не вірити) | `backend/sleeping_fire/model/calibrate.py` → `holdover.calibrated` |
 
@@ -296,12 +296,12 @@ AUC 0,5 — вгадування, 1,0 — ідеально. Різниця 0,01 
 відсотки ненадійні.
 
 **Поправка на висоту.** Спершу модель у горах обіцяла пожеж більше, ніж їх було
-насправді. Тепер відсотки для заходу (захід США + Канада) враховують, у якій
-третині висоти свого регіону лежить клітинка. «Обіцяне / справжнє» до → після:
-низини 1,03→1,10×, середина 1,08→1,34×, гори 1,63→1,29× (чесно: кожен регіон
-перевірено моделлю, яка його не бачила; AUC не змінився). На сході пожеж поки
-замало (лише два регіони, 31 пожежа) — там поправка не пройшла перевірку й
-вимкнена, доки не додамо нові сезони гроз. Код — `backend/sleeping_fire/model/calibrate.py`
+насправді. Тепер відсотки враховують, у якій третині висоти свого регіону лежить клітинка.
+«Обіцяне / справжнє» до → після: захід — низини 1,02→0,95×, середина 0,99→1,07×,
+гори 1,13→1,08×; схід — низини 0,89→0,93×, середина 0,88→1,05×, гори 1,67→1,42×
+(чесно: кожну частину перевірено моделлю, яка не бачила ні її, ні того самого місця
+того самого року; AUC змінився мало, на заході до −0,02). З 02.12 у перевірці й
+сезони інших років, тож на сході вже досить пожеж — поправка пройшла й там. Код — `backend/sleeping_fire/model/calibrate.py`
 → `results/calibration.json` (`fire.elev_check`).
 
 ## Перші результати (Орегон, 15–26.07.2024) — історія

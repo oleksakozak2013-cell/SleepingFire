@@ -23,23 +23,14 @@ import numpy as np
 import pandas as pd
 
 from sleeping_fire import paths
-from sleeping_fire.config import SEASONS, group_of
-from sleeping_fire.model.calibrate import logit, platt, sig
+from sleeping_fire.config import group_of
+from sleeping_fire.model.calibrate import logit, place_year, platt, sig
 from sleeping_fire.model.train import FEATS, fit, load_regions, load_seasons
 from sklearn.linear_model import LogisticRegression
 
 N_DEC = 10
 N_BOOT = 2000
 LIMIT = 1.5          # top decile: promised and burned may differ at most 1.5x
-BASE_YEAR = 2024     # the base regions are July 2024
-
-
-def place_year(d):
-    """'results_west_aug' -> ('west', 2024): which place and year a part covers."""
-    name = paths.region_name(d)
-    if name in SEASONS:
-        return SEASONS[name][0], SEASONS[name][1].year
-    return name, BASE_YEAR
 
 
 def held_out_z(parts):

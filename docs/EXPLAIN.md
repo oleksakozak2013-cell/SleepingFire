@@ -27,11 +27,11 @@ tested on the fourth, so it cannot memorise the place. AUC for a sleeping fire
 
 | Region | AUC | 95% interval |
 |---|---|---|
-| Western US | 0.7142 | 0.683–0.748 |
-| Western Canada | 0.7129 | 0.661–0.759 |
-| Eastern Canada | 0.644 | 0.522–0.758 |
-| Eastern US | 0.7035 | 0.488–0.863 |
-| Mean | 0.6936 | |
+| Western US | 0.697 | 0.665–0.726 |
+| Western Canada | 0.707 | 0.658–0.753 |
+| Eastern Canada | 0.6749 | 0.561–0.782 |
+| Eastern US | 0.6501 | 0.502–0.734 |
+| Mean | 0.681 | |
 
 Eastern Canada and the eastern US have very few fires, so their intervals are wide.
 
@@ -57,7 +57,7 @@ Each word below is used in `README.md` and `README.en.md` (checked by
 
 - **AUC** — take one square that got a fire and one that did not; AUC is how often
   the model gives the fire square the higher risk. 0.5 is a coin, 1.0 is perfect.
-  Ours for a sleeping fire in the western US is 0.7142: right about 7 times in 10.
+  Ours for a sleeping fire in the western US is 0.697: right about 7 times in 10.
 - **Lift** — how many times more fires fall inside a zone than its share of land
   would give by luck. Western US ×2 covers 0.1087 of struck land but catches
   3.71 times more sleeping fires than that.

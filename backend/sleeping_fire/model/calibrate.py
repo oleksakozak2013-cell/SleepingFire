@@ -14,6 +14,9 @@ Output: results/calibration.png (reliability curve, raw vs recalibrated), result
   of every region, so lowlands and mountains of a region get honest % (predict.py).
 Brier score = average of (predicted - real)^2. Lower is better. We compare it with
   a "lazy" forecast that always says the base rate (the share of fires in training).
+СВІТ-69: the held-out pool is the live model's whole pool (base regions + seasons, as train.py);
+  a held-out part never learns from its twin "same place, same year" (place_year), and the
+  group pairs come from all parts of the group (research/calib_seasons.py --fix: 7/10 checks).
 Run: python -m sleeping_fire calibrate
 """
 import hashlib
@@ -31,7 +34,7 @@ from sklearn.metrics import roc_auc_score
 
 from sleeping_fire import paths
 from sleeping_fire.config import SEASONS, group_of
-from sleeping_fire.model.train import FEATS, fit, load_regions
+from sleeping_fire.model.train import FEATS, fit, load_regions, load_seasons
 from sleeping_fire.sources.weather_history import add_extra
 
 TARGETS = ("fire", "holdover")
@@ -41,9 +44,24 @@ CAPS = np.round(np.arange(0.02, 0.301, 0.01), 2)      # ceilings tried by the "c
 BINS = np.linspace(0, 1, 11)                         # 0-10 %, 10-20 % ... of the reliability curve
 COLOURS = {"raw": "#adb5bd", "calibrated": "#d9480f", "simple": "#1971c2"}   # the rest is not drawn
 FIX_NAMES = ("raw", "calibrated", "simple", "platt_region", "isotonic", "capped", "platt_sq")
+BASE_YEAR = 2024                                     # the base regions are July 2024
 
 
 # ---------- small maths ----------
+
+def place_year(d):
+    """'results_west_aug' -> ('west', 2024): which place and year a part covers.
+    Two parts with the same place_year are twins: one never learns from the other."""
+    name = paths.region_name(d)
+    if name in SEASONS:
+        return SEASONS[name][0], SEASONS[name][1].year
+    return name, BASE_YEAR
+
+
+def live_pool():
+    """Everything the live model learns on (train.main): base regions + seasons."""
+    return {**load_regions(), **load_seasons()}
+
 
 def logit(m, df):
     """Same maths as predict.py: standardise, weighted sum -> z (before the sigmoid)."""
@@ -165,7 +183,7 @@ def loo_z(parts, targets=TARGETS):
     zs = {t: {} for t in targets}
     lazy = {t: {} for t in targets}
     for held in parts:
-        train = pd.concat([parts[d] for d in parts if d != held], ignore_index=True)
+        train = pd.concat([parts[d] for d in parts if place_year(d) != place_year(held)], ignore_index=True)
         # Exactly like predict.py: clamp to the 1%..99% range seen in training.
         q = train[FEATS].quantile([0.01, 0.99])
         test = parts[held].copy()
@@ -195,7 +213,7 @@ class HeldOut:
         self.thirds = {d: third_of(parts[d]["elev_m"].values, self.edges[paths.region_name(d)]) for d in parts}
 
     def others(self, held):
-        return [d for d in self.parts if d != held]
+        return [d for d in self.parts if place_year(d) != place_year(held)]
 
     def same_group(self, held):
         """Other regions of the held-out region's calibration group (all others if it is alone)."""
@@ -322,7 +340,7 @@ def group_brier(h):
     group) next to raw, so calibration.json shows what the group pairs cost or win."""
     out = {}
     for d in h.parts:
-        ds = [o for o in h.parts if o != d and group_of(o) == group_of(d)] or h.others(d)
+        ds = [o for o in h.others(d) if group_of(o) == group_of(d)] or h.others(d)
         a, b = platt(*h.z_y("fire", ds))
         y = h.ys["fire"][d]
         out[d] = {"group": group_of(d), "raw": round(brier(h.raw("fire", d), y), 7),
@@ -585,7 +603,7 @@ def print_report(report):
 
 
 def main():
-    parts = load_regions()
+    parts = live_pool()
     print("live model trained on:", json.load(open(paths.MODEL))["trained_on"])
     h = HeldOut(parts)
     calib, checks = choose_fixes(h)
