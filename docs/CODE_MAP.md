@@ -142,6 +142,7 @@ Read top to bottom: this is the order the pipeline runs.
 |---|---|---|
 | `backend/research/baseline_rule.py` | Is the model better than the simple rule "drought + lightning"? (same LORO regions; rule with no training and a 2-feature regression, paired bootstrap of the gap) | `results/baseline_rule.json` |
 | `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap; `--group` = Platt separately for east/west, `--live` = the east/west pairs saved in model.json) | `results/calib_bins.json`, `results/calib_bins_group.json`, `results/calib_bins_live.json` |
+| `backend/research/calib_seasons.py` | Are the % honest after seasons joined the live model? Hold out each base region / season (and its same-place-same-year twin), group Platt from the other parts, promised vs burned in 10 deciles, bootstrap of the top-decile ratio | `results/calib_seasons.json` — 02.12: top decile within 1.5x in 4 of 10 parts (west, west_aug, canada_2023, west_2021); east_us 29.9x, east_us_2022 3.2x, canada_east_2023 0.24x |
 | `backend/research/compare.py` | Do new features help? | `results/` (feature comparison) |
 | `backend/research/feat_importance.py` | Which feature matters most? (permutation importance) | `results/feat_importance.csv` |
 | `backend/research/holdover_feats.py` | What tells a sleeping fire from a fast one? | `results/holdover_feats.csv` |

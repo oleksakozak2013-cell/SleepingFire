@@ -1,0 +1,725 @@
+{
+ "limit": 1.5,
+ "by_part": {
+  "west": {
+   "cells": 80472,
+   "fires": 875,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 8048,
+     "promised": 33.31,
+     "burned": 12
+    },
+    {
+     "decile": 2,
+     "cells": 8048,
+     "promised": 51.2,
+     "burned": 22
+    },
+    {
+     "decile": 3,
+     "cells": 8047,
+     "promised": 63.57,
+     "burned": 35
+    },
+    {
+     "decile": 4,
+     "cells": 8047,
+     "promised": 74.95,
+     "burned": 50
+    },
+    {
+     "decile": 5,
+     "cells": 8047,
+     "promised": 86.83,
+     "burned": 57
+    },
+    {
+     "decile": 6,
+     "cells": 8047,
+     "promised": 99.76,
+     "burned": 52
+    },
+    {
+     "decile": 7,
+     "cells": 8047,
+     "promised": 114.75,
+     "burned": 79
+    },
+    {
+     "decile": 8,
+     "cells": 8047,
+     "promised": 133.97,
+     "burned": 114
+    },
+    {
+     "decile": 9,
+     "cells": 8047,
+     "promised": 162.98,
+     "burned": 145
+    },
+    {
+     "decile": 10,
+     "cells": 8047,
+     "promised": 240.2,
+     "burned": 309
+    }
+   ],
+   "top_ratio": 0.777,
+   "top_ratio_ci95": [
+    0.701,
+    0.869
+   ],
+   "top_within_limit": true
+  },
+  "canada": {
+   "cells": 18277,
+   "fires": 249,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 1828,
+     "promised": 2.46,
+     "burned": 2
+    },
+    {
+     "decile": 2,
+     "cells": 1828,
+     "promised": 5.05,
+     "burned": 4
+    },
+    {
+     "decile": 3,
+     "cells": 1828,
+     "promised": 6.96,
+     "burned": 13
+    },
+    {
+     "decile": 4,
+     "cells": 1828,
+     "promised": 8.74,
+     "burned": 12
+    },
+    {
+     "decile": 5,
+     "cells": 1828,
+     "promised": 10.66,
+     "burned": 16
+    },
+    {
+     "decile": 6,
+     "cells": 1828,
+     "promised": 13.15,
+     "burned": 18
+    },
+    {
+     "decile": 7,
+     "cells": 1828,
+     "promised": 16.78,
+     "burned": 28
+    },
+    {
+     "decile": 8,
+     "cells": 1827,
+     "promised": 22.55,
+     "burned": 22
+    },
+    {
+     "decile": 9,
+     "cells": 1827,
+     "promised": 32.81,
+     "burned": 35
+    },
+    {
+     "decile": 10,
+     "cells": 1827,
+     "promised": 62.78,
+     "burned": 99
+    }
+   ],
+   "top_ratio": 0.634,
+   "top_ratio_ci95": [
+    0.536,
+    0.788
+   ],
+   "top_within_limit": false
+  },
+  "canada_east": {
+   "cells": 23907,
+   "fires": 22,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 2391,
+     "promised": 0.27,
+     "burned": 0
+    },
+    {
+     "decile": 2,
+     "cells": 2391,
+     "promised": 0.65,
+     "burned": 1
+    },
+    {
+     "decile": 3,
+     "cells": 2391,
+     "promised": 0.98,
+     "burned": 1
+    },
+    {
+     "decile": 4,
+     "cells": 2391,
+     "promised": 1.33,
+     "burned": 1
+    },
+    {
+     "decile": 5,
+     "cells": 2391,
+     "promised": 1.72,
+     "burned": 2
+    },
+    {
+     "decile": 6,
+     "cells": 2391,
+     "promised": 2.16,
+     "burned": 5
+    },
+    {
+     "decile": 7,
+     "cells": 2391,
+     "promised": 2.66,
+     "burned": 3
+    },
+    {
+     "decile": 8,
+     "cells": 2390,
+     "promised": 3.29,
+     "burned": 3
+    },
+    {
+     "decile": 9,
+     "cells": 2390,
+     "promised": 4.18,
+     "burned": 3
+    },
+    {
+     "decile": 10,
+     "cells": 2390,
+     "promised": 6.34,
+     "burned": 3
+    }
+   ],
+   "top_ratio": 2.112,
+   "top_ratio_ci95": [
+    0.909,
+    12.649
+   ],
+   "top_within_limit": false
+  },
+  "east_us": {
+   "cells": 175698,
+   "fires": 9,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 17570,
+     "promised": 0.73,
+     "burned": 0
+    },
+    {
+     "decile": 2,
+     "cells": 17570,
+     "promised": 1.41,
+     "burned": 0
+    },
+    {
+     "decile": 3,
+     "cells": 17570,
+     "promised": 2.31,
+     "burned": 0
+    },
+    {
+     "decile": 4,
+     "cells": 17570,
+     "promised": 4.03,
+     "burned": 1
+    },
+    {
+     "decile": 5,
+     "cells": 17570,
+     "promised": 7.09,
+     "burned": 0
+    },
+    {
+     "decile": 6,
+     "cells": 17570,
+     "promised": 10.8,
+     "burned": 2
+    },
+    {
+     "decile": 7,
+     "cells": 17570,
+     "promised": 15.32,
+     "burned": 1
+    },
+    {
+     "decile": 8,
+     "cells": 17570,
+     "promised": 21.39,
+     "burned": 2
+    },
+    {
+     "decile": 9,
+     "cells": 17569,
+     "promised": 31.38,
+     "burned": 1
+    },
+    {
+     "decile": 10,
+     "cells": 17569,
+     "promised": 59.69,
+     "burned": 2
+    }
+   ],
+   "top_ratio": 29.847,
+   "top_ratio_ci95": [
+    11.919,
+    119.607
+   ],
+   "top_within_limit": false
+  },
+  "west_aug": {
+   "cells": 73599,
+   "fires": 625,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 7360,
+     "promised": 22.7,
+     "burned": 16
+    },
+    {
+     "decile": 2,
+     "cells": 7360,
+     "promised": 39.78,
+     "burned": 34
+    },
+    {
+     "decile": 3,
+     "cells": 7360,
+     "promised": 49.61,
+     "burned": 34
+    },
+    {
+     "decile": 4,
+     "cells": 7360,
+     "promised": 58.13,
+     "burned": 39
+    },
+    {
+     "decile": 5,
+     "cells": 7360,
+     "promised": 66.54,
+     "burned": 46
+    },
+    {
+     "decile": 6,
+     "cells": 7360,
+     "promised": 76.12,
+     "burned": 63
+    },
+    {
+     "decile": 7,
+     "cells": 7360,
+     "promised": 87.98,
+     "burned": 60
+    },
+    {
+     "decile": 8,
+     "cells": 7360,
+     "promised": 103.75,
+     "burned": 75
+    },
+    {
+     "decile": 9,
+     "cells": 7360,
+     "promised": 128.72,
+     "burned": 106
+    },
+    {
+     "decile": 10,
+     "cells": 7359,
+     "promised": 194.15,
+     "burned": 152
+    }
+   ],
+   "top_ratio": 1.277,
+   "top_ratio_ci95": [
+    1.095,
+    1.511
+   ],
+   "top_within_limit": true
+  },
+  "canada_2023": {
+   "cells": 31401,
+   "fires": 362,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 3141,
+     "promised": 3.7,
+     "burned": 1
+    },
+    {
+     "decile": 2,
+     "cells": 3140,
+     "promised": 6.58,
+     "burned": 3
+    },
+    {
+     "decile": 3,
+     "cells": 3140,
+     "promised": 9.3,
+     "burned": 12
+    },
+    {
+     "decile": 4,
+     "cells": 3140,
+     "promised": 12.64,
+     "burned": 18
+    },
+    {
+     "decile": 5,
+     "cells": 3140,
+     "promised": 17.09,
+     "burned": 20
+    },
+    {
+     "decile": 6,
+     "cells": 3140,
+     "promised": 22.38,
+     "burned": 42
+    },
+    {
+     "decile": 7,
+     "cells": 3140,
+     "promised": 28.72,
+     "burned": 45
+    },
+    {
+     "decile": 8,
+     "cells": 3140,
+     "promised": 37.33,
+     "burned": 73
+    },
+    {
+     "decile": 9,
+     "cells": 3140,
+     "promised": 49.44,
+     "burned": 70
+    },
+    {
+     "decile": 10,
+     "cells": 3140,
+     "promised": 78.11,
+     "burned": 78
+    }
+   ],
+   "top_ratio": 1.001,
+   "top_ratio_ci95": [
+    0.824,
+    1.264
+   ],
+   "top_within_limit": true
+  },
+  "west_2021": {
+   "cells": 57509,
+   "fires": 688,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 5751,
+     "promised": 11.41,
+     "burned": 11
+    },
+    {
+     "decile": 2,
+     "cells": 5751,
+     "promised": 18.25,
+     "burned": 22
+    },
+    {
+     "decile": 3,
+     "cells": 5751,
+     "promised": 23.88,
+     "burned": 30
+    },
+    {
+     "decile": 4,
+     "cells": 5751,
+     "promised": 29.82,
+     "burned": 45
+    },
+    {
+     "decile": 5,
+     "cells": 5751,
+     "promised": 36.66,
+     "burned": 57
+    },
+    {
+     "decile": 6,
+     "cells": 5751,
+     "promised": 44.96,
+     "burned": 57
+    },
+    {
+     "decile": 7,
+     "cells": 5751,
+     "promised": 55.41,
+     "burned": 96
+    },
+    {
+     "decile": 8,
+     "cells": 5751,
+     "promised": 70.18,
+     "burned": 104
+    },
+    {
+     "decile": 9,
+     "cells": 5751,
+     "promised": 94.12,
+     "burned": 106
+    },
+    {
+     "decile": 10,
+     "cells": 5750,
+     "promised": 166.86,
+     "burned": 160
+    }
+   ],
+   "top_ratio": 1.043,
+   "top_ratio_ci95": [
+    0.901,
+    1.233
+   ],
+   "top_within_limit": true
+  },
+  "west_2023": {
+   "cells": 63461,
+   "fires": 708,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 6347,
+     "promised": 16.71,
+     "burned": 12
+    },
+    {
+     "decile": 2,
+     "cells": 6346,
+     "promised": 28.22,
+     "burned": 23
+    },
+    {
+     "decile": 3,
+     "cells": 6346,
+     "promised": 37.1,
+     "burned": 37
+    },
+    {
+     "decile": 4,
+     "cells": 6346,
+     "promised": 45.85,
+     "burned": 43
+    },
+    {
+     "decile": 5,
+     "cells": 6346,
+     "promised": 55.43,
+     "burned": 60
+    },
+    {
+     "decile": 6,
+     "cells": 6346,
+     "promised": 66.72,
+     "burned": 79
+    },
+    {
+     "decile": 7,
+     "cells": 6346,
+     "promised": 80.88,
+     "burned": 72
+    },
+    {
+     "decile": 8,
+     "cells": 6346,
+     "promised": 101.02,
+     "burned": 112
+    },
+    {
+     "decile": 9,
+     "cells": 6346,
+     "promised": 134.22,
+     "burned": 128
+    },
+    {
+     "decile": 10,
+     "cells": 6346,
+     "promised": 236.06,
+     "burned": 142
+    }
+   ],
+   "top_ratio": 1.662,
+   "top_ratio_ci95": [
+    1.429,
+    1.988
+   ],
+   "top_within_limit": false
+  },
+  "canada_east_2023": {
+   "cells": 20284,
+   "fires": 148,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 2029,
+     "promised": 0.11,
+     "burned": 8
+    },
+    {
+     "decile": 2,
+     "cells": 2029,
+     "promised": 0.27,
+     "burned": 5
+    },
+    {
+     "decile": 3,
+     "cells": 2029,
+     "promised": 0.45,
+     "burned": 15
+    },
+    {
+     "decile": 4,
+     "cells": 2029,
+     "promised": 0.7,
+     "burned": 11
+    },
+    {
+     "decile": 5,
+     "cells": 2028,
+     "promised": 1.08,
+     "burned": 16
+    },
+    {
+     "decile": 6,
+     "cells": 2028,
+     "promised": 1.62,
+     "burned": 13
+    },
+    {
+     "decile": 7,
+     "cells": 2028,
+     "promised": 2.3,
+     "burned": 13
+    },
+    {
+     "decile": 8,
+     "cells": 2028,
+     "promised": 3.18,
+     "burned": 18
+    },
+    {
+     "decile": 9,
+     "cells": 2028,
+     "promised": 4.51,
+     "burned": 15
+    },
+    {
+     "decile": 10,
+     "cells": 2028,
+     "promised": 8.16,
+     "burned": 34
+    }
+   ],
+   "top_ratio": 0.24,
+   "top_ratio_ci95": [
+    0.177,
+    0.355
+   ],
+   "top_within_limit": false
+  },
+  "east_us_2022": {
+   "cells": 157211,
+   "fires": 67,
+   "deciles": [
+    {
+     "decile": 1,
+     "cells": 15722,
+     "promised": 0.39,
+     "burned": 0
+    },
+    {
+     "decile": 2,
+     "cells": 15721,
+     "promised": 0.74,
+     "burned": 0
+    },
+    {
+     "decile": 3,
+     "cells": 15721,
+     "promised": 1.15,
+     "burned": 1
+    },
+    {
+     "decile": 4,
+     "cells": 15721,
+     "promised": 1.89,
+     "burned": 2
+    },
+    {
+     "decile": 5,
+     "cells": 15721,
+     "promised": 3.37,
+     "burned": 4
+    },
+    {
+     "decile": 6,
+     "cells": 15721,
+     "promised": 5.48,
+     "burned": 3
+    },
+    {
+     "decile": 7,
+     "cells": 15721,
+     "promised": 8.16,
+     "burned": 9
+    },
+    {
+     "decile": 8,
+     "cells": 15721,
+     "promised": 12.02,
+     "burned": 11
+    },
+    {
+     "decile": 9,
+     "cells": 15721,
+     "promised": 19.11,
+     "burned": 22
+    },
+    {
+     "decile": 10,
+     "cells": 15721,
+     "promised": 47.67,
+     "burned": 15
+    }
+   ],
+   "top_ratio": 3.178,
+   "top_ratio_ci95": [
+    2.06,
+    5.956
+   ],
+   "top_within_limit": false
+  }
+ }
+}
