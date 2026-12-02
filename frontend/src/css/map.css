@@ -96,12 +96,13 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  #sheet .sub,#sheet .sub.hint,#sheet small,.pill,.exp,.bar span,#note{font-size:14px}
  .acts a,.acts button{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
 }
-/* Phone turned sideways (SVIT-37): the screen is only ~375 px tall, so the legend sits bottom-left and
-   the storm player bottom-right, side by side instead of stacked; the long legend hints wait behind "?". */
+/* Phone turned sideways (SVIT-37, SVIT-63): the screen is only ~375 px tall, so the legend sits bottom-left and
+   the storm player bottom-right, side by side; the title stays one line and the hint one line (≤25% of the map). */
 @media (max-height:500px) and (max-width:950px) and (orientation:landscape){
  #leg{left:12px;right:auto;bottom:12px;width:calc(50vw - 24px);max-width:none;margin:0}
  #tp{left:auto;right:12px;bottom:12px;width:calc(50vw - 24px);transform:none}
  #note{display:none}
  #leg:not(.min) #notem{display:block}
- #legs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #legs{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ #leg .lh>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
