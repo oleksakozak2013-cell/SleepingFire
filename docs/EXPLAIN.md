@@ -55,6 +55,14 @@ of storm days):
 Honest limits: the zone lift is measured on the demo storm only (11 days of July 2024); in eastern Canada the lift is not
 proven (interval goes below 1), and the eastern US had only 3 sleeping fires.
 
+**Does the model see late and large fires?** Yes, though late ones a little worse
+(`auc_by_delay.json`, `auc_by_size.json`, seasons the model never saw). Fires found
+on the first day after the strike: AUC 0.721 (0.711–0.731). Day 4 and later: 0.662
+(0.647–0.679) — these are the sleeping fires that wake up late, and the model still
+ranks them above squares without a fire. Small fires (under 10 ha): 0.695
+(0.687–0.704); large ones (10 ha and more), which do the most damage: 0.718
+(0.697–0.737) — the model sees them no worse than small ones.
+
 ## Glossary (for the jury)
 
 Each word below is used in `README.md` and `README.en.md` (checked by
