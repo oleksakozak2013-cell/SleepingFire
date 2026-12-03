@@ -30,16 +30,31 @@ html[lang="uk"] .sfv.v-en{display:none}html:not([lang="uk"]) .sfv.v-uk{display:n
 .anim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px;padding:0;list-style:none}
 .anim li{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;line-height:1.3;color:var(--mute);background:var(--card)}
 .anim svg{width:100%;height:auto;display:block;margin-bottom:6px}
-.an-bolt{fill:#eaf8ff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #4FD1FF);opacity:0;animation:strike 3s infinite}
-@keyframes strike{0%,10%{opacity:0}12%{opacity:1}15%{opacity:.2}18%{opacity:1}22%{opacity:.3}26%{opacity:.9}40%,100%{opacity:0}}
-.an-hit{fill:#4FD1FF;opacity:0;animation:hit 3s infinite}@keyframes hit{18%{opacity:.9}40%,100%{opacity:0}}
+/* card 1: a storm cloud, a forked bolt hits the tree, the sky flashes, sparks fly, the crown glows and smokes,
+   and one ember stays in the roots - the start of a sleeping fire. One loop = 4 s. */
+.tree-hit .th-flash{opacity:0;animation:th-flash 4s infinite}
+@keyframes th-flash{0%,9%{opacity:0}10%{opacity:.55}12%{opacity:.05}15%{opacity:.4}19%,100%{opacity:0}}
+.th-bolt{opacity:0;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #4FD1FF);animation:th-bolt 4s infinite}
+@keyframes th-bolt{0%,9%{opacity:0}10%{opacity:1}12%{opacity:.15}15%{opacity:1}18%{opacity:.3}21%{opacity:.8}27%,100%{opacity:0}}
+.th-crown{transform-origin:50px 64px;animation:th-shake 4s infinite}
+@keyframes th-shake{0%,10%,30%,100%{transform:none}13%{transform:rotate(-3deg)}17%{transform:rotate(2deg)}22%{transform:rotate(-1deg)}}
+.th-burn{opacity:0;filter:blur(2px);animation:th-burn 4s infinite}
+@keyframes th-burn{0%,11%{opacity:0}16%{opacity:.85}45%{opacity:.35}70%,100%{opacity:0}}
+.th-sparks circle{opacity:0;transform-box:fill-box;transform-origin:center;animation:th-spark 4s infinite}
+.th-sparks circle:nth-child(1){--dx:-7px;--dy:-6px}.th-sparks circle:nth-child(2){--dx:6px;--dy:-7px}.th-sparks circle:nth-child(3){--dx:0px;--dy:-9px}
+.th-sparks circle:nth-child(4){--dx:-8px;--dy:2px}.th-sparks circle:nth-child(5){--dx:8px;--dy:1px}
+@keyframes th-spark{0%,12%{opacity:0;transform:none}14%{opacity:1}34%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+.th-smoke circle{opacity:0;transform-box:fill-box;transform-origin:center;animation:th-smoke 4s infinite}.th-smoke circle:nth-child(2){animation-delay:.25s}.th-smoke circle:nth-child(3){animation-delay:.5s}
+@keyframes th-smoke{0%,20%{opacity:0;transform:none}35%{opacity:.6}85%,100%{opacity:0;transform:translate(3px,-14px) scale(2.2)}}
+.th-ember{opacity:0;animation:th-ember 4s infinite}
+@keyframes th-ember{0%,30%{opacity:0}45%{opacity:1}60%{opacity:.4}75%{opacity:1}90%{opacity:.5}100%{opacity:0}}
 .an-ember{fill:#FF7A1A;animation:ember 2.4s ease-in-out infinite}.an-ember:nth-of-type(2){animation-delay:.8s}.an-ember:nth-of-type(3){animation-delay:1.6s}
 @keyframes ember{0%,100%{opacity:.25}50%{opacity:1}}
 .an-fire{transform-origin:50px 52px;animation:flare 3s infinite}
 @keyframes flare{0%,30%{transform:scale(0);opacity:0}45%{transform:scale(1.1);opacity:1}55%,100%{transform:scale(1);opacity:1}}
 .an-day{font:600 11px "IBM Plex Mono",monospace;fill:var(--mute)}
 @media (prefers-reduced-motion:reduce){.rv,.rv .nums>div,.rv .anim>li,.rv .who>div,.rv .how>li{opacity:1;transform:none;transition:none}
- .hud-live:before,.an-bolt,.an-hit,.an-ember,.an-fire{animation:none}.an-bolt,.an-ember{opacity:1}.an-fire{transform:none;opacity:1}}
+ .hud-live:before,.an-ember,.an-fire,.tree-hit *{animation:none}.an-ember,.th-bolt,.th-ember{opacity:1}.an-fire{transform:none;opacity:1}}
 
 /* Phone: readable text >= 14px (SVIT-23) */
 @media (max-width:640px){.kicker,.hud-live,.ctr span,.anim li{font-size:14px}.anim{grid-template-columns:1fr}.anim svg{max-width:150px;margin:0 auto 6px}}
