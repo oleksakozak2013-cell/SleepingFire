@@ -42,7 +42,7 @@ from sleeping_fire.sources import lightning as gl
 from sleeping_fire.sources import terrain as gt
 from sleeping_fire.geo import land
 from sleeping_fire.sources.weather_history import EXTRA, coarse, feats_at
-from sleeping_fire.config import REGIONS as _R, DIRS, calib_group, train_region
+from sleeping_fire.config import REGIONS as _R, DIRS, FIRMS_REGIONS, TRAIN_FIRMS, calib_group, train_region
 
 REGION_DEMO = (-130.0, 31.0, -103.0, 55.0)   # демо: захід Північної Америки (там, де вчилась модель)
 # Наживо: обидві Америки — поле зору двох супутників. GOES-18 (137° з. д.) бачить захід,
@@ -54,6 +54,8 @@ SATS = [("https://noaa-goes18.s3.amazonaws.com", -180.0, -106.0),
 TRAIN = (-125.0, 31.0, -102.0, 49.5)   # де модель навчалась: поза цим — «експериментально»
 # де модель вчилась: кожен регіон, для якого вже є клітинки (train.py бере ті самі)
 TRAINS = [TRAIN] + [v[0] for k, v in _R.items() if k != "west" and os.path.exists(paths.results_dir(DIRS[k][1]) / "cells.csv")]
+# СВІТ-6: satellite-labelled regions the model also learned on (Mexico and Central America)
+TRAINS += [FIRMS_REGIONS[k][0] for k in TRAIN_FIRMS if os.path.exists(paths.results_dir(k) / "cells.csv")]
 
 
 def in_train(lat, lon):

@@ -92,6 +92,7 @@ function pinSpot(lat,lng){src('pin',FC([PT(lat,lng)]));spotCard({lat:lat,lng:lng
 function goSpot(lat,lng){moveTo(lat,lng);pinSpot(lat,lng)}
 function sheet(h){const s=document.getElementById('sheet');s.innerHTML=`<button class="x" onclick="this.parentNode.style.display='none'" aria-label="close">✕</button>`+h;s.style.display='block'}
 function thinTxt(la,lo){const r=THIN.find(t=>lo>=t[0][0]&&lo<t[0][2]&&la>=t[0][1]&&la<t[0][3]);
+ if(r&&r[1]===-1)return `<div class="exp">⚠ ${T('sat_w')}</div>`;   // learned from satellite fire marks (Mexico)
  return r&&r[1]!=null&&!r[2]?`<div class="exp">⚠ ${T('thin').replace('{n}',r[1]).replace('{f}',plural(r[1],T('thin_f')))}</div>`:''}
 // Word form for a count: 'one|other' (en) or 'one|few|many' (uk: 1, 21 / 2-4, 22-24 / 5-20, 11-14).
 function plural(n,forms){const f=forms.split('|');if(f.length<3)return f[n===1?0:1];const t=n%10,h=n%100;

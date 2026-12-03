@@ -12,6 +12,7 @@ Input:  results_<region>/cells.csv (+ data_<region>/ weather extras).
 Output: results/loro.json. Does NOT touch model.json.
 Run: python backend/research/loro_check.py             (all regions that have cells.csv)
      python backend/research/loro_check.py --no-firms  (database regions only -> results/loro_nofirms.json)
+     python backend/research/loro_check.py --firms=mexico_ca  (only these satellite regions -> results/loro_firms_mexico_ca.json)
 
 Перевірка «залиш-один-регіон»: вчимо на всіх інших, міряємо на цьому.
 Запуск: python backend/research/loro_check.py            (лише перевірка)
@@ -43,7 +44,8 @@ def load():
             parts[d] = add_extra(keep_own_country(d, pd.read_csv(p)), paths.data_dir(k)).dropna(subset=FEATS)
             weight[d] = 1.0
     if "--no-firms" not in sys.argv:
-        for k in FIRMS_REGIONS:   # satellite-labelled regions, only once analyze.py made them
+        only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--firms=')), None)
+        for k in (only or FIRMS_REGIONS):   # satellite-labelled regions, only once analyze.py made them
             d = "results_" + k
             p = paths.results_dir(d) / "cells.csv"
             if os.path.exists(p):
@@ -72,7 +74,9 @@ def main():
         out["regions"][test[8:]] = row
         print(test[8:], row, flush=True)
     os.makedirs("results", exist_ok=True)
-    name = "results/loro_nofirms.json" if "--no-firms" in sys.argv else "results/loro.json"
+    only = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--firms=")), None)
+    name = ("results/loro_nofirms.json" if "--no-firms" in sys.argv
+            else f"results/loro_firms_{only.replace(',', '_')}.json" if only else "results/loro.json")
     json.dump(out, open(name, "w"), indent=1)
     print("записано", name)
 

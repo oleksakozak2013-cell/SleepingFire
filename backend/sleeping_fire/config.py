@@ -103,6 +103,14 @@ SEASONS = {
     # GOES-West was GOES-17 then.
     "canada_2021": ("canada", datetime(2021, 6, 29, 18, tzinfo=timezone.utc), datetime(2021, 7, 10, 0, tzinfo=timezone.utc),
                     "2021-06-28", "2021-07-21", "https://noaa-goes17.s3.amazonaws.com"),
+    # 03.12 (conversation with Oleksa, "train to the max"): the busiest 11 days of WFIGS natural fires
+    # in the 11 western states, summers 2022 and 2025 (counted May-Sept by discovery date):
+    # 26.07-05.08.2025 = 1090 fires (the most of any year we looked at), 08-18.08.2022 = 825.
+    # GOES-West was GOES-17 until January 2023, so 2022 carries its own bucket.
+    "west_2025": ("west", datetime(2025, 7, 25, 18, tzinfo=timezone.utc), datetime(2025, 8, 5, 0, tzinfo=timezone.utc),
+                  "2025-07-24", "2025-08-16"),
+    "west_2022": ("west", datetime(2022, 8, 7, 18, tzinfo=timezone.utc), datetime(2022, 8, 18, 0, tzinfo=timezone.utc),
+                  "2022-08-06", "2022-08-29", "https://noaa-goes17.s3.amazonaws.com"),
 }
 
 # Version 7 (16.11, СВ-АМ2, "all of the Americas"): regions WITHOUT a cause-of-fire database.
@@ -128,6 +136,13 @@ FIRMS_REGIONS = {
 }
 # Fires "to" = storm end + 11 days: a hotspot up to 12 days after the strike can still count.
 DIRS.update({k: ("data_" + k, "results_" + k) for k in FIRMS_REGIONS})
+# Satellite-labelled regions the live model learns on (СВІТ-6, 03.12): only those that passed
+# leave-one-region-out (results/loro_firms_mexico_ca.json: Mexico fire AUC 0.797, sleeping 0.799,
+# and 10 of 12 old regions a little better for "any fire"). Their labels are weaker (FIRMS truth
+# check on the western US: 31% precise), so every cell counts FIRMS_WEIGHT, half a database cell.
+# Cerrado 0.569 and Patagonia 0.570 failed (< 0.6) and stay "untested".
+TRAIN_FIRMS = ("mexico_ca",)
+FIRMS_WEIGHT = 0.5
 
 # Version 8 (17.11, СВ-АМ6, "and something else"): regions OUTSIDE the Americas. GOES does not see
 # them, so lightning comes from Meteosat-12 LI (Lightning Imager, product LI-2-LFL, get_li.py,

@@ -160,6 +160,9 @@ def texts(st):
     en_n = "1 place" if c["n"] == 1 else f"{c['n']} places"
     # AUC numbers come from calib.py (results/calibration.json), never typed by hand.
     cal = json.load(open(os.path.join(paths.RESULTS, "calibration.json")))
+    # СВІТ-6: how truthful satellite fire marks are (firms_vs_wfigs.py on the western US), for the Mexico warning
+    fv = os.path.join(paths.RESULTS, "firms_vs_wfigs.json")
+    sat_pc = round(100 * json.load(open(fv))["precision"]) if os.path.exists(fv) else 31
     regs = ["results_west", "results_canada", "results_canada_east"]
     # Headline numbers (western US, July 2024) come from analyze.py (results_west/stats.json).
     ws = json.load(open(os.path.join(paths.results_dir("west"), "stats.json")))
@@ -301,6 +304,7 @@ def texts(st):
         top="Check first", top_s="Zones ranked by risk. Tap one to fly there.", watch="Watch until", w_open="smoulder window open",
         w_closed="window passed", ago="ago", gmaps="Google Maps", copy="Copy coords", share="Share link", copied="Copied",
         gpx="Download GPX (drone / GPS)", csv="Download CSV", no_w="No weather yet — estimate from lightning and terrain only",
+        sat_w=f"Here the model learned from satellite fire marks, not a fire database: only about {sat_pc}% of such marks are real lightning fires, so treat these zones as rough",
         thin="Barely checked here: only {n} {f} in this region's data, so these zones are not proven better than chance", thin_f="sleeping fire|sleeping fires",
         none_top="No zones of ×2 or higher right now.",
         # про проєкт
@@ -411,6 +415,7 @@ def texts(st):
         top="Перевірити першими", top_s="Зони за ризиком. Натисни — мапа полетить туди.", watch="Стежити до", w_open="вікно тління відкрите",
         w_closed="вікно минуло", ago="тому", gmaps="Google Maps", copy="Копіювати координати", share="Поділитися", copied="Скопійовано",
         gpx="Завантажити GPX (дрон / GPS)", csv="Завантажити CSV", no_w="Погоди ще немає — оцінка лише з блискавок і рельєфу",
+        sat_w=f"Тут модель вчилась на супутникових мітках вогню, а не на базі пожеж: справжні пожежі від блискавки — лише близько {sat_pc}% таких міток, тож ці зони дуже приблизні",
         thin="Тут модель майже не перевірена: у даних регіону лише {n} {f}, тож не доведено, що ці зони кращі за випадок", thin_f="спляча пожежа|сплячі пожежі|сплячих пожеж",
         none_top="Зараз немає зон ×2 і вище.",
         ab_t="Про «Сплячий вогонь»",

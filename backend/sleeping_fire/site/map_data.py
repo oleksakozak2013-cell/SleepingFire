@@ -52,6 +52,9 @@ def thin():
             out.append([glm_box(r, REGIONS[r][0]), int(row["fires"]), float(row["lo95"]) > 1])
         elif r in REGIONS:
             out.append([glm_box(r, REGIONS[r][0]), None, True])   # no check yet: other warnings cover it
+    # СВІТ-6: regions learned from satellite fire marks (Mexico): -1 = "satellite labels" warning
+    from sleeping_fire.config import FIRMS_REGIONS, TRAIN_FIRMS
+    out += [[FIRMS_REGIONS[k][0], -1, False] for k in TRAIN_FIRMS]
     return out
 
 

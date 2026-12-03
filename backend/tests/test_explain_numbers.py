@@ -18,6 +18,9 @@ pool = ""
 for path in glob.glob(str(paths.RESULTS / "*.json")) + glob.glob(str(paths.RESULTS / "*.csv")):
     pool += open(path, encoding="utf-8", errors="ignore").read() + "\n"
 pool_nums = set(re.findall(r"\d+(?:\.\d+)?", pool))
+# the live model's example count is a result too (since 03.12 it includes satellite-labelled Mexico,
+# which calibration.json does not count): take it from backend/trained/model.json
+pool_nums.add(str(__import__("json").load(open(paths.MODEL, encoding="utf-8"))["cells"]))
 skip = {"2024", "1000", "0.5", "1.0"}  # date, resample count, AUC scale words
 
 

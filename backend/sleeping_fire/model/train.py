@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 
 from sleeping_fire import paths
 from sleeping_fire.cells import FEATS as BASE
-from sleeping_fire.config import REGIONS as _R, DIRS, SEASONS, keep_own_country
+from sleeping_fire.config import REGIONS as _R, DIRS, SEASONS, TRAIN_FIRMS, FIRMS_WEIGHT, keep_own_country
 from sleeping_fire.sources.weather_history import add_extra, EXTRA
 
 if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8 without env vars
@@ -97,6 +97,17 @@ def load_seasons():
     return out
 
 
+def load_firms():
+    """СВІТ-6: satellite-labelled regions that passed leave-one-region-out (config.TRAIN_FIRMS).
+    Weaker labels, so train.final_model gives each of their cells the weight FIRMS_WEIGHT."""
+    out = {}
+    for k in TRAIN_FIRMS:
+        f = paths.results_dir(k) / "cells.csv"
+        if f.exists():
+            out["results_" + k] = add_extra(pd.read_csv(f), paths.data_dir(k)).dropna(subset=FEATS)
+    return out
+
+
 def cross_region_check(parts):
     """Honest check: learn on region A, measure on region B, for every pair."""
     check = {}
@@ -113,17 +124,22 @@ def final_model(parts, check):
     lo/hi = 1% and 99% of each feature: predict.py clamps new values to this range,
     so the model never guesses far outside what it saw."""
     df = pd.concat(parts.values(), ignore_index=True)
+    sat = {"results_" + k for k in TRAIN_FIRMS}
+    w = np.concatenate([np.full(len(p), FIRMS_WEIGHT if d in sat else 1.0) for d, p in parts.items()])
     q = df[FEATS].quantile([0.01, 0.99])
     return {"features": FEATS, "lo": q.loc[0.01].tolist(), "hi": q.loc[0.99].tolist(),
             "trained_on": trained_on(parts), "cells": len(df), "check": check,
-            "fire": fit(df, "fire"), "holdover": fit(df, "holdover")}
+            "fire": fit(df, "fire", w=w), "holdover": fit(df, "holdover", w=w)}
 
 
 def trained_on(parts):
     """Readable list: base regions (July 2024) plus the extra seasons, if any."""
     text = " + ".join(REGIONS[d] for d in parts if d in REGIONS) + ", 15-26.07.2024"
-    extra = [paths.region_name(d) for d in parts if d not in REGIONS]
-    return text + ("; seasons: " + ", ".join(extra) if extra else "")
+    sat = {"results_" + k for k in TRAIN_FIRMS}
+    extra = [paths.region_name(d) for d in parts if d not in REGIONS and d not in sat]
+    firms = [paths.region_name(d) for d in parts if d in sat]
+    return (text + ("; seasons: " + ", ".join(extra) if extra else "")
+            + ("; satellite labels (weight %s): " % FIRMS_WEIGHT + ", ".join(firms) if firms else ""))
 
 
 def save(model):
@@ -156,7 +172,7 @@ def main():
     parts = load_regions()
     check = cross_region_check(parts) if len(parts) > 1 else {}
     print("перевірка між регіонами (AUC):", check)
-    model = final_model({**parts, **load_seasons()}, check)
+    model = final_model({**parts, **load_seasons(), **load_firms()}, check)
     old = json.load(open(paths.MODEL)) if paths.MODEL.exists() else {}
     save(model)
     for t in TARGETS:

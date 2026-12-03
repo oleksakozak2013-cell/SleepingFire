@@ -1,10 +1,10 @@
 {
  "demo": {
   "window_end": "2024-07-17T06:00:00+00:00",
-  "generated": "2026-12-02T16:53+00:00",
+  "generated": "2026-12-03T08:16+00:00",
   "flashes": 82645,
   "cells": 6700,
-  "zones": 336,
+  "zones": 361,
   "fires": {
    "sleeping": 299,
    "quick": 731,
@@ -16,19 +16,19 @@
   },
   "lift": {
    "2": {
-    "area": 33.4,
+    "area": 39.6,
     "sleeping": 89.7,
-    "any": 87.0
+    "any": 89.3
    },
    "4": {
-    "area": 7.7,
-    "sleeping": 71.8,
-    "any": 64.1
+    "area": 8.9,
+    "sleeping": 74.4,
+    "any": 68.7
    },
    "8": {
-    "area": 0.6,
-    "sleeping": 10.3,
-    "any": 16.8
+    "area": 0.9,
+    "sleeping": 12.8,
+    "any": 24.4
    }
   }
  },
