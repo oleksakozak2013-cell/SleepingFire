@@ -1,0 +1,94 @@
+{
+ "what": "LORO AUC by delay, usual features vs + dry_after, rain_after_mm (days +1..+3)",
+ "regions": [
+  "canada",
+  "canada_2021",
+  "canada_2023",
+  "canada_east",
+  "canada_east_2023",
+  "east_us",
+  "east_us_2022",
+  "west",
+  "west_2020",
+  "west_2021",
+  "west_2023",
+  "west_aug"
+ ],
+ "new_features": [
+  "dry_after",
+  "rain_after_mm"
+ ],
+ "feature_means": {
+  "no_fire": {
+   "dry_after": 1.268,
+   "rain_after_mm": 9.847
+  },
+  "day_1": {
+   "dry_after": 2.008,
+   "rain_after_mm": 3.164
+  },
+  "day_4_plus": {
+   "dry_after": 1.863,
+   "rain_after_mm": 3.288
+  }
+ },
+ "groups": {
+  "day_1": {
+   "fires": 2850,
+   "fire": {
+    "auc_base": 0.723,
+    "auc_new": 0.724,
+    "diff_ci95": [
+     -0.001,
+     0.001
+    ]
+   },
+   "holdover": {
+    "auc_base": 0.705,
+    "auc_new": 0.703,
+    "diff_ci95": [
+     -0.004,
+     -0.001
+    ]
+   }
+  },
+  "days_2_3": {
+   "fires": 810,
+   "fire": {
+    "auc_base": 0.682,
+    "auc_new": 0.681,
+    "diff_ci95": [
+     -0.003,
+     0.002
+    ]
+   },
+   "holdover": {
+    "auc_base": 0.673,
+    "auc_new": 0.672,
+    "diff_ci95": [
+     -0.005,
+     0.002
+    ]
+   }
+  },
+  "day_4_plus": {
+   "fires": 1250,
+   "fire": {
+    "auc_base": 0.665,
+    "auc_new": 0.664,
+    "diff_ci95": [
+     -0.003,
+     0.001
+    ]
+   },
+   "holdover": {
+    "auc_base": 0.667,
+    "auc_new": 0.666,
+    "diff_ci95": [
+     -0.004,
+     0.002
+    ]
+   }
+  }
+ }
+}
