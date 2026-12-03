@@ -30,8 +30,8 @@ html[lang="uk"] .sfv.v-en{display:none}html:not([lang="uk"]) .sfv.v-uk{display:n
 .anim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px;padding:0;list-style:none}
 .anim li{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;line-height:1.3;color:var(--mute);background:var(--card)}
 .anim svg{width:100%;height:auto;display:block;margin-bottom:6px}
-.an-bolt{stroke:#4FD1FF;stroke-dasharray:60;animation:strike 3s infinite}
-@keyframes strike{0%,8%{stroke-dashoffset:60;opacity:1}18%{stroke-dashoffset:0;opacity:1}30%,100%{stroke-dashoffset:0;opacity:0}}
+.an-bolt{fill:#eaf8ff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #4FD1FF);opacity:0;animation:strike 3s infinite}
+@keyframes strike{0%,10%{opacity:0}12%{opacity:1}15%{opacity:.2}18%{opacity:1}22%{opacity:.3}26%{opacity:.9}40%,100%{opacity:0}}
 .an-hit{fill:#4FD1FF;opacity:0;animation:hit 3s infinite}@keyframes hit{18%{opacity:.9}40%,100%{opacity:0}}
 .an-ember{fill:#FF7A1A;animation:ember 2.4s ease-in-out infinite}.an-ember:nth-of-type(2){animation-delay:.8s}.an-ember:nth-of-type(3){animation-delay:1.6s}
 @keyframes ember{0%,100%{opacity:.25}50%{opacity:1}}
