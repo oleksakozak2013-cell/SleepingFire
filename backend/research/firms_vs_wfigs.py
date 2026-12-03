@@ -5,6 +5,9 @@ Checks them where the truth is known: western US, where WFIGS lists real lightni
 - precision: share of FIRMS labels that have a WFIGS fire within MATCH_KM and +-DAYS days.
 Recall is also split by fire size, because tiny fires (0.1 acre) are invisible from orbit.
 
+Input:  data/<region>/fires.csv (WFIGS truth) and data/<region>/fires_firms.csv (FIRMS labels,
+        python -m sleeping_fire fires-satellite)
+Output: results/firms_vs_wfigs.json (west) or results/firms_vs_wfigs_<region>.json
 Run:  python backend/research/firms_vs_wfigs.py [region]   ->  results/firms_vs_wfigs.json
       python backend/research/firms_vs_wfigs.py --selftest
 """
