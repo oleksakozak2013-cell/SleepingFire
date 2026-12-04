@@ -1,0 +1,247 @@
+{
+ "label_noise": {
+  "canada_east_2023": {
+   "unseen": {
+    "big_fires": 190,
+    "unseen_share": 0.074
+   },
+   "burned_before": {
+    "fire_pos": {
+     "cells": 148,
+     "burned_before_share": 0.014
+    },
+    "fire_neg": {
+     "cells": 2000,
+     "burned_before_share": 0.008
+    },
+    "holdover_pos": {
+     "cells": 95,
+     "burned_before_share": 0.021
+    },
+    "holdover_neg": {
+     "cells": 2000,
+     "burned_before_share": 0.013
+    }
+   },
+   "firms_labels_vs_database": {
+    "match_km": 5.0,
+    "days": 3.0,
+    "wfigs_fires": 352,
+    "firms_labels": 501,
+    "recall": 0.236,
+    "precision": 0.224,
+    "recall_by_size": [
+     {
+      "acres": [
+       0,
+       1
+      ],
+      "fires": 109,
+      "caught": 2,
+      "recall": 0.018
+     },
+     {
+      "acres": [
+       1,
+       10
+      ],
+      "fires": 75,
+      "caught": 7,
+      "recall": 0.093
+     },
+     {
+      "acres": [
+       10,
+       100
+      ],
+      "fires": 43,
+      "caught": 12,
+      "recall": 0.279
+     },
+     {
+      "acres": [
+       100,
+       null
+      ],
+      "fires": 125,
+      "caught": 62,
+      "recall": 0.496
+     }
+    ]
+   }
+  },
+  "west": {
+   "unseen": {
+    "big_fires": 135,
+    "unseen_share": 0.341
+   },
+   "burned_before": {
+    "fire_pos": {
+     "cells": 875,
+     "burned_before_share": 0.021
+    },
+    "fire_neg": {
+     "cells": 2000,
+     "burned_before_share": 0.007
+    },
+    "holdover_pos": {
+     "cells": 280,
+     "burned_before_share": 0.014
+    },
+    "holdover_neg": {
+     "cells": 2000,
+     "burned_before_share": 0.009
+    }
+   },
+   "firms_labels_vs_database": {
+    "match_km": 5.0,
+    "days": 3.0,
+    "wfigs_fires": 1172,
+    "firms_labels": 621,
+    "recall": 0.162,
+    "precision": 0.312,
+    "recall_by_size": [
+     {
+      "acres": [
+       0,
+       1
+      ],
+      "fires": 715,
+      "caught": 28,
+      "recall": 0.039
+     },
+     {
+      "acres": [
+       1,
+       10
+      ],
+      "fires": 194,
+      "caught": 38,
+      "recall": 0.196
+     },
+     {
+      "acres": [
+       10,
+       100
+      ],
+      "fires": 121,
+      "caught": 44,
+      "recall": 0.364
+     },
+     {
+      "acres": [
+       100,
+       null
+      ],
+      "fires": 128,
+      "caught": 75,
+      "recall": 0.586
+     }
+    ]
+   }
+  }
+ },
+ "feature_auc": {
+  "fire": {
+   "log_flashes": {
+    "season": 0.517,
+    "others": 0.576
+   },
+   "log_energy": {
+    "season": 0.532,
+    "others": 0.553
+   },
+   "rain_storm_mm": {
+    "season": 0.475,
+    "others": 0.408
+   },
+   "soil_before": {
+    "season": 0.431,
+    "others": 0.506
+   },
+   "tmax_after": {
+    "season": 0.488,
+    "others": 0.439
+   },
+   "rhmin_after": {
+    "season": 0.406,
+    "others": 0.29
+   },
+   "vpd_after": {
+    "season": 0.561,
+    "others": 0.624
+   },
+   "elev_m": {
+    "season": 0.648,
+    "others": 0.711
+   },
+   "relief_m": {
+    "season": 0.618,
+    "others": 0.792
+   },
+   "dry_days": {
+    "season": 0.572,
+    "others": 0.641
+   },
+   "wind_after": {
+    "season": 0.496,
+    "others": 0.382
+   }
+  },
+  "holdover": {
+   "log_flashes": {
+    "season": 0.507,
+    "others": 0.526
+   },
+   "log_energy": {
+    "season": 0.52,
+    "others": 0.513
+   },
+   "rain_storm_mm": {
+    "season": 0.489,
+    "others": 0.417
+   },
+   "soil_before": {
+    "season": 0.441,
+    "others": 0.531
+   },
+   "tmax_after": {
+    "season": 0.512,
+    "others": 0.415
+   },
+   "rhmin_after": {
+    "season": 0.412,
+    "others": 0.304
+   },
+   "vpd_after": {
+    "season": 0.54,
+    "others": 0.604
+   },
+   "elev_m": {
+    "season": 0.626,
+    "others": 0.711
+   },
+   "relief_m": {
+    "season": 0.612,
+    "others": 0.786
+   },
+   "dry_days": {
+    "season": 0.533,
+    "others": 0.604
+   },
+   "wind_after": {
+    "season": 0.476,
+    "others": 0.355
+   }
+  }
+ },
+ "verdict": {
+  "label_noise": false,
+  "max_noise_share": 0.074,
+  "odd_features": [
+   "fire:soil_before",
+   "holdover:soil_before"
+  ],
+  "cause_found": true
+ }
+}
