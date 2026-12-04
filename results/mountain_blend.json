@@ -1,0 +1,234 @@
+{
+ "weights": [
+  0.25,
+  0.5,
+  0.75
+ ],
+ "rule": "blend AUC higher (95% CI > 0) in >= 4 seasons and west_2022 lower by <= 0.02",
+ "seasons": {
+  "west": {
+   "0.25": {
+    "cells": 23061,
+    "sleeping": 117,
+    "auc_general": 0.6078,
+    "auc_blend": 0.6189,
+    "diff_lo": 0.004,
+    "diff_hi": 0.0183,
+    "better": true
+   },
+   "0.5": {
+    "cells": 23061,
+    "sleeping": 117,
+    "auc_general": 0.6078,
+    "auc_blend": 0.628,
+    "diff_lo": 0.0061,
+    "diff_hi": 0.0353,
+    "better": true
+   },
+   "0.75": {
+    "cells": 23061,
+    "sleeping": 117,
+    "auc_general": 0.6078,
+    "auc_blend": 0.6351,
+    "diff_lo": 0.0067,
+    "diff_hi": 0.0473,
+    "better": true
+   }
+  },
+  "west_2020": {
+   "0.25": {
+    "cells": 12302,
+    "sleeping": 114,
+    "auc_general": 0.5594,
+    "auc_blend": 0.5875,
+    "diff_lo": 0.0214,
+    "diff_hi": 0.0355,
+    "better": true
+   },
+   "0.5": {
+    "cells": 12302,
+    "sleeping": 114,
+    "auc_general": 0.5594,
+    "auc_blend": 0.615,
+    "diff_lo": 0.0423,
+    "diff_hi": 0.0668,
+    "better": true
+   },
+   "0.75": {
+    "cells": 12302,
+    "sleeping": 114,
+    "auc_general": 0.5594,
+    "auc_blend": 0.6399,
+    "diff_lo": 0.0624,
+    "diff_hi": 0.1004,
+    "better": true
+   }
+  },
+  "west_2021": {
+   "0.25": {
+    "cells": 13517,
+    "sleeping": 173,
+    "auc_general": 0.5125,
+    "auc_blend": 0.5243,
+    "diff_lo": 0.0059,
+    "diff_hi": 0.0169,
+    "better": true
+   },
+   "0.5": {
+    "cells": 13517,
+    "sleeping": 173,
+    "auc_general": 0.5125,
+    "auc_blend": 0.5358,
+    "diff_lo": 0.0114,
+    "diff_hi": 0.0343,
+    "better": true
+   },
+   "0.75": {
+    "cells": 13517,
+    "sleeping": 173,
+    "auc_general": 0.5125,
+    "auc_blend": 0.547,
+    "diff_lo": 0.0198,
+    "diff_hi": 0.0525,
+    "better": true
+   }
+  },
+  "west_2022": {
+   "0.25": {
+    "cells": 21003,
+    "sleeping": 170,
+    "auc_general": 0.74,
+    "auc_blend": 0.7364,
+    "diff_lo": -0.0136,
+    "diff_hi": 0.009,
+    "better": false
+   },
+   "0.5": {
+    "cells": 21003,
+    "sleeping": 170,
+    "auc_general": 0.74,
+    "auc_blend": 0.7117,
+    "diff_lo": -0.0574,
+    "diff_hi": -0.0016,
+    "better": false
+   },
+   "0.75": {
+    "cells": 21003,
+    "sleeping": 170,
+    "auc_general": 0.74,
+    "auc_blend": 0.6613,
+    "diff_lo": -0.1136,
+    "diff_hi": -0.036,
+    "better": false
+   }
+  },
+  "west_2023": {
+   "0.25": {
+    "cells": 15454,
+    "sleeping": 108,
+    "auc_general": 0.4809,
+    "auc_blend": 0.4868,
+    "diff_lo": 0.0012,
+    "diff_hi": 0.0108,
+    "better": true
+   },
+   "0.5": {
+    "cells": 15454,
+    "sleeping": 108,
+    "auc_general": 0.4809,
+    "auc_blend": 0.4931,
+    "diff_lo": 0.0013,
+    "diff_hi": 0.0252,
+    "better": true
+   },
+   "0.75": {
+    "cells": 15454,
+    "sleeping": 108,
+    "auc_general": 0.4809,
+    "auc_blend": 0.4999,
+    "diff_lo": 0.0017,
+    "diff_hi": 0.0383,
+    "better": true
+   }
+  },
+  "west_2025": {
+   "0.25": {
+    "cells": 16087,
+    "sleeping": 114,
+    "auc_general": 0.5901,
+    "auc_blend": 0.6025,
+    "diff_lo": 0.0052,
+    "diff_hi": 0.0203,
+    "better": true
+   },
+   "0.5": {
+    "cells": 16087,
+    "sleeping": 114,
+    "auc_general": 0.5901,
+    "auc_blend": 0.6125,
+    "diff_lo": 0.0041,
+    "diff_hi": 0.0368,
+    "better": true
+   },
+   "0.75": {
+    "cells": 16087,
+    "sleeping": 114,
+    "auc_general": 0.5901,
+    "auc_blend": 0.6194,
+    "diff_lo": 0.0029,
+    "diff_hi": 0.0516,
+    "better": true
+   }
+  },
+  "west_aug": {
+   "0.25": {
+    "cells": 17683,
+    "sleeping": 78,
+    "auc_general": 0.6412,
+    "auc_blend": 0.6495,
+    "diff_lo": -0.0029,
+    "diff_hi": 0.0155,
+    "better": false
+   },
+   "0.5": {
+    "cells": 17683,
+    "sleeping": 78,
+    "auc_general": 0.6412,
+    "auc_blend": 0.6551,
+    "diff_lo": -0.0035,
+    "diff_hi": 0.0332,
+    "better": false
+   },
+   "0.75": {
+    "cells": 17683,
+    "sleeping": 78,
+    "auc_general": 0.6412,
+    "auc_blend": 0.658,
+    "diff_lo": -0.0113,
+    "diff_hi": 0.0485,
+    "better": false
+   }
+  }
+ },
+ "verdict": {
+  "0.25": {
+   "seasons_better": 5,
+   "seasons_tested": 7,
+   "drop_2022": 0.0036,
+   "passed": true
+  },
+  "0.5": {
+   "seasons_better": 5,
+   "seasons_tested": 7,
+   "drop_2022": 0.0283,
+   "passed": false
+  },
+  "0.75": {
+   "seasons_better": 5,
+   "seasons_tested": 7,
+   "drop_2022": 0.0787,
+   "passed": false
+  }
+ },
+ "passed": true
+}
