@@ -1,0 +1,214 @@
+{
+ "plains_lon": -110.0,
+ "n_boot": 500,
+ "seasons": {
+  "west": {
+   "fire": {
+    "plains_cells": 41463,
+    "plains_pos": 191,
+    "mount_cells": 39009,
+    "mount_pos": 684,
+    "plains_auc": 0.7058184548123596,
+    "mount_auc": 0.7250150871852385,
+    "diff_ci95": [
+     -0.06,
+     0.016
+    ]
+   },
+   "holdover": {
+    "plains_cells": 41463,
+    "plains_pos": 81,
+    "mount_cells": 39009,
+    "mount_pos": 199,
+    "plains_auc": 0.697195536199612,
+    "mount_auc": 0.6725852918288946,
+    "diff_ci95": [
+     -0.046,
+     0.085
+    ]
+   }
+  },
+  "west_2020": {
+   "fire": {
+    "plains_cells": 19939,
+    "plains_pos": 171,
+    "mount_cells": 25746,
+    "mount_pos": 618,
+    "plains_auc": 0.7235709079118949,
+    "mount_auc": 0.6842768262740724,
+    "diff_ci95": [
+     -0.003,
+     0.084
+    ]
+   },
+   "holdover": {
+    "plains_cells": 19939,
+    "plains_pos": 86,
+    "mount_cells": 25746,
+    "mount_pos": 176,
+    "plains_auc": 0.6786174897121753,
+    "mount_auc": 0.6235898780531163,
+    "diff_ci95": [
+     -0.006,
+     0.119
+    ]
+   }
+  },
+  "west_2021": {
+   "fire": {
+    "plains_cells": 35280,
+    "plains_pos": 319,
+    "mount_cells": 22229,
+    "mount_pos": 369,
+    "plains_auc": 0.714176898772739,
+    "mount_auc": 0.6228538593711646,
+    "diff_ci95": [
+     0.054,
+     0.13
+    ]
+   },
+   "holdover": {
+    "plains_cells": 35280,
+    "plains_pos": 186,
+    "mount_cells": 22229,
+    "mount_pos": 188,
+    "plains_auc": 0.7346653013626689,
+    "mount_auc": 0.5654993064183095,
+    "diff_ci95": [
+     0.12,
+     0.221
+    ]
+   }
+  },
+  "west_2022": {
+   "fire": {
+    "plains_cells": 34961,
+    "plains_pos": 157,
+    "mount_cells": 41179,
+    "mount_pos": 634,
+    "plains_auc": 0.6919180531998299,
+    "mount_auc": 0.7762153124249919,
+    "diff_ci95": [
+     -0.128,
+     -0.045
+    ]
+   },
+   "holdover": {
+    "plains_cells": 34961,
+    "plains_pos": 66,
+    "mount_cells": 41179,
+    "mount_pos": 330,
+    "plains_auc": 0.6791430568762564,
+    "mount_auc": 0.7932835416764031,
+    "diff_ci95": [
+     -0.183,
+     -0.054
+    ]
+   }
+  },
+  "west_2023": {
+   "fire": {
+    "plains_cells": 40035,
+    "plains_pos": 387,
+    "mount_cells": 23426,
+    "mount_pos": 321,
+    "plains_auc": 0.7141350342966425,
+    "mount_auc": 0.5996164064770002,
+    "diff_ci95": [
+     0.078,
+     0.149
+    ]
+   },
+   "holdover": {
+    "plains_cells": 40035,
+    "plains_pos": 195,
+    "mount_cells": 23426,
+    "mount_pos": 126,
+    "plains_auc": 0.6811987694367212,
+    "mount_auc": 0.5203559506778391,
+    "diff_ci95": [
+     0.105,
+     0.221
+    ]
+   }
+  },
+  "west_2025": {
+   "fire": {
+    "plains_cells": 44588,
+    "plains_pos": 235,
+    "mount_cells": 29694,
+    "mount_pos": 721,
+    "plains_auc": 0.795226785494133,
+    "mount_auc": 0.6631596790603217,
+    "diff_ci95": [
+     0.102,
+     0.165
+    ]
+   },
+   "holdover": {
+    "plains_cells": 44588,
+    "plains_pos": 106,
+    "mount_cells": 29694,
+    "mount_pos": 200,
+    "plains_auc": 0.7862926110455534,
+    "mount_auc": 0.6549104902692072,
+    "diff_ci95": [
+     0.076,
+     0.182
+    ]
+   }
+  },
+  "west_aug": {
+   "fire": {
+    "plains_cells": 40149,
+    "plains_pos": 183,
+    "mount_cells": 33450,
+    "mount_pos": 442,
+    "plains_auc": 0.6667813816607504,
+    "mount_auc": 0.661705416813804,
+    "diff_ci95": [
+     -0.042,
+     0.055
+    ]
+   },
+   "holdover": {
+    "plains_cells": 40149,
+    "plains_pos": 43,
+    "mount_cells": 33450,
+    "mount_pos": 144,
+    "plains_auc": 0.6326821133299083,
+    "mount_auc": 0.6603277187293581,
+    "diff_ci95": [
+     -0.131,
+     0.071
+    ]
+   }
+  }
+ },
+ "pooled": {
+  "fire": {
+   "plains_cells": 256415,
+   "plains_pos": 1643,
+   "mount_cells": 214733,
+   "mount_pos": 3789,
+   "plains_auc": 0.7216511460525722,
+   "mount_auc": 0.697203740784354,
+   "diff_ci95": [
+    0.009,
+    0.038
+   ]
+  },
+  "holdover": {
+   "plains_cells": 256415,
+   "plains_pos": 763,
+   "mount_cells": 214733,
+   "mount_pos": 1363,
+   "plains_auc": 0.7147854926233993,
+   "mount_auc": 0.6641666893895127,
+   "diff_ci95": [
+    0.027,
+    0.073
+   ]
+  }
+ }
+}
