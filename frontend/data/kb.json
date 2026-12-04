@@ -6,54 +6,58 @@
  ],
  "facts": {
   "auc_fire": {
-   "results_west": 0.742,
-   "results_canada": 0.754,
-   "results_canada_east": 0.647,
-   "results_east_us": 0.713,
-   "results_west_aug": 0.669,
-   "results_canada_2023": 0.725,
-   "results_west_2021": 0.682,
-   "results_west_2023": 0.674,
-   "results_canada_east_2023": 0.608,
-   "results_east_us_2022": 0.773,
-   "results_west_2020": 0.71,
-   "results_canada_2021": 0.705
+   "results_west": 0.744,
+   "results_canada": 0.752,
+   "results_canada_east": 0.646,
+   "results_east_us": 0.718,
+   "results_west_aug": 0.694,
+   "results_canada_2023": 0.729,
+   "results_west_2021": 0.681,
+   "results_west_2023": 0.673,
+   "results_canada_east_2023": 0.611,
+   "results_east_us_2022": 0.77,
+   "results_west_2020": 0.715,
+   "results_canada_2021": 0.706,
+   "results_west_2025": 0.759,
+   "results_west_2022": 0.771
   },
   "auc_holdover": {
-   "results_west": 0.7,
-   "results_canada": 0.704,
-   "results_canada_east": 0.676,
-   "results_east_us": 0.646,
-   "results_west_aug": 0.685,
-   "results_canada_2023": 0.72,
-   "results_west_2021": 0.665,
-   "results_west_2023": 0.627,
-   "results_canada_east_2023": 0.582,
-   "results_east_us_2022": 0.804,
-   "results_west_2020": 0.657,
-   "results_canada_2021": 0.7
+   "results_west": 0.707,
+   "results_canada": 0.707,
+   "results_canada_east": 0.683,
+   "results_east_us": 0.628,
+   "results_west_aug": 0.693,
+   "results_canada_2023": 0.725,
+   "results_west_2021": 0.667,
+   "results_west_2023": 0.626,
+   "results_canada_east_2023": 0.579,
+   "results_east_us_2022": 0.802,
+   "results_west_2020": 0.656,
+   "results_canada_2021": 0.704,
+   "results_west_2025": 0.746,
+   "results_west_2022": 0.795
   },
-  "brier_lazy_fire": 0.00635,
+  "brier_lazy_fire": 0.00719,
   "lift": {
    "2": {
-    "area": 39.6,
-    "sleeping": 89.7,
-    "any": 89.3
+    "area": 37.7,
+    "sleeping": 87.2,
+    "any": 87.8
    },
    "4": {
-    "area": 8.9,
+    "area": 10.0,
     "sleeping": 74.4,
-    "any": 68.7
+    "any": 71.0
    },
    "8": {
-    "area": 0.9,
-    "sleeping": 12.8,
-    "any": 24.4
+    "area": 1.4,
+    "sleeping": 51.3,
+    "any": 45.8
    }
   },
-  "live_flashes": 668703,
-  "live_zones": 15,
-  "live_window_end": "2026-12-04T05:00:00+00:00",
+  "live_flashes": 689698,
+  "live_zones": 18,
+  "live_window_end": "2026-12-04T07:00:00+00:00",
   "demo_fires": {
    "sleeping": 299,
    "quick": 731,
@@ -64,44 +68,44 @@
     "id": 1,
     "level": 2,
     "peak": [
-     30.25,
-     -95.45
+     9.35,
+     -83.55
     ],
-    "risk_max": 6.5,
-    "fire_p": 1.1,
+    "risk_max": 7.5,
+    "fire_p": 2.4,
     "trained": true,
     "why": [
-     "log_energy:hi",
-     "rhmin_after:lo"
+     "relief_m:hi",
+     "log_energy:hi"
     ]
    },
    {
-    "id": 14,
+    "id": 17,
     "level": 4,
     "peak": [
-     30.25,
-     -95.45
+     9.35,
+     -83.55
     ],
-    "risk_max": 6.5,
-    "fire_p": 1.1,
+    "risk_max": 7.5,
+    "fire_p": 2.4,
     "trained": true,
     "why": [
-     "log_energy:hi",
-     "rhmin_after:lo"
+     "relief_m:hi",
+     "log_energy:hi"
     ]
    },
    {
     "id": 2,
     "level": 2,
     "peak": [
-     9.35,
-     -83.55
+     30.25,
+     -95.45
     ],
-    "risk_max": 5.3,
-    "fire_p": 1.6,
+    "risk_max": 6.9,
+    "fire_p": 1.2,
     "trained": true,
     "why": [
-     "relief_m:hi",
+     "rhmin_after:lo",
      "log_energy:hi"
     ]
    }
@@ -128,12 +132,12 @@
    {
     "id": "zones",
     "title": "What x2, x4, x8 mean",
-    "text": "A x2 zone has twice the average risk of its own region. x2 zones cover 39.6% of the area but catch 89.7% of sleeping fires; x4 zones cover 8.9% and catch 74.4%."
+    "text": "A x2 zone has twice the average risk of its own region. x2 zones cover 37.7% of the area but catch 87.2% of sleeping fires; x4 zones cover 10.0% and catch 74.4%."
    },
    {
     "id": "check",
     "title": "How the model was tested",
-    "text": "Logistic regression. 'Leave one region out' check: train on the others, test on a region the model never saw. AUC for any fire: western USA 0.742, western Canada 0.754, eastern Canada 0.647, eastern USA 0.713; for a sleeping fire: western USA 0.7, western Canada 0.704, eastern Canada 0.676, eastern USA 0.646. 0.5 is guessing, 1 is perfect."
+    "text": "Logistic regression. 'Leave one region out' check: train on the others, test on a region the model never saw. AUC for any fire: western USA 0.744, western Canada 0.752, eastern Canada 0.646, eastern USA 0.718; for a sleeping fire: western USA 0.707, western Canada 0.707, eastern Canada 0.683, eastern USA 0.628. 0.5 is guessing, 1 is perfect."
    },
    {
     "id": "drivers",
@@ -143,12 +147,12 @@
    {
     "id": "live",
     "title": "Right now",
-    "text": "In the 24 h up to 2026-12-04 05:00 UTC: 668,703 flashes, 15 risk zones."
+    "text": "In the 24 h up to 2026-12-04 07:00 UTC: 689,698 flashes, 18 risk zones."
    },
    {
     "id": "limits",
     "title": "Honest limits",
-    "text": "Data is 8 storm periods of ~11 days (2020–2024, June–August). Tested on a period it never saw, the model's sleeping-fire AUC was 0.63–0.85, and in the riskiest 1% of squares it promised a sleeping fire 1.0–3.7 times more often than one really burned (5 periods with >= 100 sleeping fires). The model does not know fuel type yet; sleeping-fire percentages are rough — it ranks places, but do not trust exact %. Outside training regions the map shows an 'untested' layer. Asia and Australia are not covered: no free satellite lightning data there."
+    "text": "Data is 10 storm periods of ~11 days (2020–2025, June–August). Tested on a period it never saw, the model's sleeping-fire AUC was 0.63–0.86, and in the riskiest 1% of squares it promised a sleeping fire 0.5–4.3 times more often than one really burned (7 periods with >= 100 sleeping fires). The model does not know fuel type yet; sleeping-fire percentages are rough — it ranks places, but do not trust exact %. Outside training regions the map shows an 'untested' layer. Asia and Australia are not covered: no free satellite lightning data there."
    }
   ]
  },
@@ -173,12 +177,12 @@
    {
     "id": "zones",
     "title": "Що означає ×2, ×4, ×8",
-    "text": "Зона ×2 — ризик удвічі вищий за середній у своєму регіоні. Зони ×2 займають 39,6% площі, а ловлять 89,7% сплячих пожеж; зони ×4 — 8,9% площі і 74,4% сплячих."
+    "text": "Зона ×2 — ризик удвічі вищий за середній у своєму регіоні. Зони ×2 займають 37,7% площі, а ловлять 87,2% сплячих пожеж; зони ×4 — 10,0% площі і 74,4% сплячих."
    },
    {
     "id": "check",
     "title": "Як модель перевіряли",
-    "text": "Логістична регресія. Перевірка «залиш один регіон»: вчимо на інших, міряємо на регіоні, якого модель не бачила. AUC для будь-якої пожежі: захід США 0,742, захід Канади 0,754, схід Канади 0,647, схід США 0,713; для сплячої: захід США 0,7, захід Канади 0,704, схід Канади 0,676, схід США 0,646. 0,5 — вгадування, 1 — ідеал."
+    "text": "Логістична регресія. Перевірка «залиш один регіон»: вчимо на інших, міряємо на регіоні, якого модель не бачила. AUC для будь-якої пожежі: захід США 0,744, захід Канади 0,752, схід Канади 0,646, схід США 0,718; для сплячої: захід США 0,707, захід Канади 0,707, схід Канади 0,683, схід США 0,628. 0,5 — вгадування, 1 — ідеал."
    },
    {
     "id": "drivers",
@@ -188,12 +192,12 @@
    {
     "id": "live",
     "title": "Що зараз",
-    "text": "За добу до 2026-12-04 05:00 UTC: 668 703 спалахів, 15 зон ризику."
+    "text": "За добу до 2026-12-04 07:00 UTC: 689 698 спалахів, 18 зон ризику."
    },
    {
     "id": "limits",
     "title": "Чесні межі",
-    "text": "Дані — 8 грозових періодів по ~11 днів (2020–2024, червень–серпень). Коли модель перевіряли на періоді, якого вона не бачила, AUC сплячої пожежі був 0,63–0,85, а в найризиковішому 1% квадратів вона обіцяла сплячу в 1,0–3,7 раза частіше, ніж справді горіло (у 5 періодах, де сплячих пожеж ≥ 100). Тип палива модель ще не знає; відсотки для сплячої пожежі грубі — модель упорядковує місця, але точним % не варто вірити. Поза регіонами навчання — шар «не перевірено». Азія й Австралія не покриті: безкоштовних супутникових блискавок там немає."
+    "text": "Дані — 10 грозових періодів по ~11 днів (2020–2025, червень–серпень). Коли модель перевіряли на періоді, якого вона не бачила, AUC сплячої пожежі був 0,63–0,86, а в найризиковішому 1% квадратів вона обіцяла сплячу в 0,5–4,3 раза частіше, ніж справді горіло (у 7 періодах, де сплячих пожеж ≥ 100). Тип палива модель ще не знає; відсотки для сплячої пожежі грубі — модель упорядковує місця, але точним % не варто вірити. Поза регіонами навчання — шар «не перевірено». Азія й Австралія не покриті: безкоштовних супутникових блискавок там немає."
    }
   ]
  }
