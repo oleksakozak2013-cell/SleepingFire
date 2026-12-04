@@ -39,6 +39,9 @@ Checks for each page:
      once per language in LANGS (portrait and landscape). The language is chosen the way
      settings.html does it: sf_settings {lang} in localStorage before the page loads; the
      probe reads <html lang> back, so a switch that silently failed is a FAIL too.
+ 11) map.html only (SVIT-71): the visible text of the legend (#leg), the storm player (#tp,
+     after one play + stop), the dataset note (#notem) and every card in #sheet must not
+     contain raw code (RAW_MARKS: "<svg", "&lt;", "${", a broken "FE0E" escape...).
 """
 import ast
 import json
@@ -232,12 +235,19 @@ frame.addEventListener('load', () => setTimeout(() => {
       if (!k) { out.cards[n] = {error: 'no data to open this card'}; next(i + 1); return; }
       setTimeout(() => { try { out.cards[n] = measureSheet(frame.contentDocument);
                                if (n === 'zone') { out.cards[n].eb = frame.contentWindow.__eb;  // SVIT-59
-                                 out.cards[n].text = frame.contentDocument.getElementById('sheet').textContent; } }
+                                 out.cards[n].text = frame.contentDocument.getElementById('sheet').textContent; }
+                               out.cards[n].raw = frame.contentDocument.getElementById('sheet').innerText; }
                          catch (e) { out.cards[n] = {error: String(e)}; } next(i + 1); }, 1500);
     }, e => { out.cards[n] = {error: String(e)}; next(i + 1); });
   };
   setTimeout(() => {
     try { out.controls = controls(frame.contentDocument); } catch (e) { out.controls = {share: 0, bad: [String(e)]}; }
+    // SVIT-71: what a person reads must not be raw code. Play/stop the storm player once,
+    // so the button text written by JS is read too.
+    try { const d = frame.contentDocument, b = d.getElementById('tpp');
+          if (b) { b.click(); b.click(); }
+          out.raw = ['leg', 'tp', 'notem'].map(id => { const e = d.getElementById(id); return e ? '#' + id + ' ' + e.innerText : ''; }).join(' | '); }
+    catch (e) { out.raw = String(e); }
     next(0);
   }, 1500);
 }, 3000));
@@ -292,7 +302,7 @@ def probe(chrome, page_path, tmp, width=WIDTH, height=HEIGHT, lang=None):
         except subprocess.TimeoutExpired:
             why = "Chrome did not finish in 60 s"
             continue
-        found = re.search(r"RESULT(.*?)END", run.stdout, re.S)
+        found = re.search(r"RESULT(\{.*\})END", run.stdout, re.S)  # greedy: page text may say "END"
         if found:
             break
         why = (run.stderr or "")[-300:]
@@ -325,6 +335,19 @@ def elev_band_problem(card):
     return None
 
 
+RAW_MARKS = ["<svg", "&lt;", "&gt;", "${", "FE0E"]  # SVIT-71: code that leaked into visible text
+
+
+def raw_code_problem(text):
+    """SVIT-71: the first piece of raw code in visible text (an SVG tag written with
+    textContent, an escaped tag, a JS template or a broken \uFE0E escape), or None."""
+    for mark in RAW_MARKS:
+        i = (text or "").find(mark)
+        if i >= 0:
+            return f"raw code {mark!r} on screen: ...{text[max(0, i - 30):i + 30]!r}..."
+    return None
+
+
 def problems_of(page, res, width=WIDTH):
     """Human lines for everything wrong on one page (empty list = fine)."""
     if "error" in res:
@@ -337,6 +360,9 @@ def problems_of(page, res, width=WIDTH):
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
     bad += [f"{page} controls: {b}" for b in (res.get("controls") or {}).get("bad", [])]
     bad += [f"{page} first screen: {b}" for b in (res.get("home") or {}).get("bad", [])]
+    raw = raw_code_problem(res.get("raw"))
+    if raw:
+        bad.append(f"{page} controls: {raw}")
     for kind, card in (res.get("cards") or {}).items():
         where = f"{page} {kind} card"
         if "error" in card:
@@ -346,6 +372,9 @@ def problems_of(page, res, width=WIDTH):
             bad.append(f"{where}: {card['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. "
                        + "; ".join(card["tiny"]))
         bad += [f"{where}: does not fit {width} px: {w}" for w in card.get("wide", [])]
+        raw = raw_code_problem(card.get("raw"))
+        if raw:
+            bad.append(f"{where}: {raw}")
         eb_bad = elev_band_problem(card) if kind == "zone" else None
         if eb_bad:
             bad.append(f"{where}: {eb_bad}")
