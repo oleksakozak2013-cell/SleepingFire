@@ -1,0 +1,144 @@
+{
+ "target": "holdover",
+ "split_m": 1800.0,
+ "mount_lon": -110.0,
+ "n_boot": 200,
+ "rule": "mountain AUC higher (95% CI > 0) in west_2021 AND west_2023, no group worse > 0.01",
+ "variants": {
+  "base": [
+   "log_energy",
+   "rain_storm_mm",
+   "soil_before",
+   "rhmin_after",
+   "relief_m",
+   "dry_days",
+   "wind_after"
+  ],
+  "inter": [
+   "log_energy",
+   "rain_storm_mm",
+   "soil_before",
+   "rhmin_after",
+   "relief_m",
+   "dry_days",
+   "wind_after",
+   "elev_m",
+   "elev_x_rh"
+  ],
+  "split": [
+   "log_energy",
+   "rain_storm_mm",
+   "soil_before",
+   "relief_m",
+   "dry_days",
+   "wind_after",
+   "rh_high",
+   "rh_low"
+  ]
+ },
+ "results": {
+  "inter": {
+   "west": {
+    "cells": 471148,
+    "sleeping": 2126,
+    "auc_base": 0.7078,
+    "auc_with": 0.6976,
+    "diff_lo": -0.0121,
+    "diff_hi": -0.008
+   },
+   "east_us": {
+    "cells": 332909,
+    "sleeping": 31,
+    "auc_base": 0.8009,
+    "auc_with": 0.8122,
+    "diff_lo": -0.0008,
+    "diff_hi": 0.0247
+   },
+   "canada": {
+    "cells": 72079,
+    "sleeping": 632,
+    "auc_base": 0.7141,
+    "auc_with": 0.7052,
+    "diff_lo": -0.0106,
+    "diff_hi": -0.0073
+   },
+   "canada_east": {
+    "cells": 44191,
+    "sleeping": 114,
+    "auc_base": 0.6762,
+    "auc_with": 0.6823,
+    "diff_lo": -0.0007,
+    "diff_hi": 0.0128
+   },
+   "mount_west_2021": {
+    "cells": 22229,
+    "sleeping": 188,
+    "auc_base": 0.5655,
+    "auc_with": 0.5653,
+    "diff_lo": -0.004,
+    "diff_hi": 0.0042
+   },
+   "mount_west_2023": {
+    "cells": 23426,
+    "sleeping": 126,
+    "auc_base": 0.5204,
+    "auc_with": 0.5014,
+    "diff_lo": -0.0277,
+    "diff_hi": -0.0107
+   },
+   "passes": false
+  },
+  "split": {
+   "west": {
+    "cells": 471148,
+    "sleeping": 2126,
+    "auc_base": 0.7078,
+    "auc_with": 0.7025,
+    "diff_lo": -0.0063,
+    "diff_hi": -0.0043
+   },
+   "east_us": {
+    "cells": 332909,
+    "sleeping": 31,
+    "auc_base": 0.8009,
+    "auc_with": 0.8083,
+    "diff_lo": 0.0031,
+    "diff_hi": 0.012
+   },
+   "canada": {
+    "cells": 72079,
+    "sleeping": 632,
+    "auc_base": 0.7141,
+    "auc_with": 0.7068,
+    "diff_lo": -0.0084,
+    "diff_hi": -0.0062
+   },
+   "canada_east": {
+    "cells": 44191,
+    "sleeping": 114,
+    "auc_base": 0.6762,
+    "auc_with": 0.6771,
+    "diff_lo": -0.0001,
+    "diff_hi": 0.002
+   },
+   "mount_west_2021": {
+    "cells": 22229,
+    "sleeping": 188,
+    "auc_base": 0.5655,
+    "auc_with": 0.5533,
+    "diff_lo": -0.016,
+    "diff_hi": -0.0093
+   },
+   "mount_west_2023": {
+    "cells": 23426,
+    "sleeping": 126,
+    "auc_base": 0.5204,
+    "auc_with": 0.5174,
+    "diff_lo": -0.0044,
+    "diff_hi": -0.0013
+   },
+   "passes": false
+  }
+ },
+ "passed": []
+}
