@@ -1,13 +1,13 @@
 # Sleeping Fire — the model in 5 steps
 
 Every number below is copied from a file in `results/` (checked by
-`python backend/tests/test_explain_numbers.py`). The model learns from 12 storm
+`python backend/tests/test_explain_numbers.py`). The model learns from 14 storm
 seasons of 2020–2024 in the US and Canada, plus Mexico and Central America (May 2024) (list: `trained_on` in `backend/trained/model.json`).
 
 **1. Data.** Lightning flashes from the GOES satellite (GLM), lightning-caused fires
 from US (WFIGS) and Canadian (NFDB) fire records, weather from Open-Meteo and
 terrain height. The land is cut into ~10 km squares (0.1°). Each square on each
-day with lightning is one example: **873180** examples — **769905** in 12 seasons and **103275** in Mexico.
+day with lightning is one example: **1023602** examples — **920327** in 14 seasons and **103275** in Mexico.
 In Mexico there is no cause-of-fire database, so its fires are satellite hot spots
 that came after a strike; they are weaker, so each Mexican example counts half.
 

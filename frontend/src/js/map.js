@@ -231,7 +231,8 @@ document.getElementById('lyb').onclick=()=>{const p=document.getElementById('lyp
 {const lp=document.getElementById('lyp');document.getElementById('lypx').onclick=()=>lp.style.display='none';map.on('movestart',()=>lp.style.display='none')}
 document.querySelectorAll('#lyp input').forEach(i=>i.onchange=()=>{ST[i.name]=i.checked;save(ST);if(READY)setVis(i.name,i.checked)});
 (function(){const q=document.getElementById('sq'),mk=[];q.placeholder=T('s_ph');document.getElementById('me').title=T('s_me');document.getElementById('sg').title=T('s_go');
-function fly(lat,lon,z){if(READY)src('pin',FC([PT(lat,lon)]));map.flyTo({center:[lon,lat],zoom:(z||9)-1,speed:1.4})}
+// zoom 6: close enough to see the place, far enough to still see borders, zones and flashes around it
+function fly(lat,lon,z){if(READY)src('pin',FC([PT(lat,lon)]));map.flyTo({center:[lon,lat],zoom:(z||7)-1,speed:1.4})}
 function coords(t){const m=t.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const a=+m[1].replace(',','.'),b=+m[2].replace(',','.');return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
 const nm=x=>x.toLowerCase().replace(/[\s\-'’`.()]/g,'').replace(/ё/g,'е');function local(t){const k=nm(t);if(!k)return null;let best=null;for(const c of CITIES)for(const n of [c[0],c[1]]){const v=nm(n);const sc=v===k?3:v.startsWith(k)?2:v.includes(k)?1:0;if(sc&&(!best||sc>best[0]))best=[sc,c]}return best&&best[1]}
 async function go(){const t=q.value.trim();if(!t)return;const c=coords(t);if(c){fly(c[0],c[1]);return}const lc=local(t);if(lc){fly(lc[2],lc[3]);return}
@@ -239,7 +240,7 @@ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv
 if(j&&j[0])fly(+j[0].lat,+j[0].lon);else toast(T('s_nf'))}catch(e){toast(T('s_nf'))}}
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});document.getElementById('sg').onclick=go;
 document.getElementById('me').onclick=()=>{if(!navigator.geolocation){toast(T('s_err'));return}
-navigator.geolocation.getCurrentPosition(p=>fly(p.coords.latitude,p.coords.longitude,10),e=>toast(T(e&&e.code===1?'s_den':'s_err')),{timeout:10000,maximumAge:60000})};
+navigator.geolocation.getCurrentPosition(p=>fly(p.coords.latitude,p.coords.longitude,8),e=>toast(T(e&&e.code===1?'s_den':'s_err')),{timeout:10000,maximumAge:60000})};
 ['mousedown','dblclick','wheel','touchstart'].forEach(n=>document.getElementById('srch').addEventListener(n,e=>e.stopPropagation()))})();
 (function(){const g=document.getElementById('leg'),b=document.getElementById('legx');let m=innerWidth<=640;try{const v=localStorage.getItem('sf_leg_min');if(v!==null)m=v==='1'}catch(e){}
  const set=v=>{m=v;g.classList.toggle('min',m);b.textContent=m?'▴':'▾';try{localStorage.setItem('sf_leg_min',m?'1':'0')}catch(e){}};

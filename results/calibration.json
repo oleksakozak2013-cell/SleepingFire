@@ -1,7 +1,7 @@
 {
  "fire": {
-  "brier_lazy": 0.00635,
-  "cells": 769905,
+  "brier_lazy": 0.00719,
+  "cells": 920327,
   "calib_a_b": [
    1.0,
    0.0
@@ -12,75 +12,87 @@
    "results_canada_east": true,
    "results_east_us": true,
    "results_west_aug": false,
-   "results_canada_2023": true,
-   "results_west_2021": false,
+   "results_canada_2023": false,
+   "results_west_2021": true,
    "results_west_2023": true,
    "results_canada_east_2023": false,
    "results_east_us_2022": true,
-   "results_west_2020": true,
-   "results_canada_2021": false
+   "results_west_2020": false,
+   "results_canada_2021": true,
+   "results_west_2025": true,
+   "results_west_2022": true
   },
   "platt_off": true,
   "group_brier_by_region": {
    "results_west": {
     "group": "west",
-    "raw": 0.0106088,
-    "group_platt": 0.0106303
+    "raw": 0.0105981,
+    "group_platt": 0.0106098
    },
    "results_canada": {
     "group": "west",
-    "raw": 0.0131781,
-    "group_platt": 0.0131994
+    "raw": 0.0131641,
+    "group_platt": 0.0131691
    },
    "results_canada_east": {
     "group": "east",
-    "raw": 0.000923,
+    "raw": 0.0009237,
     "group_platt": 0.0009192
    },
    "results_east_us": {
     "group": "east",
-    "raw": 5.64e-05,
-    "group_platt": 5.31e-05
+    "raw": 5.74e-05,
+    "group_platt": 5.32e-05
    },
    "results_west_aug": {
     "group": "west",
-    "raw": 0.0084009,
-    "group_platt": 0.0084025
+    "raw": 0.0083866,
+    "group_platt": 0.0083871
    },
    "results_canada_2023": {
     "group": "west",
-    "raw": 0.0113423,
-    "group_platt": 0.0113308
+    "raw": 0.0113381,
+    "group_platt": 0.0113282
    },
    "results_west_2021": {
     "group": "west",
-    "raw": 0.0117951,
-    "group_platt": 0.0117787
+    "raw": 0.0117986,
+    "group_platt": 0.0117914
    },
    "results_west_2023": {
     "group": "west",
-    "raw": 0.0110465,
-    "group_platt": 0.0110243
+    "raw": 0.011054,
+    "group_platt": 0.01105
    },
    "results_canada_east_2023": {
     "group": "east",
-    "raw": 0.007245,
-    "group_platt": 0.0072767
+    "raw": 0.0072436,
+    "group_platt": 0.0072757
    },
    "results_east_us_2022": {
     "group": "east",
-    "raw": 0.0004311,
+    "raw": 0.0004321,
     "group_platt": 0.0004267
    },
    "results_west_2020": {
     "group": "west",
-    "raw": 0.0167901,
-    "group_platt": 0.0167953
+    "raw": 0.016782,
+    "group_platt": 0.0167763
    },
    "results_canada_2021": {
     "group": "west",
-    "raw": 0.0160873,
-    "group_platt": 0.0160539
+    "raw": 0.016107,
+    "group_platt": 0.0160901
+   },
+   "results_west_2025": {
+    "group": "west",
+    "raw": 0.0125691,
+    "group_platt": 0.0125663
+   },
+   "results_west_2022": {
+    "group": "west",
+    "raw": 0.0101006,
+    "group_platt": 0.0101106
    }
   },
   "raw": {
@@ -88,84 +100,99 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00626,
-   "skill": 0.0137,
-   "auc": 0.8216,
+   "brier": 0.00709,
+   "skill": 0.0143,
+   "auc": 0.8159,
    "auc_by_region": {
-    "results_west": 0.7422,
-    "results_canada": 0.7536,
-    "results_canada_east": 0.6472,
-    "results_east_us": 0.713,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7254,
-    "results_west_2021": 0.6821,
-    "results_west_2023": 0.6739,
-    "results_canada_east_2023": 0.6081,
-    "results_east_us_2022": 0.773,
-    "results_west_2020": 0.7098,
-    "results_canada_2021": 0.7049
+    "results_west": 0.7439,
+    "results_canada": 0.7524,
+    "results_canada_east": 0.6456,
+    "results_east_us": 0.7177,
+    "results_west_aug": 0.694,
+    "results_canada_2023": 0.7292,
+    "results_west_2021": 0.6807,
+    "results_west_2023": 0.673,
+    "results_canada_east_2023": 0.6105,
+    "results_east_us_2022": 0.7698,
+    "results_west_2020": 0.715,
+    "results_canada_2021": 0.7057,
+    "results_west_2025": 0.759,
+    "results_west_2022": 0.7709
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.76
+     0.727,
+     0.762
     ],
     "results_canada": [
-     0.724,
+     0.722,
      0.781
     ],
     "results_canada_east": [
-     0.548,
-     0.743
+     0.546,
+     0.736
     ],
     "results_east_us": [
-     0.572,
-     0.828
+     0.578,
+     0.835
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.705,
-     0.745
+     0.709,
+     0.748
     ],
     "results_west_2021": [
-     0.662,
-     0.7
+     0.66,
+     0.699
     ],
     "results_west_2023": [
-     0.656,
-     0.691
+     0.655,
+     0.69
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.65
+     0.568,
+     0.653
     ],
     "results_east_us_2022": [
-     0.732,
-     0.818
+     0.727,
+     0.815
     ],
     "results_west_2020": [
-     0.692,
-     0.727
+     0.697,
+     0.732
     ],
     "results_canada_2021": [
-     0.68,
-     0.728
+     0.681,
+     0.729
+    ],
+    "results_west_2025": [
+     0.747,
+     0.771
+    ],
+    "results_west_2022": [
+     0.753,
+     0.788
     ]
    },
-   "auc_region_mean": 0.7002,
+   "auc_region_mean": 0.712,
    "bins": [
     [
-     0.0065,
-     0.0063,
-     769501
+     0.0072,
+     0.0072,
+     919553
     ],
     [
-     0.1184,
-     0.0695,
-     403
+     0.1201,
+     0.0794,
+     768
+    ],
+    [
+     0.2264,
+     0.1667,
+     6
     ]
    ]
   },
@@ -174,387 +201,538 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00627,
-   "skill": 0.0134,
-   "auc": 0.8188,
+   "brier": 0.00709,
+   "skill": 0.0139,
+   "auc": 0.8134,
    "auc_by_region": {
-    "results_west": 0.7422,
-    "results_canada": 0.7536,
-    "results_canada_east": 0.6472,
-    "results_east_us": 0.713,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7254,
-    "results_west_2021": 0.6821,
-    "results_west_2023": 0.6739,
-    "results_canada_east_2023": 0.6081,
-    "results_east_us_2022": 0.773,
-    "results_west_2020": 0.7098,
-    "results_canada_2021": 0.7049
+    "results_west": 0.7439,
+    "results_canada": 0.7524,
+    "results_canada_east": 0.6456,
+    "results_east_us": 0.7177,
+    "results_west_aug": 0.694,
+    "results_canada_2023": 0.7292,
+    "results_west_2021": 0.6807,
+    "results_west_2023": 0.673,
+    "results_canada_east_2023": 0.6105,
+    "results_east_us_2022": 0.7698,
+    "results_west_2020": 0.715,
+    "results_canada_2021": 0.7057,
+    "results_west_2025": 0.759,
+    "results_west_2022": 0.7709
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.76
+     0.727,
+     0.762
     ],
     "results_canada": [
-     0.724,
+     0.722,
      0.781
     ],
     "results_canada_east": [
-     0.548,
-     0.743
+     0.546,
+     0.736
     ],
     "results_east_us": [
-     0.572,
-     0.828
+     0.578,
+     0.835
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.705,
-     0.745
+     0.709,
+     0.748
     ],
     "results_west_2021": [
-     0.662,
-     0.7
+     0.66,
+     0.699
     ],
     "results_west_2023": [
-     0.656,
-     0.691
+     0.655,
+     0.69
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.65
+     0.568,
+     0.653
     ],
     "results_east_us_2022": [
-     0.732,
-     0.818
+     0.727,
+     0.815
     ],
     "results_west_2020": [
-     0.692,
-     0.727
+     0.697,
+     0.732
     ],
     "results_canada_2021": [
-     0.68,
-     0.728
+     0.681,
+     0.729
+    ],
+    "results_west_2025": [
+     0.747,
+     0.771
+    ],
+    "results_west_2022": [
+     0.753,
+     0.788
     ]
    },
-   "auc_region_mean": 0.7002,
+   "auc_region_mean": 0.712,
    "bins": [
     [
-     0.0063,
-     0.0064,
-     769603
+     0.0071,
+     0.0072,
+     919633
     ],
     [
-     0.1198,
-     0.057,
-     298
+     0.1207,
+     0.0587,
+     682
+    ],
+    [
+     0.2215,
+     0.0833,
+     12
     ]
    ]
   },
   "bin_10_20": {
-   "cells": 298,
-   "burned": 17,
+   "cells": 682,
+   "burned": 40,
    "by_region": {
     "results_west_2023": [
-     130,
-     5
-    ],
-    "results_west_2020": [
-     44,
-     4
+     163,
+     6
     ],
     "results_canada_2021": [
-     40,
-     1
+     159,
+     8
     ],
-    "results_canada": [
-     36,
+    "results_west_2020": [
+     104,
      5
     ],
     "results_west_2021": [
-     26,
+     68,
      0
     ],
+    "results_canada": [
+     64,
+     11
+    ],
+    "results_west_2022": [
+     41,
+     3
+    ],
     "results_west": [
-     16,
+     39,
+     5
+    ],
+    "results_west_2025": [
+     20,
      2
     ],
     "results_west_aug": [
-     4,
+     19,
      0
     ],
     "results_canada_2023": [
-     2,
+     5,
      0
     ]
    },
-   "days": 43,
+   "days": 68,
    "top_days": {
-    "2023-07-20": 54,
-    "2021-07-02": 32,
-    "2024-07-18": 21,
-    "2023-07-28": 17,
-    "2021-07-09": 13
+    "2021-07-02": 99,
+    "2023-07-20": 68,
+    "2021-07-09": 40,
+    "2024-07-18": 36,
+    "2021-07-08": 25
    },
-   "mean_flashes": 30.4,
+   "mean_flashes": 29.0,
    "mean_flashes_all": 17.1,
-   "mean_dry_days": 17.3,
-   "mean_dry_days_all": 5.4,
-   "forecast": 0.1198,
-   "burned_share": 0.057,
+   "mean_dry_days": 16.6,
+   "mean_dry_days_all": 5.3,
+   "forecast": 0.1207,
+   "burned_share": 0.0587,
    "months": {
-    "2023-07": 132,
-    "2021-07": 66,
-    "2024-07": 52,
-    "2020-08": 44,
-    "2024-08": 4
+    "2021-07": 227,
+    "2023-07": 168,
+    "2020-08": 104,
+    "2024-07": 103,
+    "2022-08": 41,
+    "2024-08": 19,
+    "2025-07": 15,
+    "2025-08": 5
    },
    "per_day": {
-    "2020-08-16": [
-     4,
+    "2020-08-15": [
+     1,
      0,
-     0.1107
+     0.1019
+    ],
+    "2020-08-16": [
+     8,
+     0,
+     0.1185
     ],
     "2020-08-17": [
-     8,
+     20,
      2,
-     0.1183
+     0.1133
     ],
     "2020-08-18": [
-     11,
+     16,
      0,
-     0.1103
+     0.1161
     ],
     "2020-08-19": [
-     4,
-     2,
-     0.1075
-    ],
-    "2020-08-20": [
+     11,
      3,
-     0,
-     0.1143
-    ],
-    "2020-08-21": [
-     3,
-     0,
-     0.1118
-    ],
-    "2020-08-22": [
-     2,
-     0,
-     0.1073
-    ],
-    "2020-08-24": [
-     2,
-     0,
-     0.1061
-    ],
-    "2020-08-25": [
-     7,
-     0,
-     0.1197
-    ],
-    "2021-07-02": [
-     32,
-     1,
-     0.114
-    ],
-    "2021-07-04": [
-     1,
-     0,
-     0.1002
-    ],
-    "2021-07-07": [
-     3,
-     0,
      0.1147
     ],
-    "2021-07-08": [
+    "2020-08-20": [
+     12,
+     0,
+     0.1123
+    ],
+    "2020-08-21": [
      4,
      0,
-     0.1107
+     0.1232
     ],
-    "2021-07-09": [
-     13,
+    "2020-08-22": [
+     3,
      0,
-     0.1148
+     0.1137
     ],
-    "2021-07-12": [
+    "2020-08-23": [
+     4,
+     0,
+     0.1108
+    ],
+    "2020-08-24": [
+     3,
+     0,
+     0.1227
+    ],
+    "2020-08-25": [
+     22,
+     0,
+     0.118
+    ],
+    "2021-07-01": [
+     5,
+     0,
+     0.1097
+    ],
+    "2021-07-02": [
+     99,
+     7,
+     0.1255
+    ],
+    "2021-07-03": [
      1,
      0,
-     0.1262
+     0.1095
+    ],
+    "2021-07-04": [
+     8,
+     0,
+     0.1149
+    ],
+    "2021-07-05": [
+     4,
+     0,
+     0.1158
+    ],
+    "2021-07-06": [
+     4,
+     0,
+     0.1076
+    ],
+    "2021-07-07": [
+     11,
+     0,
+     0.1209
+    ],
+    "2021-07-08": [
+     25,
+     0,
+     0.1184
+    ],
+    "2021-07-09": [
+     40,
+     1,
+     0.1241
+    ],
+    "2021-07-12": [
+     2,
+     0,
+     0.1404
     ],
     "2021-07-13": [
-     6,
+     10,
      0,
-     0.1363
+     0.1364
+    ],
+    "2021-07-14": [
+     1,
+     0,
+     0.1092
     ],
     "2021-07-15": [
      2,
      0,
-     0.1046
+     0.1394
     ],
     "2021-07-16": [
-     3,
+     9,
      0,
-     0.1068
+     0.125
     ],
     "2021-07-17": [
+     6,
+     0,
+     0.1181
+    ],
+    "2022-08-09": [
+     2,
+     0,
+     0.1078
+    ],
+    "2022-08-11": [
+     8,
+     1,
+     0.1214
+    ],
+    "2022-08-12": [
+     21,
+     2,
+     0.1199
+    ],
+    "2022-08-13": [
+     7,
+     0,
+     0.1185
+    ],
+    "2022-08-15": [
+     2,
+     0,
+     0.115
+    ],
+    "2022-08-17": [
      1,
      0,
-     0.1016
+     0.1035
     ],
     "2023-07-08": [
-     1,
+     2,
      0,
-     0.1101
+     0.1121
     ],
     "2023-07-09": [
-     1,
+     3,
      0,
-     0.1003
+     0.1153
     ],
     "2023-07-19": [
-     12,
+     21,
      0,
-     0.1228
+     0.1172
     ],
     "2023-07-20": [
-     54,
-     3,
-     0.1281
+     68,
+     4,
+     0.1263
     ],
     "2023-07-21": [
      9,
      0,
-     0.1297
+     0.132
     ],
     "2023-07-22": [
-     12,
+     15,
      1,
-     0.1312
+     0.1314
     ],
     "2023-07-23": [
      1,
      0,
-     0.1311
+     0.1304
     ],
     "2023-07-25": [
      6,
      0,
-     0.1177
+     0.1229
     ],
     "2023-07-26": [
-     4,
+     3,
      0,
-     0.1132
+     0.1149
     ],
     "2023-07-27": [
-     11,
+     16,
      1,
-     0.1187
+     0.1161
     ],
     "2023-07-28": [
-     17,
+     19,
      0,
-     0.1289
+     0.1298
     ],
     "2023-07-29": [
-     4,
+     5,
      0,
-     0.121
+     0.1159
     ],
     "2024-07-15": [
-     2,
-     0,
-     0.1047
+     5,
+     1,
+     0.1112
     ],
     "2024-07-16": [
-     4,
-     0,
-     0.1205
-    ],
-    "2024-07-17": [
-     1,
-     0,
-     0.1054
-    ],
-    "2024-07-18": [
-     21,
      5,
-     0.1194
-    ],
-    "2024-07-19": [
-     10,
      0,
      0.1171
     ],
-    "2024-07-21": [
+    "2024-07-17": [
+     2,
+     0,
+     0.1127
+    ],
+    "2024-07-18": [
+     36,
+     8,
+     0.1228
+    ],
+    "2024-07-19": [
+     16,
+     2,
+     0.1259
+    ],
+    "2024-07-20": [
      1,
      0,
-     0.1094
+     0.1221
+    ],
+    "2024-07-21": [
+     2,
+     0,
+     0.1113
     ],
     "2024-07-22": [
-     4,
+     8,
      0,
-     0.107
+     0.1114
     ],
     "2024-07-23": [
-     4,
-     1,
-     0.126
+     12,
+     3,
+     0.1155
     ],
     "2024-07-24": [
-     3,
-     0,
-     0.1066
+     5,
+     1,
+     0.1149
     ],
     "2024-07-25": [
-     2,
+     11,
      1,
-     0.1057
+     0.1112
     ],
     "2024-08-17": [
+     6,
+     0,
+     0.1111
+    ],
+    "2024-08-18": [
+     6,
+     0,
+     0.105
+    ],
+    "2024-08-20": [
      1,
      0,
-     0.1235
+     0.1171
     ],
     "2024-08-25": [
+     6,
+     0,
+     0.1185
+    ],
+    "2025-07-25": [
+     1,
+     0,
+     0.105
+    ],
+    "2025-07-26": [
+     1,
+     0,
+     0.1077
+    ],
+    "2025-07-27": [
+     1,
+     0,
+     0.1229
+    ],
+    "2025-07-29": [
+     2,
+     1,
+     0.1083
+    ],
+    "2025-07-30": [
+     7,
+     0,
+     0.111
+    ],
+    "2025-07-31": [
      3,
      0,
-     0.1076
+     0.1018
+    ],
+    "2025-08-01": [
+     3,
+     1,
+     0.1085
+    ],
+    "2025-08-02": [
+     1,
+     0,
+     0.1098
+    ],
+    "2025-08-03": [
+     1,
+     0,
+     0.1306
     ]
    },
    "drop_one_top_day": {
-    "2023-07-20": {
-     "cells": 244,
-     "forecast": 0.1179,
-     "burned_share": 0.0574
-    },
     "2021-07-02": {
-     "cells": 266,
-     "forecast": 0.1205,
-     "burned_share": 0.0602
+     "cells": 583,
+     "forecast": 0.1199,
+     "burned_share": 0.0566
     },
-    "2024-07-18": {
-     "cells": 277,
-     "forecast": 0.1198,
-     "burned_share": 0.0433
-    },
-    "2023-07-28": {
-     "cells": 281,
-     "forecast": 0.1192,
-     "burned_share": 0.0605
+    "2023-07-20": {
+     "cells": 614,
+     "forecast": 0.1201,
+     "burned_share": 0.0586
     },
     "2021-07-09": {
-     "cells": 285,
-     "forecast": 0.12,
-     "burned_share": 0.0596
+     "cells": 642,
+     "forecast": 0.1205,
+     "burned_share": 0.0607
+    },
+    "2024-07-18": {
+     "cells": 646,
+     "forecast": 0.1206,
+     "burned_share": 0.0495
+    },
+    "2021-07-08": {
+     "cells": 657,
+     "forecast": 0.1208,
+     "burned_share": 0.0609
     }
    }
   },
@@ -563,84 +741,94 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00626,
-   "skill": 0.0136,
-   "auc": 0.8244,
+   "brier": 0.00709,
+   "skill": 0.0137,
+   "auc": 0.8198,
    "auc_by_region": {
-    "results_west": 0.7422,
-    "results_canada": 0.7536,
-    "results_canada_east": 0.6472,
-    "results_east_us": 0.713,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7254,
-    "results_west_2021": 0.6821,
-    "results_west_2023": 0.6739,
-    "results_canada_east_2023": 0.6081,
-    "results_east_us_2022": 0.773,
-    "results_west_2020": 0.7098,
-    "results_canada_2021": 0.7049
+    "results_west": 0.7439,
+    "results_canada": 0.7524,
+    "results_canada_east": 0.6456,
+    "results_east_us": 0.7177,
+    "results_west_aug": 0.694,
+    "results_canada_2023": 0.7292,
+    "results_west_2021": 0.6807,
+    "results_west_2023": 0.673,
+    "results_canada_east_2023": 0.6105,
+    "results_east_us_2022": 0.7698,
+    "results_west_2020": 0.715,
+    "results_canada_2021": 0.7057,
+    "results_west_2025": 0.759,
+    "results_west_2022": 0.7709
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.76
+     0.727,
+     0.762
     ],
     "results_canada": [
-     0.724,
+     0.722,
      0.781
     ],
     "results_canada_east": [
-     0.548,
-     0.743
+     0.546,
+     0.736
     ],
     "results_east_us": [
-     0.572,
-     0.828
+     0.578,
+     0.835
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.705,
-     0.745
+     0.709,
+     0.748
     ],
     "results_west_2021": [
-     0.662,
-     0.7
+     0.66,
+     0.699
     ],
     "results_west_2023": [
-     0.656,
-     0.691
+     0.655,
+     0.69
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.65
+     0.568,
+     0.653
     ],
     "results_east_us_2022": [
-     0.732,
-     0.818
+     0.727,
+     0.815
     ],
     "results_west_2020": [
-     0.692,
-     0.727
+     0.697,
+     0.732
     ],
     "results_canada_2021": [
-     0.68,
-     0.728
+     0.681,
+     0.729
+    ],
+    "results_west_2025": [
+     0.747,
+     0.771
+    ],
+    "results_west_2022": [
+     0.753,
+     0.788
     ]
    },
-   "auc_region_mean": 0.7002,
+   "auc_region_mean": 0.712,
    "bins": [
     [
-     0.0067,
-     0.0064,
-     769716
+     0.0074,
+     0.0072,
+     919586
     ],
     [
-     0.1126,
-     0.0688,
-     189
+     0.1193,
+     0.0757,
+     740
     ]
    ]
   },
@@ -649,79 +837,89 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00627,
-   "skill": 0.0133,
-   "auc": 0.8155,
+   "brier": 0.00709,
+   "skill": 0.0143,
+   "auc": 0.8109,
    "auc_by_region": {
-    "results_west": 0.7414,
-    "results_canada": 0.7532,
-    "results_canada_east": 0.6478,
-    "results_east_us": 0.7027,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7239,
-    "results_west_2021": 0.6812,
-    "results_west_2023": 0.6727,
-    "results_canada_east_2023": 0.6073,
-    "results_east_us_2022": 0.7685,
-    "results_west_2020": 0.7091,
-    "results_canada_2021": 0.7044
+    "results_west": 0.7425,
+    "results_canada": 0.7523,
+    "results_canada_east": 0.646,
+    "results_east_us": 0.7162,
+    "results_west_aug": 0.6936,
+    "results_canada_2023": 0.7286,
+    "results_west_2021": 0.6799,
+    "results_west_2023": 0.6724,
+    "results_canada_east_2023": 0.6095,
+    "results_east_us_2022": 0.7611,
+    "results_west_2020": 0.7149,
+    "results_canada_2021": 0.7053,
+    "results_west_2025": 0.7582,
+    "results_west_2022": 0.7701
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.759
+     0.726,
+     0.76
     ],
     "results_canada": [
-     0.724,
-     0.781
+     0.722,
+     0.78
     ],
     "results_canada_east": [
-     0.555,
-     0.739
+     0.545,
+     0.736
     ],
     "results_east_us": [
-     0.551,
-     0.821
+     0.567,
+     0.839
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.703,
-     0.743
+     0.708,
+     0.747
     ],
     "results_west_2021": [
-     0.661,
-     0.699
+     0.659,
+     0.698
     ],
     "results_west_2023": [
-     0.656,
-     0.69
+     0.654,
+     0.689
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.649
+     0.566,
+     0.652
     ],
     "results_east_us_2022": [
-     0.722,
-     0.815
+     0.711,
+     0.81
     ],
     "results_west_2020": [
-     0.691,
-     0.726
+     0.698,
+     0.732
     ],
     "results_canada_2021": [
      0.68,
      0.728
+    ],
+    "results_west_2025": [
+     0.746,
+     0.771
+    ],
+    "results_west_2022": [
+     0.752,
+     0.787
     ]
    },
-   "auc_region_mean": 0.6984,
+   "auc_region_mean": 0.7108,
    "bins": [
     [
-     0.0065,
-     0.0064,
-     769898
+     0.0073,
+     0.0072,
+     920325
     ]
    ]
   },
@@ -730,79 +928,89 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00626,
-   "skill": 0.0137,
-   "auc": 0.8187,
+   "brier": 0.00709,
+   "skill": 0.0144,
+   "auc": 0.8134,
    "auc_by_region": {
-    "results_west": 0.7422,
-    "results_canada": 0.7534,
-    "results_canada_east": 0.6472,
-    "results_east_us": 0.713,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7254,
-    "results_west_2021": 0.6821,
-    "results_west_2023": 0.6739,
-    "results_canada_east_2023": 0.6081,
-    "results_east_us_2022": 0.773,
-    "results_west_2020": 0.7096,
-    "results_canada_2021": 0.7049
+    "results_west": 0.7439,
+    "results_canada": 0.7522,
+    "results_canada_east": 0.6456,
+    "results_east_us": 0.7177,
+    "results_west_aug": 0.694,
+    "results_canada_2023": 0.7292,
+    "results_west_2021": 0.6807,
+    "results_west_2023": 0.673,
+    "results_canada_east_2023": 0.6105,
+    "results_east_us_2022": 0.7698,
+    "results_west_2020": 0.715,
+    "results_canada_2021": 0.7058,
+    "results_west_2025": 0.759,
+    "results_west_2022": 0.7709
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.76
+     0.727,
+     0.762
     ],
     "results_canada": [
-     0.724,
+     0.722,
      0.781
     ],
     "results_canada_east": [
-     0.548,
-     0.743
+     0.546,
+     0.736
     ],
     "results_east_us": [
-     0.572,
-     0.828
+     0.578,
+     0.835
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.705,
-     0.745
+     0.709,
+     0.748
     ],
     "results_west_2021": [
-     0.662,
-     0.7
+     0.66,
+     0.699
     ],
     "results_west_2023": [
-     0.656,
-     0.691
+     0.655,
+     0.69
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.65
+     0.568,
+     0.653
     ],
     "results_east_us_2022": [
-     0.732,
-     0.818
+     0.727,
+     0.815
     ],
     "results_west_2020": [
-     0.692,
-     0.727
+     0.697,
+     0.732
     ],
     "results_canada_2021": [
-     0.68,
-     0.728
+     0.681,
+     0.729
+    ],
+    "results_west_2025": [
+     0.747,
+     0.771
+    ],
+    "results_west_2022": [
+     0.753,
+     0.788
     ]
    },
-   "auc_region_mean": 0.7001,
+   "auc_region_mean": 0.7119,
    "bins": [
     [
-     0.0063,
-     0.0064,
-     769905
+     0.0071,
+     0.0072,
+     920327
     ]
    ]
   },
@@ -811,84 +1019,94 @@
     "results_canada_east",
     "results_east_us"
    ],
-   "brier": 0.00626,
-   "skill": 0.0137,
-   "auc": 0.8176,
+   "brier": 0.00709,
+   "skill": 0.0143,
+   "auc": 0.8132,
    "auc_by_region": {
-    "results_west": 0.7422,
-    "results_canada": 0.7536,
-    "results_canada_east": 0.6472,
-    "results_east_us": 0.713,
-    "results_west_aug": 0.6689,
-    "results_canada_2023": 0.7254,
-    "results_west_2021": 0.6821,
-    "results_west_2023": 0.6739,
-    "results_canada_east_2023": 0.6081,
-    "results_east_us_2022": 0.773,
-    "results_west_2020": 0.7098,
-    "results_canada_2021": 0.7049
+    "results_west": 0.7439,
+    "results_canada": 0.7524,
+    "results_canada_east": 0.6456,
+    "results_east_us": 0.7177,
+    "results_west_aug": 0.694,
+    "results_canada_2023": 0.7292,
+    "results_west_2021": 0.6807,
+    "results_west_2023": 0.673,
+    "results_canada_east_2023": 0.6105,
+    "results_east_us_2022": 0.7698,
+    "results_west_2020": 0.715,
+    "results_canada_2021": 0.7057,
+    "results_west_2025": 0.759,
+    "results_west_2022": 0.7709
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.725,
-     0.76
+     0.727,
+     0.762
     ],
     "results_canada": [
-     0.724,
+     0.722,
      0.781
     ],
     "results_canada_east": [
-     0.548,
-     0.743
+     0.546,
+     0.736
     ],
     "results_east_us": [
-     0.572,
-     0.828
+     0.578,
+     0.835
     ],
     "results_west_aug": [
-     0.647,
-     0.69
+     0.673,
+     0.715
     ],
     "results_canada_2023": [
-     0.705,
-     0.745
+     0.709,
+     0.748
     ],
     "results_west_2021": [
-     0.662,
-     0.7
+     0.66,
+     0.699
     ],
     "results_west_2023": [
-     0.656,
-     0.691
+     0.655,
+     0.69
     ],
     "results_canada_east_2023": [
-     0.565,
-     0.65
+     0.568,
+     0.653
     ],
     "results_east_us_2022": [
-     0.732,
-     0.818
+     0.727,
+     0.815
     ],
     "results_west_2020": [
-     0.692,
-     0.727
+     0.697,
+     0.732
     ],
     "results_canada_2021": [
-     0.68,
-     0.728
+     0.681,
+     0.729
+    ],
+    "results_west_2025": [
+     0.747,
+     0.771
+    ],
+    "results_west_2022": [
+     0.753,
+     0.788
     ]
    },
-   "auc_region_mean": 0.7002,
+   "auc_region_mean": 0.712,
    "bins": [
     [
-     0.0065,
-     0.0064,
-     769642
+     0.0073,
+     0.0072,
+     919664
     ],
     [
-     0.1158,
-     0.0649,
-     262
+     0.1177,
+     0.0772,
+     661
     ]
    ]
   },
@@ -896,51 +1114,51 @@
    "east": {
     "group": {
      "ratio_by_third": {
-      "lower": 0.82,
-      "middle": 0.92,
+      "lower": 0.78,
+      "middle": 0.94,
       "upper": 1.69
      },
      "auc_by_region": {
-      "results_canada_east": 0.6472,
-      "results_east_us": 0.713,
-      "results_canada_east_2023": 0.6081,
-      "results_east_us_2022": 0.773
+      "results_canada_east": 0.6456,
+      "results_east_us": 0.7177,
+      "results_canada_east_2023": 0.6105,
+      "results_east_us_2022": 0.7698
      }
     },
     "group_elev": {
      "ratio_by_third": {
-      "lower": 0.87,
-      "middle": 1.07,
-      "upper": 1.45
+      "lower": 0.83,
+      "middle": 1.09,
+      "upper": 1.44
      },
      "auc_by_region": {
-      "results_canada_east": 0.6503,
-      "results_east_us": 0.7103,
-      "results_canada_east_2023": 0.6036,
-      "results_east_us_2022": 0.7731
+      "results_canada_east": 0.6484,
+      "results_east_us": 0.7153,
+      "results_canada_east_2023": 0.6061,
+      "results_east_us_2022": 0.7699
      }
     },
     "auc_change": {
-     "results_canada_east": 0.0031,
-     "results_east_us": -0.0027,
-     "results_canada_east_2023": -0.0045,
+     "results_canada_east": 0.0028,
+     "results_east_us": -0.0024,
+     "results_canada_east_2023": -0.0044,
      "results_east_us_2022": 0.0001
     },
     "auc_change_ci95": {
      "results_canada_east": [
-      -0.0009,
-      0.008
+      -0.0013,
+      0.0075
      ],
      "results_east_us": [
-      -0.0411,
-      0.0429
+      -0.04,
+      0.0415
      ],
      "results_canada_east_2023": [
-      -0.0059,
-      -0.0031
+      -0.0058,
+      -0.0032
      ],
      "results_east_us_2022": [
-      -0.0003,
+      -0.0004,
       0.0005
      ]
     },
@@ -951,80 +1169,94 @@
    "west": {
     "group": {
      "ratio_by_third": {
-      "lower": 1.0,
-      "middle": 0.93,
-      "upper": 1.14
+      "lower": 0.93,
+      "middle": 0.87,
+      "upper": 1.2
      },
      "auc_by_region": {
-      "results_west": 0.7422,
-      "results_canada": 0.7536,
-      "results_west_aug": 0.6689,
-      "results_canada_2023": 0.7254,
-      "results_west_2021": 0.6821,
-      "results_west_2023": 0.6739,
-      "results_west_2020": 0.7098,
-      "results_canada_2021": 0.7049
+      "results_west": 0.7439,
+      "results_canada": 0.7524,
+      "results_west_aug": 0.694,
+      "results_canada_2023": 0.7292,
+      "results_west_2021": 0.6807,
+      "results_west_2023": 0.673,
+      "results_west_2020": 0.715,
+      "results_canada_2021": 0.7057,
+      "results_west_2025": 0.759,
+      "results_west_2022": 0.7709
      }
     },
     "group_elev": {
      "ratio_by_third": {
-      "lower": 0.99,
-      "middle": 1.05,
-      "upper": 1.04
+      "lower": 1.0,
+      "middle": 1.03,
+      "upper": 1.01
      },
      "auc_by_region": {
-      "results_west": 0.7396,
-      "results_canada": 0.7579,
-      "results_west_aug": 0.6642,
-      "results_canada_2023": 0.7378,
-      "results_west_2021": 0.6636,
-      "results_west_2023": 0.6601,
-      "results_west_2020": 0.7062,
-      "results_canada_2021": 0.7113
+      "results_west": 0.7457,
+      "results_canada": 0.7581,
+      "results_west_aug": 0.6918,
+      "results_canada_2023": 0.7448,
+      "results_west_2021": 0.6615,
+      "results_west_2023": 0.6584,
+      "results_west_2020": 0.7098,
+      "results_canada_2021": 0.7183,
+      "results_west_2025": 0.7686,
+      "results_west_2022": 0.768
      }
     },
     "auc_change": {
-     "results_west": -0.0026,
-     "results_canada": 0.0043,
-     "results_west_aug": -0.0047,
-     "results_canada_2023": 0.0124,
-     "results_west_2021": -0.0185,
-     "results_west_2023": -0.0138,
-     "results_west_2020": -0.0036,
-     "results_canada_2021": 0.0064
+     "results_west": 0.0018,
+     "results_canada": 0.0057,
+     "results_west_aug": -0.0022,
+     "results_canada_2023": 0.0156,
+     "results_west_2021": -0.0192,
+     "results_west_2023": -0.0146,
+     "results_west_2020": -0.0052,
+     "results_canada_2021": 0.0126,
+     "results_west_2025": 0.0096,
+     "results_west_2022": -0.0029
     },
     "auc_change_ci95": {
      "results_west": [
-      -0.0056,
-      -0.0001
+      -0.0015,
+      0.0056
      ],
      "results_canada": [
-      0.0002,
-      0.0077
+      0.0011,
+      0.01
      ],
      "results_west_aug": [
-      -0.0079,
-      -0.0017
+      -0.0068,
+      0.002
      ],
      "results_canada_2023": [
-      0.0095,
-      0.0147
+      0.0117,
+      0.0187
      ],
      "results_west_2021": [
-      -0.023,
+      -0.024,
       -0.0144
      ],
      "results_west_2023": [
-      -0.0183,
-      -0.0102
+      -0.0196,
+      -0.0109
      ],
      "results_west_2020": [
-      -0.0075,
-      -0.0003
+      -0.01,
+      -0.0012
      ],
      "results_canada_2021": [
-      0.0043,
-      0.0082
+      0.0094,
+      0.0155
+     ],
+     "results_west_2025": [
+      0.0066,
+      0.0119
+     ],
+     "results_west_2022": [
+      -0.0058,
+      0.0
      ]
     },
     "real_auc_loss": [
@@ -1040,8 +1272,8 @@
   }
  },
  "holdover": {
-  "brier_lazy": 0.00285,
-  "cells": 769905,
+  "brier_lazy": 0.00315,
+  "cells": 920327,
   "calib_a_b": [
    1.0,
    0.0
@@ -1058,93 +1290,109 @@
    "results_canada_east_2023": true,
    "results_east_us_2022": true,
    "results_west_2020": false,
-   "results_canada_2021": true
+   "results_canada_2021": true,
+   "results_west_2025": false,
+   "results_west_2022": true
   },
   "platt_off": true,
   "brier_by_region": {
    "results_west": {
     "sleeping": 280,
-    "raw": 0.0034668,
-    "calibrated": 0.0034682,
-    "simple": 0.0034569,
-    "lazy": 0.0034678
+    "raw": 0.0034636,
+    "calibrated": 0.0034644,
+    "simple": 0.0034552,
+    "lazy": 0.0034675
    },
    "results_canada": {
     "sleeping": 110,
-    "raw": 0.0059491,
-    "calibrated": 0.0059506,
-    "simple": 0.0059561,
-    "lazy": 0.0059927
+    "raw": 0.0059472,
+    "calibrated": 0.0059476,
+    "simple": 0.0059567,
+    "lazy": 0.0059908
    },
    "results_canada_east": {
     "sleeping": 19,
     "raw": 0.0007942,
-    "calibrated": 0.0007941,
+    "calibrated": 0.0007942,
     "simple": 0.0007945,
-    "lazy": 0.0007987
+    "lazy": 0.0008
    },
    "results_east_us": {
     "sleeping": 3,
     "raw": 1.92e-05,
-    "calibrated": 1.94e-05,
-    "simple": 1.83e-05,
-    "lazy": 3.06e-05
+    "calibrated": 1.95e-05,
+    "simple": 1.85e-05,
+    "lazy": 3.21e-05
    },
    "results_west_aug": {
     "sleeping": 187,
-    "raw": 0.0025354,
-    "calibrated": 0.0025366,
-    "simple": 0.002539,
-    "lazy": 0.0025344
+    "raw": 0.0025331,
+    "calibrated": 0.0025337,
+    "simple": 0.0025352,
+    "lazy": 0.0025347
    },
    "results_canada_2023": {
     "sleeping": 262,
-    "raw": 0.0082674,
-    "calibrated": 0.008274,
-    "simple": 0.0082745,
-    "lazy": 0.0083068
+    "raw": 0.0082635,
+    "calibrated": 0.0082679,
+    "simple": 0.0082695,
+    "lazy": 0.0083029
    },
    "results_west_2021": {
     "sleeping": 374,
-    "raw": 0.006461,
-    "calibrated": 0.0064634,
-    "simple": 0.0064623,
-    "lazy": 0.0064766
+    "raw": 0.0064609,
+    "calibrated": 0.0064614,
+    "simple": 0.006464,
+    "lazy": 0.0064738
    },
    "results_west_2023": {
     "sleeping": 321,
-    "raw": 0.0050319,
-    "calibrated": 0.0050308,
-    "simple": 0.0050442,
-    "lazy": 0.0050384
+    "raw": 0.0050345,
+    "calibrated": 0.005033,
+    "simple": 0.0050448,
+    "lazy": 0.0050368
    },
    "results_canada_east_2023": {
     "sleeping": 95,
-    "raw": 0.0046688,
-    "calibrated": 0.0046697,
-    "simple": 0.0046675,
-    "lazy": 0.0046651
+    "raw": 0.0046686,
+    "calibrated": 0.004669,
+    "simple": 0.0046662,
+    "lazy": 0.004664
    },
    "results_east_us_2022": {
     "sleeping": 28,
-    "raw": 0.00018,
-    "calibrated": 0.0001802,
-    "simple": 0.0001792,
-    "lazy": 0.0001894
+    "raw": 0.0001801,
+    "calibrated": 0.0001803,
+    "simple": 0.0001793,
+    "lazy": 0.000191
    },
    "results_west_2020": {
     "sleeping": 262,
-    "raw": 0.0057081,
-    "calibrated": 0.0057046,
-    "simple": 0.0057061,
-    "lazy": 0.0057114
+    "raw": 0.0057148,
+    "calibrated": 0.0057112,
+    "simple": 0.0057066,
+    "lazy": 0.0057094
    },
    "results_canada_2021": {
     "sleeping": 260,
-    "raw": 0.0114517,
-    "calibrated": 0.0114645,
-    "simple": 0.0114657,
-    "lazy": 0.0115531
+    "raw": 0.0114438,
+    "calibrated": 0.0114527,
+    "simple": 0.0114578,
+    "lazy": 0.011547
+   },
+   "results_west_2025": {
+    "sleeping": 306,
+    "raw": 0.0040901,
+    "calibrated": 0.0040898,
+    "simple": 0.0040955,
+    "lazy": 0.0041036
+   },
+   "results_west_2022": {
+    "sleeping": 396,
+    "raw": 0.0051327,
+    "calibrated": 0.0051356,
+    "simple": 0.0051218,
+    "lazy": 0.0051789
    }
   },
   "raw": {
@@ -1153,79 +1401,89 @@
     "results_east_us",
     "results_east_us_2022"
    ],
-   "brier": 0.00284,
-   "skill": 0.0042,
-   "auc": 0.7843,
+   "brier": 0.00313,
+   "skill": 0.0048,
+   "auc": 0.7889,
    "auc_by_region": {
-    "results_west": 0.7004,
-    "results_canada": 0.7038,
-    "results_canada_east": 0.6763,
-    "results_east_us": 0.6464,
-    "results_west_aug": 0.685,
-    "results_canada_2023": 0.7204,
-    "results_west_2021": 0.6652,
-    "results_west_2023": 0.6266,
-    "results_canada_east_2023": 0.5824,
-    "results_east_us_2022": 0.8039,
-    "results_west_2020": 0.6571,
-    "results_canada_2021": 0.7004
+    "results_west": 0.7071,
+    "results_canada": 0.7071,
+    "results_canada_east": 0.6832,
+    "results_east_us": 0.6285,
+    "results_west_aug": 0.693,
+    "results_canada_2023": 0.7245,
+    "results_west_2021": 0.6666,
+    "results_west_2023": 0.6256,
+    "results_canada_east_2023": 0.5791,
+    "results_east_us_2022": 0.8021,
+    "results_west_2020": 0.656,
+    "results_canada_2021": 0.7042,
+    "results_west_2025": 0.7461,
+    "results_west_2022": 0.7948
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.668,
-     0.73
+     0.675,
+     0.737
     ],
     "results_canada": [
-     0.654,
-     0.751
+     0.655,
+     0.754
     ],
     "results_canada_east": [
-     0.569,
-     0.779
+     0.578,
+     0.79
     ],
     "results_east_us": [
-     0.494,
-     0.731
+     0.461,
+     0.724
     ],
     "results_west_aug": [
-     0.643,
-     0.722
+     0.653,
+     0.728
     ],
     "results_canada_2023": [
-     0.695,
-     0.742
+     0.698,
+     0.746
     ],
     "results_west_2021": [
-     0.638,
-     0.691
+     0.639,
+     0.693
     ],
     "results_west_2023": [
-     0.598,
-     0.661
+     0.597,
+     0.659
     ],
     "results_canada_east_2023": [
      0.536,
-     0.628
+     0.624
     ],
     "results_east_us_2022": [
-     0.743,
-     0.863
+     0.74,
+     0.862
     ],
     "results_west_2020": [
-     0.625,
+     0.624,
      0.683
     ],
     "results_canada_2021": [
-     0.669,
-     0.729
+     0.673,
+     0.732
+    ],
+    "results_west_2025": [
+     0.723,
+     0.769
+    ],
+    "results_west_2022": [
+     0.773,
+     0.818
     ]
    },
-   "auc_region_mean": 0.6807,
+   "auc_region_mean": 0.6941,
    "bins": [
     [
-     0.003,
-     0.0029,
-     769905
+     0.0032,
+     0.0032,
+     920327
     ]
    ]
   },
@@ -1235,79 +1493,89 @@
     "results_east_us",
     "results_east_us_2022"
    ],
-   "brier": 0.00284,
-   "skill": 0.0039,
-   "auc": 0.77,
+   "brier": 0.00313,
+   "skill": 0.0046,
+   "auc": 0.7819,
    "auc_by_region": {
-    "results_west": 0.7005,
-    "results_canada": 0.7038,
-    "results_canada_east": 0.6761,
-    "results_east_us": 0.6409,
-    "results_west_aug": 0.6854,
-    "results_canada_2023": 0.7203,
-    "results_west_2021": 0.6649,
-    "results_west_2023": 0.6267,
-    "results_canada_east_2023": 0.5828,
-    "results_east_us_2022": 0.803,
-    "results_west_2020": 0.657,
-    "results_canada_2021": 0.7004
+    "results_west": 0.7072,
+    "results_canada": 0.707,
+    "results_canada_east": 0.683,
+    "results_east_us": 0.6253,
+    "results_west_aug": 0.6931,
+    "results_canada_2023": 0.7245,
+    "results_west_2021": 0.6667,
+    "results_west_2023": 0.6263,
+    "results_canada_east_2023": 0.5793,
+    "results_east_us_2022": 0.8015,
+    "results_west_2020": 0.6561,
+    "results_canada_2021": 0.7042,
+    "results_west_2025": 0.7461,
+    "results_west_2022": 0.7946
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.668,
-     0.73
+     0.675,
+     0.737
     ],
     "results_canada": [
-     0.654,
-     0.751
+     0.655,
+     0.754
     ],
     "results_canada_east": [
-     0.569,
-     0.779
+     0.577,
+     0.79
     ],
     "results_east_us": [
-     0.485,
-     0.727
-    ],
-    "results_west_aug": [
-     0.643,
+     0.457,
      0.722
     ],
+    "results_west_aug": [
+     0.653,
+     0.728
+    ],
     "results_canada_2023": [
-     0.695,
-     0.742
+     0.698,
+     0.746
     ],
     "results_west_2021": [
-     0.638,
-     0.691
+     0.639,
+     0.693
     ],
     "results_west_2023": [
      0.598,
-     0.662
+     0.66
     ],
     "results_canada_east_2023": [
      0.536,
-     0.628
+     0.624
     ],
     "results_east_us_2022": [
-     0.741,
-     0.863
+     0.739,
+     0.862
     ],
     "results_west_2020": [
-     0.625,
+     0.624,
      0.683
     ],
     "results_canada_2021": [
-     0.669,
-     0.728
+     0.672,
+     0.732
+    ],
+    "results_west_2025": [
+     0.723,
+     0.769
+    ],
+    "results_west_2022": [
+     0.773,
+     0.818
     ]
    },
-   "auc_region_mean": 0.6801,
+   "auc_region_mean": 0.6939,
    "bins": [
     [
-     0.003,
-     0.0029,
-     769905
+     0.0032,
+     0.0032,
+     920327
     ]
    ]
   },
@@ -1317,79 +1585,89 @@
     "results_east_us",
     "results_east_us_2022"
    ],
-   "brier": 0.00284,
-   "skill": 0.004,
-   "auc": 0.7885,
+   "brier": 0.00313,
+   "skill": 0.0049,
+   "auc": 0.7917,
    "auc_by_region": {
-    "results_west": 0.7245,
-    "results_canada": 0.7039,
-    "results_canada_east": 0.6344,
-    "results_east_us": 0.7166,
-    "results_west_aug": 0.6867,
-    "results_canada_2023": 0.7159,
-    "results_west_2021": 0.6547,
-    "results_west_2023": 0.6303,
-    "results_canada_east_2023": 0.5912,
-    "results_east_us_2022": 0.7969,
-    "results_west_2020": 0.6599,
-    "results_canada_2021": 0.7005
+    "results_west": 0.7219,
+    "results_canada": 0.7012,
+    "results_canada_east": 0.6371,
+    "results_east_us": 0.6886,
+    "results_west_aug": 0.7089,
+    "results_canada_2023": 0.7191,
+    "results_west_2021": 0.655,
+    "results_west_2023": 0.6331,
+    "results_canada_east_2023": 0.5971,
+    "results_east_us_2022": 0.795,
+    "results_west_2020": 0.6687,
+    "results_canada_2021": 0.7008,
+    "results_west_2025": 0.7309,
+    "results_west_2022": 0.7993
    },
    "auc_ci95_by_region": {
     "results_west": [
-     0.694,
-     0.756
+     0.691,
+     0.754
     ],
     "results_canada": [
-     0.656,
-     0.75
+     0.652,
+     0.748
     ],
     "results_canada_east": [
      0.529,
-     0.742
+     0.748
     ],
     "results_east_us": [
-     0.559,
-     0.814
+     0.526,
+     0.788
     ],
     "results_west_aug": [
-     0.647,
-     0.724
+     0.669,
+     0.746
     ],
     "results_canada_2023": [
-     0.689,
-     0.738
+     0.692,
+     0.741
     ],
     "results_west_2021": [
      0.628,
-     0.682
+     0.681
     ],
     "results_west_2023": [
-     0.598,
-     0.66
+     0.602,
+     0.662
     ],
     "results_canada_east_2023": [
-     0.545,
-     0.641
+     0.549,
+     0.649
     ],
     "results_east_us_2022": [
-     0.73,
-     0.861
+     0.725,
+     0.858
     ],
     "results_west_2020": [
-     0.629,
-     0.691
+     0.639,
+     0.699
     ],
     "results_canada_2021": [
-     0.67,
-     0.726
+     0.671,
+     0.727
+    ],
+    "results_west_2025": [
+     0.705,
+     0.752
+    ],
+    "results_west_2022": [
+     0.777,
+     0.823
     ]
    },
-   "auc_region_mean": 0.6846,
+   "auc_region_mean": 0.6969,
    "bins": [
     [
-     0.003,
-     0.0029,
-     769904
+     0.0032,
+     0.0032,
+     920326
     ]
    ]
   }
@@ -1403,7 +1681,9 @@
    "2023-06",
    "2023-07",
    "2024-07",
-   "2024-08"
+   "2024-08",
+   "2025-07",
+   "2025-08"
   ],
   "note": "",
   "by_period": {
@@ -1412,21 +1692,21 @@
     "days": "2020-08-15..2020-08-25",
     "fire": {
      "fires": 789,
-     "brier": 0.01679,
-     "brier_lazy": 0.01711,
-     "skill": 0.0185,
-     "auc_region_mean": 0.7096,
-     "forecast_mean": 0.01617,
+     "brier": 0.01678,
+     "brier_lazy": 0.01709,
+     "skill": 0.0179,
+     "auc_region_mean": 0.715,
+     "forecast_mean": 0.01662,
      "burned_share": 0.01727,
-     "top1pct_forecast": 0.08185,
-     "top1pct_burned": 0.08772,
+     "top1pct_forecast": 0.09152,
+     "top1pct_burned": 0.08553,
      "auc_by_region": {
-      "results_west_2020": 0.7096
+      "results_west_2020": 0.715
      },
      "auc_ci95_by_region": {
       "results_west_2020": [
-       0.692,
-       0.727
+       0.697,
+       0.732
       ]
      }
     },
@@ -1434,19 +1714,19 @@
      "fires": 262,
      "brier": 0.00571,
      "brier_lazy": 0.00571,
-     "skill": 0.0009,
-     "auc_region_mean": 0.6525,
-     "forecast_mean": 0.00672,
+     "skill": -0.0006,
+     "auc_region_mean": 0.6529,
+     "forecast_mean": 0.00724,
      "burned_share": 0.00573,
-     "top1pct_forecast": 0.03217,
+     "top1pct_forecast": 0.03759,
      "top1pct_burned": 0.00877,
      "auc_by_region": {
-      "results_west_2020": 0.6525
+      "results_west_2020": 0.6529
      },
      "auc_ci95_by_region": {
       "results_west_2020": [
        0.621,
-       0.679
+       0.68
       ]
      }
     }
@@ -1457,20 +1737,20 @@
     "fire": {
      "fires": 15,
      "brier": 0.00884,
-     "brier_lazy": 0.00891,
+     "brier_lazy": 0.0089,
      "skill": 0.0074,
-     "auc_region_mean": 0.8388,
-     "forecast_mean": 0.00387,
+     "auc_region_mean": 0.8361,
+     "forecast_mean": 0.00432,
      "burned_share": 0.00898,
-     "top1pct_forecast": 0.03208,
+     "top1pct_forecast": 0.03495,
      "top1pct_burned": 0.0,
      "auc_by_region": {
-      "results_canada_2021": 0.8388
+      "results_canada_2021": 0.8361
      },
      "auc_ci95_by_region": {
       "results_canada_2021": [
        0.782,
-       0.893
+       0.887
       ]
      }
     },
@@ -1478,19 +1758,19 @@
      "fires": 8,
      "brier": 0.00475,
      "brier_lazy": 0.00477,
-     "skill": 0.004,
-     "auc_region_mean": 0.8456,
-     "forecast_mean": 0.00191,
+     "skill": 0.0043,
+     "auc_region_mean": 0.8559,
+     "forecast_mean": 0.00189,
      "burned_share": 0.00479,
-     "top1pct_forecast": 0.01577,
+     "top1pct_forecast": 0.01672,
      "top1pct_burned": 0.0,
      "auc_by_region": {
-      "results_canada_2021": 0.8456
+      "results_canada_2021": 0.8559
      },
      "auc_ci95_by_region": {
       "results_canada_2021": [
-       0.789,
-       0.898
+       0.793,
+       0.911
       ]
      }
     }
@@ -1501,24 +1781,24 @@
     "fire": {
      "fires": 1041,
      "brier": 0.01309,
-     "brier_lazy": 0.01319,
-     "skill": 0.0077,
-     "auc_region_mean": 0.6894,
-     "forecast_mean": 0.01019,
+     "brier_lazy": 0.01317,
+     "skill": 0.0062,
+     "auc_region_mean": 0.6893,
+     "forecast_mean": 0.01092,
      "burned_share": 0.01331,
-     "top1pct_forecast": 0.0791,
-     "top1pct_burned": 0.03836,
+     "top1pct_forecast": 0.08823,
+     "top1pct_burned": 0.03964,
      "auc_by_region": {
-      "results_west_2021": 0.6836,
-      "results_canada_2021": 0.6952
+      "results_west_2021": 0.6828,
+      "results_canada_2021": 0.6958
      },
      "auc_ci95_by_region": {
       "results_west_2021": [
-       0.663,
-       0.702
+       0.662,
+       0.701
       ],
       "results_canada_2021": [
-       0.667,
+       0.668,
        0.72
       ]
      }
@@ -1527,68 +1807,78 @@
      "fires": 626,
      "brier": 0.00793,
      "brier_lazy": 0.00797,
-     "skill": 0.0051,
-     "auc_region_mean": 0.6768,
-     "forecast_mean": 0.00399,
+     "skill": 0.005,
+     "auc_region_mean": 0.6788,
+     "forecast_mean": 0.0044,
      "burned_share": 0.008,
-     "top1pct_forecast": 0.02665,
-     "top1pct_burned": 0.02685,
+     "top1pct_forecast": 0.03186,
+     "top1pct_burned": 0.02813,
      "auc_by_region": {
-      "results_west_2021": 0.6652,
-      "results_canada_2021": 0.6884
+      "results_west_2021": 0.6658,
+      "results_canada_2021": 0.6918
      },
      "auc_ci95_by_region": {
       "results_west_2021": [
-       0.639,
+       0.638,
        0.692
       ],
       "results_canada_2021": [
-       0.659,
-       0.718
+       0.663,
+       0.722
       ]
      }
     }
    },
    "2022-08": {
-    "cells": 157211,
-    "days": "2022-08-04..2022-08-14",
+    "cells": 233351,
+    "days": "2022-08-04..2022-08-17",
     "fire": {
-     "fires": 67,
-     "brier": 0.00043,
-     "brier_lazy": 0.00048,
-     "skill": 0.1025,
-     "auc_region_mean": 0.773,
-     "forecast_mean": 0.00163,
-     "burned_share": 0.00043,
-     "top1pct_forecast": 0.01419,
-     "top1pct_burned": 0.00064,
+     "fires": 858,
+     "brier": 0.00359,
+     "brier_lazy": 0.00369,
+     "skill": 0.027,
+     "auc_region_mean": 0.7691,
+     "forecast_mean": 0.00445,
+     "burned_share": 0.00368,
+     "top1pct_forecast": 0.05276,
+     "top1pct_burned": 0.06644,
      "auc_by_region": {
-      "results_east_us_2022": 0.773
+      "results_east_us_2022": 0.7665,
+      "results_west_2022": 0.7718
      },
      "auc_ci95_by_region": {
       "results_east_us_2022": [
-       0.732,
-       0.818
+       0.722,
+       0.813
+      ],
+      "results_west_2022": [
+       0.754,
+       0.788
       ]
      }
     },
     "holdover": {
-     "fires": 28,
-     "brier": 0.00018,
-     "brier_lazy": 0.00019,
-     "skill": 0.0474,
-     "auc_region_mean": 0.801,
-     "forecast_mean": 0.00115,
-     "burned_share": 0.00018,
-     "top1pct_forecast": 0.00697,
-     "top1pct_burned": 0.00064,
+     "fires": 424,
+     "brier": 0.0018,
+     "brier_lazy": 0.00182,
+     "skill": 0.0113,
+     "auc_region_mean": 0.7977,
+     "forecast_mean": 0.00219,
+     "burned_share": 0.00182,
+     "top1pct_forecast": 0.01896,
+     "top1pct_burned": 0.03558,
      "auc_by_region": {
-      "results_east_us_2022": 0.801
+      "results_east_us_2022": 0.8011,
+      "results_west_2022": 0.7943
      },
      "auc_ci95_by_region": {
       "results_east_us_2022": [
-       0.739,
-       0.861
+       0.738,
+       0.862
+      ],
+      "results_west_2022": [
+       0.771,
+       0.817
       ]
      }
     }
@@ -1600,19 +1890,19 @@
      "fires": 148,
      "brier": 0.00511,
      "brier_lazy": 0.00512,
-     "skill": 0.0016,
-     "auc_region_mean": 0.6567,
-     "forecast_mean": 0.00415,
+     "skill": 0.0022,
+     "auc_region_mean": 0.6588,
+     "forecast_mean": 0.00452,
      "burned_share": 0.00514,
-     "top1pct_forecast": 0.02104,
-     "top1pct_burned": 0.00697,
+     "top1pct_forecast": 0.02397,
+     "top1pct_burned": 0.01394,
      "auc_by_region": {
-      "results_canada_east_2023": 0.6567
+      "results_canada_east_2023": 0.6588
      },
      "auc_ci95_by_region": {
       "results_canada_east_2023": [
-       0.614,
-       0.701
+       0.616,
+       0.702
       ]
      }
     },
@@ -1620,19 +1910,19 @@
      "fires": 95,
      "brier": 0.00329,
      "brier_lazy": 0.00329,
-     "skill": -0.0002,
-     "auc_region_mean": 0.6348,
-     "forecast_mean": 0.00171,
+     "skill": -0.0003,
+     "auc_region_mean": 0.6341,
+     "forecast_mean": 0.0018,
      "burned_share": 0.0033,
-     "top1pct_forecast": 0.00619,
+     "top1pct_forecast": 0.00724,
      "top1pct_burned": 0.0,
      "auc_by_region": {
-      "results_canada_east_2023": 0.6348
+      "results_canada_east_2023": 0.6341
      },
      "auc_ci95_by_region": {
       "results_canada_east_2023": [
-       0.579,
-       0.684
+       0.581,
+       0.682
       ]
      }
     }
@@ -1642,26 +1932,26 @@
     "days": "2023-07-07..2023-07-29",
     "fire": {
      "fires": 1070,
-     "brier": 0.01113,
-     "brier_lazy": 0.01118,
-     "skill": 0.0045,
-     "auc_region_mean": 0.7034,
-     "forecast_mean": 0.01024,
+     "brier": 0.01114,
+     "brier_lazy": 0.01117,
+     "skill": 0.0033,
+     "auc_region_mean": 0.7041,
+     "forecast_mean": 0.01044,
      "burned_share": 0.01128,
-     "top1pct_forecast": 0.07194,
+     "top1pct_forecast": 0.07522,
      "top1pct_burned": 0.0327,
      "auc_by_region": {
-      "results_canada_2023": 0.7292,
-      "results_west_2023": 0.6777
+      "results_canada_2023": 0.7316,
+      "results_west_2023": 0.6767
      },
      "auc_ci95_by_region": {
       "results_canada_2023": [
-       0.709,
-       0.749
+       0.711,
+       0.75
       ],
       "results_west_2023": [
-       0.661,
-       0.695
+       0.658,
+       0.693
       ]
      }
     },
@@ -1669,24 +1959,24 @@
      "fires": 583,
      "brier": 0.0061,
      "brier_lazy": 0.00612,
-     "skill": 0.0033,
-     "auc_region_mean": 0.676,
-     "forecast_mean": 0.00418,
+     "skill": 0.0028,
+     "auc_region_mean": 0.6746,
+     "forecast_mean": 0.00446,
      "burned_share": 0.00615,
-     "top1pct_forecast": 0.02351,
+     "top1pct_forecast": 0.02671,
      "top1pct_burned": 0.01688,
      "auc_by_region": {
-      "results_canada_2023": 0.7235,
-      "results_west_2023": 0.6286
+      "results_canada_2023": 0.7264,
+      "results_west_2023": 0.6227
      },
      "auc_ci95_by_region": {
       "results_canada_2023": [
-       0.697,
-       0.745
+       0.7,
+       0.748
       ],
       "results_west_2023": [
-       0.599,
-       0.664
+       0.594,
+       0.658
       ]
      }
     }
@@ -1696,70 +1986,70 @@
     "days": "2024-07-15..2024-07-25",
     "fire": {
      "fires": 1155,
-     "brier": 0.00378,
-     "brier_lazy": 0.00387,
-     "skill": 0.024,
-     "auc_region_mean": 0.7144,
-     "forecast_mean": 0.00484,
+     "brier": 0.00377,
+     "brier_lazy": 0.00388,
+     "skill": 0.0271,
+     "auc_region_mean": 0.7149,
+     "forecast_mean": 0.00499,
      "burned_share": 0.00387,
-     "top1pct_forecast": 0.04785,
-     "top1pct_burned": 0.06872,
+     "top1pct_forecast": 0.05366,
+     "top1pct_burned": 0.0714,
      "auc_by_region": {
-      "results_west": 0.7469,
-      "results_canada": 0.7507,
-      "results_canada_east": 0.6428,
-      "results_east_us": 0.717
+      "results_west": 0.7457,
+      "results_canada": 0.7503,
+      "results_canada_east": 0.6436,
+      "results_east_us": 0.7198
      },
      "auc_ci95_by_region": {
       "results_west": [
-       0.731,
+       0.729,
        0.764
       ],
       "results_canada": [
-       0.722,
+       0.72,
        0.779
       ],
       "results_canada_east": [
-       0.541,
-       0.734
+       0.54,
+       0.735
       ],
       "results_east_us": [
-       0.581,
-       0.831
+       0.584,
+       0.834
       ]
      }
     },
     "holdover": {
      "fires": 412,
      "brier": 0.00137,
-     "brier_lazy": 0.00138,
-     "skill": 0.008,
-     "auc_region_mean": 0.6771,
-     "forecast_mean": 0.00253,
+     "brier_lazy": 0.00139,
+     "skill": 0.0092,
+     "auc_region_mean": 0.6786,
+     "forecast_mean": 0.00248,
      "burned_share": 0.00138,
-     "top1pct_forecast": 0.02062,
-     "top1pct_burned": 0.02145,
+     "top1pct_forecast": 0.02321,
+     "top1pct_burned": 0.01978,
      "auc_by_region": {
-      "results_west": 0.702,
-      "results_canada": 0.7015,
-      "results_canada_east": 0.6912,
-      "results_east_us": 0.6137
+      "results_west": 0.7071,
+      "results_canada": 0.7053,
+      "results_canada_east": 0.6907,
+      "results_east_us": 0.6111
      },
      "auc_ci95_by_region": {
       "results_west": [
-       0.669,
-       0.731
+       0.675,
+       0.738
       ],
       "results_canada": [
-       0.653,
-       0.749
+       0.654,
+       0.752
       ],
       "results_canada_east": [
-       0.576,
-       0.796
+       0.58,
+       0.795
       ],
       "results_east_us": [
-       0.479,
+       0.453,
        0.694
       ]
      }
@@ -1770,21 +2060,21 @@
     "days": "2024-08-15..2024-08-25",
     "fire": {
      "fires": 625,
-     "brier": 0.0084,
-     "brier_lazy": 0.00843,
-     "skill": 0.0036,
-     "auc_region_mean": 0.6762,
-     "forecast_mean": 0.00888,
+     "brier": 0.00838,
+     "brier_lazy": 0.00842,
+     "skill": 0.0045,
+     "auc_region_mean": 0.6973,
+     "forecast_mean": 0.0089,
      "burned_share": 0.00849,
-     "top1pct_forecast": 0.05405,
-     "top1pct_burned": 0.03265,
+     "top1pct_forecast": 0.05674,
+     "top1pct_burned": 0.04082,
      "auc_by_region": {
-      "results_west_aug": 0.6762
+      "results_west_aug": 0.6973
      },
      "auc_ci95_by_region": {
       "results_west_aug": [
-       0.654,
-       0.697
+       0.676,
+       0.718
       ]
      }
     },
@@ -1792,24 +2082,112 @@
      "fires": 187,
      "brier": 0.00253,
      "brier_lazy": 0.00253,
-     "skill": 0.0009,
-     "auc_region_mean": 0.6948,
-     "forecast_mean": 0.00369,
+     "skill": 0.0012,
+     "auc_region_mean": 0.6973,
+     "forecast_mean": 0.00356,
      "burned_share": 0.00254,
-     "top1pct_forecast": 0.02019,
-     "top1pct_burned": 0.01497,
+     "top1pct_forecast": 0.02071,
+     "top1pct_burned": 0.01633,
      "auc_by_region": {
-      "results_west_aug": 0.6948
+      "results_west_aug": 0.6973
      },
      "auc_ci95_by_region": {
       "results_west_aug": [
-       0.654,
-       0.729
+       0.658,
+       0.732
+      ]
+     }
+    }
+   },
+   "2025-07": {
+    "cells": 44808,
+    "days": "2025-07-25..2025-07-31",
+    "fire": {
+     "fires": 460,
+     "brier": 0.01007,
+     "brier_lazy": 0.01017,
+     "skill": 0.0101,
+     "auc_region_mean": 0.7658,
+     "forecast_mean": 0.0103,
+     "burned_share": 0.01027,
+     "top1pct_forecast": 0.06842,
+     "top1pct_burned": 0.04464,
+     "auc_by_region": {
+      "results_west_2025": 0.7658
+     },
+     "auc_ci95_by_region": {
+      "results_west_2025": [
+       0.749,
+       0.784
+      ]
+     }
+    },
+    "holdover": {
+     "fires": 74,
+     "brier": 0.00166,
+     "brier_lazy": 0.00165,
+     "skill": -0.0055,
+     "auc_region_mean": 0.7422,
+     "forecast_mean": 0.00424,
+     "burned_share": 0.00165,
+     "top1pct_forecast": 0.02525,
+     "top1pct_burned": 0.0067,
+     "auc_by_region": {
+      "results_west_2025": 0.7422
+     },
+     "auc_ci95_by_region": {
+      "results_west_2025": [
+       0.699,
+       0.791
+      ]
+     }
+    }
+   },
+   "2025-08": {
+    "cells": 29474,
+    "days": "2025-08-01..2025-08-04",
+    "fire": {
+     "fires": 496,
+     "brier": 0.01636,
+     "brier_lazy": 0.01664,
+     "skill": 0.0172,
+     "auc_region_mean": 0.7533,
+     "forecast_mean": 0.01097,
+     "burned_share": 0.01683,
+     "top1pct_forecast": 0.06344,
+     "top1pct_burned": 0.07823,
+     "auc_by_region": {
+      "results_west_2025": 0.7533
+     },
+     "auc_ci95_by_region": {
+      "results_west_2025": [
+       0.735,
+       0.772
+      ]
+     }
+    },
+    "holdover": {
+     "fires": 232,
+     "brier": 0.00779,
+     "brier_lazy": 0.00783,
+     "skill": 0.0056,
+     "auc_region_mean": 0.7263,
+     "forecast_mean": 0.00438,
+     "burned_share": 0.00787,
+     "top1pct_forecast": 0.02208,
+     "top1pct_burned": 0.02381,
+     "auc_by_region": {
+      "results_west_2025": 0.7263
+     },
+     "auc_ci95_by_region": {
+      "results_west_2025": [
+       0.698,
+       0.754
       ]
      }
     }
    }
   }
  },
- "model_fingerprint": "33462877827a2be0"
+ "model_fingerprint": "a247e2630b8dc38c"
 }
