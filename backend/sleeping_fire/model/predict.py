@@ -38,6 +38,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from sleeping_fire.model import mountain
 from sleeping_fire.sources import lightning as gl
 from sleeping_fire.sources import terrain as gt
 from sleeping_fire.geo import land
@@ -295,13 +296,18 @@ def elev_third(m, place):
     return None if edges is None else int(elev >= edges[0]) + int(elev >= edges[1])
 
 
-def prob(m, x, group=None, place=None):
+def raw_z(m, x):
+    xs = [x[f] for f in m["features"]]
+    return m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], xs, m["mean"], m["scale"]))
+
+
+def prob(m, x, group=None, place=None, z=None):
     # Logistic regression by hand: scale each feature like in training,
     # multiply by its weight, add them up (z), then squash z into 0..1 with the sigmoid.
     # x is a dict {feature: value}; each model reads only its own feature list.
     # group = "east" / "west" (config.calib_group): its own Platt pair, if calibrate saved one.
-    xs = [x[f] for f in m["features"]]
-    z = m["intercept"] + sum(c * (v - mu) / s for c, v, mu, s in zip(m["coef"], xs, m["mean"], m["scale"]))
+    # z = a ready raw score (the mountain branch, СВІТ-85); then only the calibration is applied.
+    z = raw_z(m, x) if z is None else z
     third = elev_third(m, place)
     if group and third is not None and group in m.get("calib_elev", {}):
         # СВІТ-52: group pair + shift for the cell's elevation third inside its training region
@@ -416,12 +422,25 @@ def cell_features(r, g, ge, mean_of, model):
     return {f: x[f] for f in model["features"]}
 
 
+def sleeping(model, v, group, place, fire):
+    """Sleeping-fire chance. Usually = chance of any fire x share of sleeping fires (the simple
+    model from calibrate, 13.11: not worse than a separate one). In the western mountains
+    (СВІТ-85, model/mountain.py) the any-fire score is first re-ordered by the mountain blend.
+    An old model.json without holdover_share still has the separate model."""
+    if "holdover_share" not in model:
+        return min(prob(model["holdover"], v), fire)
+    br = model.get("mountain")
+    if br and mountain.is_mountain(place[1], place[2]):
+        z = mountain.blended_z(br, raw_z(model["fire"], v), v)
+        fire = prob(model["fire"], v, group, place, z=z)
+    return fire * model["holdover_share"]
+
+
 def cell_risk(r, v, x, g, fl, model):
     """One forecast row: chances of any fire and of a sleeping fire + what the map shows."""
-    fire = prob(model["fire"], v, calib_group(r.lat, r.lon), (r.lat, r.lon, r.elev_m))
-    # sleeping = chance of any fire x share of sleeping fires (the simple model from calibrate,
-    # 13.11: not worse than a separate one); an old model.json still has the separate model
-    holdover = fire * model["holdover_share"] if "holdover_share" in model else min(prob(model["holdover"], v), fire)
+    group, place = calib_group(r.lat, r.lon), (r.lat, r.lon, r.elev_m)
+    fire = prob(model["fire"], v, group, place)
+    holdover = sleeping(model, v, group, place, fire)
     return dict(lat=r.cy * CELL, lon=r.cx * CELL, n=int(r.n), fire=fire, holdover=holdover,
                 _v=v,   # why() is filled later, against this storm's average cell
                 trained=bool(in_train(r.lat, r.lon)),

@@ -1,0 +1,30 @@
+{
+ "baseline": "any-fire logit (what the map ranks by)",
+ "weights": [
+  0.25,
+  0.5,
+  0.75
+ ],
+ "rule": "blend AUC higher (95% CI > 0) in >= 4 seasons and west_2022 lower by <= 0.02",
+ "verdict": {
+  "0.25": {
+   "seasons_better": 4,
+   "seasons_tested": 7,
+   "drop_2022": 0.0053,
+   "passed": true
+  },
+  "0.5": {
+   "seasons_better": 3,
+   "seasons_tested": 7,
+   "drop_2022": 0.0291,
+   "passed": false
+  },
+  "0.75": {
+   "seasons_better": 4,
+   "seasons_tested": 7,
+   "drop_2022": 0.0789,
+   "passed": false
+  }
+ },
+ "passed": true
+}

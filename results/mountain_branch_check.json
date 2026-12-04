@@ -1,0 +1,44 @@
+{
+ "west": {
+  "auc_map": 0.64,
+  "auc_branch": 0.645,
+  "diff_lo": -0.0032,
+  "diff_hi": 0.0134
+ },
+ "west_2020": {
+  "auc_map": 0.5679,
+  "auc_branch": 0.599,
+  "diff_lo": 0.0214,
+  "diff_hi": 0.039
+ },
+ "west_2021": {
+  "auc_map": 0.4993,
+  "auc_branch": 0.5136,
+  "diff_lo": 0.0076,
+  "diff_hi": 0.019
+ },
+ "west_2022": {
+  "auc_map": 0.7411,
+  "auc_branch": 0.7421,
+  "diff_lo": -0.0108,
+  "diff_hi": 0.013
+ },
+ "west_2023": {
+  "auc_map": 0.4766,
+  "auc_branch": 0.4825,
+  "diff_lo": -0.0008,
+  "diff_hi": 0.0129
+ },
+ "west_2025": {
+  "auc_map": 0.5712,
+  "auc_branch": 0.5894,
+  "diff_lo": 0.0096,
+  "diff_hi": 0.0256
+ },
+ "west_aug": {
+  "auc_map": 0.6431,
+  "auc_branch": 0.6539,
+  "diff_lo": 0.0011,
+  "diff_hi": 0.0203
+ }
+}

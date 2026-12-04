@@ -25,6 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 from sleeping_fire import paths
+from sleeping_fire.model import mountain
 from sleeping_fire.cells import FEATS as BASE
 from sleeping_fire.config import REGIONS as _R, DIRS, SEASONS, TRAIN_FIRMS, FIRMS_WEIGHT, keep_own_country
 from sleeping_fire.sources.weather_history import add_extra, EXTRA
@@ -127,9 +128,12 @@ def final_model(parts, check):
     sat = {"results_" + k for k in TRAIN_FIRMS}
     w = np.concatenate([np.full(len(p), FIRMS_WEIGHT if d in sat else 1.0) for d, p in parts.items()])
     q = df[FEATS].quantile([0.01, 0.99])
+    fire = fit(df, "fire", w=w)
     return {"features": FEATS, "lo": q.loc[0.01].tolist(), "hi": q.loc[0.99].tolist(),
             "trained_on": trained_on(parts), "cells": len(df), "check": check,
-            "fire": fit(df, "fire", w=w), "holdover": fit(df, "holdover", w=w)}
+            "fire": fire, "holdover": fit(df, "holdover", w=w),
+            # СВІТ-85: western mountains get their own sleeping-fire order (model/mountain.py)
+            "mountain": mountain.build(parts, fire, fit, FEATS_HOLD)}
 
 
 def trained_on(parts):
