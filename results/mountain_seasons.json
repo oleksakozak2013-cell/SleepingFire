@@ -1,0 +1,263 @@
+{
+ "what": "mountain cells (lon <= -110) of west_2021/2022/2023: feature separation of sleepers and label noise",
+ "seasons": {
+  "west_2021": {
+   "cells": 22229,
+   "sleeping_cells": 188,
+   "features": {
+    "elev_m": {
+     "median_sleep": 1974.5,
+     "median_other": 1634.0,
+     "auc": 0.71,
+     "auc_ci95": [
+      0.68,
+      0.736
+     ]
+    },
+    "relief_m": {
+     "median_sleep": 496.0,
+     "median_other": 408.0,
+     "auc": 0.58,
+     "auc_ci95": [
+      0.543,
+      0.616
+     ]
+    },
+    "rain_storm_mm": {
+     "median_sleep": 0.0,
+     "median_other": 0.0,
+     "auc": 0.538,
+     "auc_ci95": [
+      0.499,
+      0.579
+     ]
+    },
+    "soil_before": {
+     "median_sleep": 0.143,
+     "median_other": 0.079,
+     "auc": 0.631,
+     "auc_ci95": [
+      0.595,
+      0.66
+     ]
+    },
+    "rhmin_after": {
+     "median_sleep": 17.0,
+     "median_other": 16.0,
+     "auc": 0.56,
+     "auc_ci95": [
+      0.523,
+      0.598
+     ]
+    },
+    "vpd_after": {
+     "median_sleep": 1.835,
+     "median_other": 2.136,
+     "auc": 0.371,
+     "auc_ci95": [
+      0.337,
+      0.405
+     ]
+    },
+    "tmax_after": {
+     "median_sleep": 30.15,
+     "median_other": 32.7,
+     "auc": 0.326,
+     "auc_ci95": [
+      0.289,
+      0.356
+     ]
+    },
+    "log_flashes": {
+     "median_sleep": 2.079,
+     "median_other": 1.792,
+     "auc": 0.527,
+     "auc_ci95": [
+      0.484,
+      0.564
+     ]
+    }
+   },
+   "label_noise": {
+    "sleeping_fires": 160,
+    "chance_share": 0.931,
+    "chance_share_ci95": [
+     0.788,
+     1.125
+    ]
+   }
+  },
+  "west_2022": {
+   "cells": 41179,
+   "sleeping_cells": 330,
+   "features": {
+    "elev_m": {
+     "median_sleep": 1516.5,
+     "median_other": 1513.0,
+     "auc": 0.554,
+     "auc_ci95": [
+      0.528,
+      0.579
+     ]
+    },
+    "relief_m": {
+     "median_sleep": 637.0,
+     "median_other": 374.0,
+     "auc": 0.699,
+     "auc_ci95": [
+      0.674,
+      0.724
+     ]
+    },
+    "rain_storm_mm": {
+     "median_sleep": 0.2,
+     "median_other": 0.3,
+     "auc": 0.46,
+     "auc_ci95": [
+      0.429,
+      0.488
+     ]
+    },
+    "soil_before": {
+     "median_sleep": 0.174,
+     "median_other": 0.122,
+     "auc": 0.654,
+     "auc_ci95": [
+      0.635,
+      0.675
+     ]
+    },
+    "rhmin_after": {
+     "median_sleep": 18.0,
+     "median_other": 24.0,
+     "auc": 0.351,
+     "auc_ci95": [
+      0.32,
+      0.379
+     ]
+    },
+    "vpd_after": {
+     "median_sleep": 1.346,
+     "median_other": 1.462,
+     "auc": 0.417,
+     "auc_ci95": [
+      0.393,
+      0.441
+     ]
+    },
+    "tmax_after": {
+     "median_sleep": 28.4,
+     "median_other": 30.3,
+     "auc": 0.354,
+     "auc_ci95": [
+      0.329,
+      0.378
+     ]
+    },
+    "log_flashes": {
+     "median_sleep": 2.079,
+     "median_other": 2.079,
+     "auc": 0.516,
+     "auc_ci95": [
+      0.484,
+      0.547
+     ]
+    }
+   },
+   "label_noise": {
+    "sleeping_fires": 148,
+    "chance_share": 1.943,
+    "chance_share_ci95": [
+     1.644,
+     2.315
+    ]
+   }
+  },
+  "west_2023": {
+   "cells": 23427,
+   "sleeping_cells": 126,
+   "features": {
+    "elev_m": {
+     "median_sleep": 1935.5,
+     "median_other": 1697.0,
+     "auc": 0.641,
+     "auc_ci95": [
+      0.596,
+      0.686
+     ]
+    },
+    "relief_m": {
+     "median_sleep": 524.0,
+     "median_other": 402.0,
+     "auc": 0.619,
+     "auc_ci95": [
+      0.572,
+      0.665
+     ]
+    },
+    "rain_storm_mm": {
+     "median_sleep": 0.1,
+     "median_other": 0.0,
+     "auc": 0.566,
+     "auc_ci95": [
+      0.52,
+      0.613
+     ]
+    },
+    "soil_before": {
+     "median_sleep": 0.12,
+     "median_other": 0.088,
+     "auc": 0.565,
+     "auc_ci95": [
+      0.525,
+      0.611
+     ]
+    },
+    "rhmin_after": {
+     "median_sleep": 13.0,
+     "median_other": 12.0,
+     "auc": 0.568,
+     "auc_ci95": [
+      0.52,
+      0.619
+     ]
+    },
+    "vpd_after": {
+     "median_sleep": 2.181,
+     "median_other": 2.649,
+     "auc": 0.402,
+     "auc_ci95": [
+      0.356,
+      0.443
+     ]
+    },
+    "tmax_after": {
+     "median_sleep": 32.8,
+     "median_other": 34.5,
+     "auc": 0.396,
+     "auc_ci95": [
+      0.351,
+      0.439
+     ]
+    },
+    "log_flashes": {
+     "median_sleep": 2.303,
+     "median_other": 1.946,
+     "auc": 0.539,
+     "auc_ci95": [
+      0.494,
+      0.583
+     ]
+    }
+   },
+   "label_noise": {
+    "sleeping_fires": 110,
+    "chance_share": 1.205,
+    "chance_share_ci95": [
+     1.01,
+     1.449
+    ]
+   }
+  }
+ }
+}
