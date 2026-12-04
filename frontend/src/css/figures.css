@@ -1,4 +1,7 @@
 img.fig{cursor:zoom-in}
+/* wide pictures on computers, tall ones with big text on phones (figures/phone_figs.py) */
+.fig.phone{display:none}
+@media (max-width:600px){.fig.desk{display:none}.fig.phone{display:block}}
 #figbox{position:fixed;inset:0;z-index:100;background:rgba(7,10,18,.94);display:none;overflow:auto;
 -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #figbox.on{display:block}

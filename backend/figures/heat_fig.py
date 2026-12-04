@@ -48,15 +48,41 @@ def png(lang, phone=False):
     return os.path.join(paths.RESULTS, f"heat_{lang}{'_phone' if phone else ''}.png")
 
 
-def panel_seasons(a, d, t, fs):
-    for s in d["seasons"]:
+PLACE = {"west": ("Western US", "Захід США"), "canada": ("Western Canada", "Захід Канади"),
+         "canada_east": ("Eastern Canada", "Схід Канади"), "east_us": ("Eastern US", "Схід США")}
+
+
+def season_name(code, lang):
+    """'west_2021' -> 'Western US 2021', 'west_aug' -> 'Western US Aug 2024' (plain words for the key)."""
+    i = 0 if lang == "en" else 1
+    for place in sorted(PLACE, key=len, reverse=True):
+        if code == place or code.startswith(place + "_"):
+            rest = code[len(place) + 1:]
+            when = {"": "2024", "aug": "Aug 2024" if i == 0 else "серп. 2024"}.get(rest, rest)
+            return f"{PLACE[place][i]} {when}"
+    return code
+
+
+def panel_seasons(a, d, t, fs, numbered=None):
+    """numbered = language: small numbers by the points instead of names (the phone picture
+    lists them under the panel); returns the key lines."""
+    # Labels of seasons with almost the same heat used to sit on top of each other: walk the
+    # points from cool to hot and put every label close to the previous one on the other side.
+    seasons = sorted(d["seasons"], key=lambda s: s["tmax_median"])
+    span = (max(s["tmax_median"] for s in seasons) - min(s["tmax_median"] for s in seasons)) or 1
+    side, prev = 1, None
+    for s in seasons:
         lo, hi = s["auc_fire_ci95"]
         a.errorbar(s["tmax_median"], s["auc_fire"], yerr=[[s["auc_fire"] - lo], [hi - s["auc_fire"]]],
                    fmt="o", color="#c0392b", capsize=3)
-        a.annotate(s["region"], (s["tmax_median"], s["auc_fire"]), xytext=(4, 4),
-                   textcoords="offset points", fontsize=fs - 1)
+        side = -side if prev is not None and s["tmax_median"] - prev < span * 0.12 else 1
+        prev = s["tmax_median"]
+        label = str(seasons.index(s) + 1) if numbered else s["region"]
+        a.annotate(label, (s["tmax_median"], s["auc_fire"]), xytext=(5, 6 if side > 0 else -6 - fs),
+                   textcoords="offset points", fontsize=fs - 1, fontweight="bold" if numbered else "normal")
     a.axhline(0.5, color="grey", ls=":", lw=1)
     a.set_xlabel(t["xl"], fontsize=fs); a.set_ylabel(t["yl"], fontsize=fs)
+    return [f"{k + 1} {season_name(s['region'], numbered)}" for k, s in enumerate(seasons)] if numbered else []
 
 
 def panel_quarters(b, d, t, fs):
@@ -66,18 +92,20 @@ def panel_quarters(b, d, t, fs):
     b.tick_params(axis="x", labelsize=fs - 1)
 
 
-def panel_elevation(c, d, t, fs):
+def panel_elevation(c, d, t, fs, note_inside=True):
     band = d["confounders"]["inside_elevation_band"]
     keys = ("low", "mid", "high")
     r = [band[k]["ratio"] for k in keys]
     err = [[v - band[k]["ci95"][0] for k, v in zip(keys, r)], [band[k]["ci95"][1] - v for k, v in zip(keys, r)]]
     c.bar(t["bands"], r, yerr=err, capsize=5, color=["#58d68d", "#f5b041", "#a04000"])
     c.axhline(1.0, color="grey", ls=":", lw=1)
-    for i, v in enumerate(r):
-        c.annotate(f"{v}×", (i, v), xytext=(8, 3), textcoords="offset points", fontsize=fs)
+    for i, (k, v) in enumerate(zip(keys, r)):   # number above the error bar, not on it
+        c.annotate(f"{v}×", (i, band[k]["ci95"][1]), xytext=(0, 4), textcoords="offset points",
+                   ha="center", fontsize=fs)
     c.set_xlabel(t["xe"], fontsize=fs); c.set_ylabel(t["ye"], fontsize=fs)
-    c.text(0.5, 0.97, t["ne"].format(low=band["low"]["ratio"]), transform=c.transAxes, ha="center", va="top",
-           fontsize=fs, bbox=dict(boxstyle="round", fc="white", ec="#bbb"))
+    if note_inside:
+        c.text(0.5, 0.97, t["ne"].format(low=band["low"]["ratio"]), transform=c.transAxes, ha="center", va="top",
+               fontsize=fs, bbox=dict(boxstyle="round", fc="white", ec="#bbb"))
     c.set_ylim(0, max(band[k]["ci95"][1] for k in keys) * 1.45)
 
 
@@ -100,21 +128,33 @@ def draw(d, lang):
 
 
 def draw_phone(d, lang):
-    """Tall picture for a 375 px phone: the same three panels one under another, bigger text.
-    7 x 18 inch at 150 dpi = 1050 px wide; shown ~343 px wide on a 375 px screen, 1 pt of text
-    is ~0.68 px there, so the smallest text (fontsize 22) is ~15 px. Long labels are wrapped."""
+    """Tall picture for a phone: the three panels one under another, bigger text, nothing on top
+    of anything (04.12): seasons get numbers by the points and a key under the panel, quarters
+    get short names, the elevation note goes under its panel instead of over the bars.
+    7 inch wide at 150 dpi = 1050 px; shown ~350 px wide, the smallest text (fontsize 18) is ~9 px
+    of a printed point, ~13 px on screen. Long labels are wrapped."""
     t = dict(TEXT[lang])
-    for k, width in (("xl", 30), ("xr", 30), ("xe", 30), ("yl", 24), ("yr", 24), ("ye", 24), ("ne", 30)):
+    for k, width in (("xl", 30), ("xr", 30), ("xe", 30), ("yl", 22), ("yr", 22), ("ye", 22)):
         t[k] = wrap(t[k].replace("\n", " "), width)
-    fs = 26
-    fig, axes = plt.subplots(3, 1, figsize=(7, 18))
-    panel_seasons(axes[0], d, t, fs); panel_quarters(axes[1], d, t, fs); panel_elevation(axes[2], d, t, fs)
-    for ax in axes:
-        ax.tick_params(labelsize=fs - 4)
-    axes[1].tick_params(axis="x", labelsize=fs - 4, rotation=20)
+    t["q"] = ["1", "2", "3", "4"]
+    fs = 24
+    fig, ax = plt.subplots(6, 1, figsize=(7, 29),
+                           gridspec_kw=dict(height_ratios=[1.25, 0.8, 1, 0.22, 1, 0.5]))
+    key = panel_seasons(ax[0], d, t, fs - 2, numbered=lang)
+    ax[1].text(0.0, 1.0, "\n".join(key), va="top", fontsize=fs - 6, transform=ax[1].transAxes, linespacing=1.3)
+    panel_quarters(ax[2], d, t, fs)
+    cool, hot = TEXT[lang]["q"][0], TEXT[lang]["q"][-1]
+    ax[3].text(0.5, 0.9, f"1 = {cool} · 4 = {hot}", ha="center", va="top", fontsize=fs - 6, transform=ax[3].transAxes)
+    panel_elevation(ax[4], d, t, fs, note_inside=False)
+    band = d["confounders"]["inside_elevation_band"]
+    ax[5].text(0.5, 0.95, wrap(t["ne"].replace("\n", " ").format(low=band["low"]["ratio"]), 36) + "\n\n" + wrap(note(d, t), 40),
+               ha="center", va="top", fontsize=fs - 6, transform=ax[5].transAxes)
+    for a_ in (ax[1], ax[3], ax[5]):
+        a_.axis("off")
+    for a_ in (ax[0], ax[2], ax[4]):
+        a_.tick_params(labelsize=fs - 4)
     fig.suptitle(t["title"].replace(": ", ":\n"), fontsize=fs + 2)
-    fig.text(0.5, 0.01, wrap(note(d, t), 34), ha="center", fontsize=fs - 4)
-    fig.tight_layout(rect=(0.02, 0.06, 1, 0.95))
+    fig.tight_layout(rect=(0.02, 0.0, 1, 0.96))
     fig.savefig(png(lang, phone=True), dpi=150)
     plt.close(fig)
 

@@ -156,6 +156,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/caught_chance.py` | Do the live zones catch more fires than a random pick? | `results/caught_chance.json` — not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) |
 | `backend/research/rh_night_check.py` | Second check of night humidity | `results/rh_night_check.json` |
 | `backend/research/rh_night_aug.py` | Night humidity in another month (August) | `results/rh_night_aug.json` |
+| `backend/figures/phone_figs.py` | Phone versions (tall, big text, en and uk) of the About pictures: what AUC means, what lift means, which feature matters, night humidity | `results/phone/{auc,lift,importance,night_rh}_{en,uk}.png` |
 | `backend/figures/night_rh_fig.py` | Jury picture of the three night-humidity checks (en, uk) | `results/night_rh_en.png`, `results/night_rh_uk.png` |
 | `backend/figures/coarse_parts.py` | Jury picture: fire AUC with full vs coarse lightning parts (en, uk) | `results/coarse_parts_en.png`, `results/coarse_parts_uk.png`, `results/coarse_parts_fig.json` |
 | `backend/research/loro_check.py` | Leave-one-region-out: does the model work in a region it never saw? | `results/loro.json` — AUC fire/sleeping: west USA 0.701/0.665, Canada 0.762/0.710 |

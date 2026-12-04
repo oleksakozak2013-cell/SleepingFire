@@ -82,8 +82,10 @@ def check_heat(html, pair):
     gap = abs(n_en - n_uk) / max(n_en, n_uk)
     assert gap < 0.08, f"heat: coloured pixels differ by {gap:.1%} between en and uk"
     phone = [(m.group(1), Image.open(io.BytesIO(base64.b64decode(m.group(2)))).size) for m in PHONE.finditer(html)]
-    assert [l for l, _ in phone] == ["en", "uk"], f"heat phone pictures not an en/uk pair: {phone}"
-    assert phone[0][1] == phone[1][1] and phone[0][1][1] > phone[0][1][0], f"heat phone sizes: {phone}"
+    # every phone picture (night humidity, heat; 04.12) comes as an en/uk pair of the same tall size
+    assert phone and [l for l, _ in phone] == ["en", "uk"] * (len(phone) // 2), f"phone pictures not en/uk pairs: {phone}"
+    for en, uk in zip(phone[::2], phone[1::2]):
+        assert en[1] == uk[1] and en[1][1] > en[1][0], f"phone sizes: {phone}"
     return gap
 
 

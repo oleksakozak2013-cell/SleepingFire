@@ -50,8 +50,8 @@ def jury_fig(name, width=1200, max_kb=150):
     if not src.exists():
         return ""
     from PIL import Image
-    os.makedirs(OUT / "img", exist_ok=True)
     out = OUT / "img" / name
+    os.makedirs(out.parent, exist_ok=True)
     im = Image.open(src).convert("RGB")
     if im.width > width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
@@ -78,6 +78,9 @@ def about_pictures():
     pics.update({f"img_rh_{l}": jury_fig(f"night_rh_{l}.png") for l in ("en", "uk")})
     pics.update({f"img_heat_{l}": jury_fig(f"heat_{l}.png") for l in ("en", "uk")})
     pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050) for l in ("en", "uk")})
+    # tall phone versions with big text (figures/phone_figs.py), shown on screens up to 600 px
+    pics.update({f"img_{n}_phone_{l}": jury_fig(f"phone/{n}_{l}.png", width=1050, max_kb=110)
+                 for n in ("auc", "lift", "importance", "night_rh") for l in ("en", "uk")})
     return pics
 
 
