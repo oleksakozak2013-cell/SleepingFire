@@ -190,6 +190,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/coarse_lightning.py` | СВІТ-15: does the model survive EPSCoR-like lightning (~20 km x 1 day, counts only)? Leave-one-region-out full vs coarse with bootstrap. СВІТ-16 `--only space|time` / `--parts`: which half (20 km place or day-only time) hurts | `results/coarse_lightning.json`, `results/coarse_parts.json` (+ `results/regions/<region>/coarse[_space\|_time]_cells.csv`) |
 | `backend/research/auc_by_delay.py` | СВІТ-56: does the model see fires that slept 2-3 or 4+ days? Leave-one-region-out AUC by delay after the last strike (day 1 / 2-3 / 4+), bootstrap interval | `results/auc_by_delay.json` |
 | `backend/research/late_fire_features.py` | СВІТ-64: do two "dry after the storm" features (dry days in a row and rain on days +1..+3) help late (4+ day) fires? LORO AUC by delay, usual vs new features, paired bootstrap of the gain | `results/late_fire_features.json` |
+| `backend/research/late_label_noise.py` | СВІТ-72: are late (4+ day) fire labels noise? Strikes near fires by delay group, and chance matches with strike dates shifted +-7 days, bootstrap | `results/late_label_noise.json` |
 | `backend/research/auc_by_size.py` | СВІТ-60: does the model catch big fires? Leave-one-region-out AUC for small (< 10 ha) and large (>= 10 ha) fires, bootstrap interval | `results/auc_by_size.json` |
 
 What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of `docs/PILOT.md`.

@@ -1,0 +1,100 @@
+{
+ "what": "label noise by delay group: strikes near fires, and chance matches with strike dates shifted +-7 days",
+ "regions": [
+  "canada",
+  "canada_2021",
+  "canada_2023",
+  "canada_east",
+  "canada_east_2023",
+  "cerrado",
+  "east_us",
+  "east_us_2022",
+  "mexico_ca",
+  "patagonia",
+  "west",
+  "west_2020",
+  "west_2021",
+  "west_2022",
+  "west_2023",
+  "west_2025",
+  "west_aug"
+ ],
+ "all_fires": 18798,
+ "match_km": 5,
+ "max_delay_days": 12,
+ "groups": {
+  "day_1": {
+   "fires": 5549,
+   "median_count": 17.0,
+   "median_count_ci95": [
+    16.0,
+    18.0
+   ],
+   "median_near_km": 1.18,
+   "median_near_km_ci95": [
+    1.145,
+    1.206
+   ],
+   "chance_share": 0.229,
+   "chance_share_ci95": [
+    0.22,
+    0.239
+   ]
+  },
+  "days_2_3": {
+   "fires": 2723,
+   "median_count": 25.0,
+   "median_count_ci95": [
+    23.0,
+    27.0
+   ],
+   "median_near_km": 1.0,
+   "median_near_km_ci95": [
+    0.962,
+    1.051
+   ],
+   "chance_share": 0.637,
+   "chance_share_ci95": [
+    0.606,
+    0.668
+   ]
+  },
+  "day_4_plus": {
+   "fires": 6068,
+   "median_count": 21.0,
+   "median_count_ci95": [
+    20.0,
+    22.0
+   ],
+   "median_near_km": 1.08,
+   "median_near_km_ci95": [
+    1.037,
+    1.121
+   ],
+   "chance_share": 0.95,
+   "chance_share_ci95": [
+    0.927,
+    0.974
+   ]
+  }
+ },
+ "by_region_chance_4plus": {
+  "canada": 4.623,
+  "canada_2021": 1.15,
+  "canada_2023": 1.096,
+  "canada_east": 1.056,
+  "canada_east_2023": 3.192,
+  "cerrado": 0.468,
+  "east_us": 2.0,
+  "east_us_2022": 1.409,
+  "mexico_ca": 0.557,
+  "patagonia": 0.75,
+  "west": 3.132,
+  "west_2020": 2.723,
+  "west_2021": 0.924,
+  "west_2022": 1.251,
+  "west_2023": 1.214,
+  "west_2025": 2.283,
+  "west_aug": 3.853
+ }
+}
