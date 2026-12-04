@@ -163,12 +163,17 @@ def texts(st):
     # СВІТ-6: how truthful satellite fire marks are (firms_vs_wfigs.py on the western US), for the Mexico warning
     fv = os.path.join(paths.RESULTS, "firms_vs_wfigs.json")
     sat_pc = round(100 * json.load(open(fv))["precision"]) if os.path.exists(fv) else 31
-    regs = ["results_west", "results_canada", "results_canada_east"]
+    regs = ["results_west", "results_canada", "results_canada_east", "results_east_us"]
     # Headline numbers (western US, July 2024) come from analyze.py (results_west/stats.json).
     ws = json.load(open(os.path.join(paths.results_dir("west"), "stats.json")))
-    fires_all = sum(sum(1 for _ in open(paths.results_dir(r) / "fires_matched.csv", encoding="utf-8")) - 1 for r in regs)
+    from sleeping_fire.config import REGIONS as _REG, SEASONS as _SEAS
+    on = json.load(open(paths.MODEL))["trained_on"]   # "...; seasons: west_aug, canada_2023; satellite labels ..."
+    learned = [s.strip() for s in on.split("seasons:")[1].split(";")[0].split(",")] if "seasons:" in on else []
+    fm = [paths.results_dir(r) / "fires_matched.csv" for r in list(_REG) + [s for s in _SEAS if s in learned]]
+    fires_all = sum(sum(1 for _ in open(f, encoding="utf-8")) - 1 for f in fm if f.exists())
     num = lambda x, sep: f"{x:,}".replace(",", sep)
-    sd_en, sd_uk = num(cal["fire"]["cells"], ","), num(cal["fire"]["cells"], " ")
+    cells = json.load(open(paths.MODEL))["cells"]
+    sd_en, sd_uk = num(cells, ","), num(cells, " ")
     med = round(ws["sleep_median_h"])
     def aucs(m, sep):
         f = lambda x: f"{x:.2f}".replace(".", sep)
@@ -179,9 +184,9 @@ def texts(st):
         sm = f"{cal['holdover']['simple']['auc_region_mean']:.2f}".replace(".", sep)
         return (", ".join(f"{n} {a}" for n, a in zip(names, fa)) + f" ({mean_w} {fm}); {sleep_w}: " +
                 " / ".join(ha) + f" ({mean_w} {hm}; {simple_w} {sm})")
-    en_auc = auc_txt(".", ["western US", "western Canada", "eastern Canada"], "mean", "sleeping fires",
+    en_auc = auc_txt(".", ["western US", "western Canada", "eastern Canada", "eastern US"], "mean", "sleeping fires",
                      "a simple rule «any-fire chance × share of sleeping fires» gets")
-    uk_auc = auc_txt(",", ["захід США", "захід Канади", "схід Канади"], "середня", "спляча",
+    uk_auc = auc_txt(",", ["захід США", "захід Канади", "схід Канади", "схід США"], "середня", "спляча",
                      "просте правило «шанс будь-якої × частка сплячих» дає")
     # Brier and the 10-20% bin also come from calibration.json (calib.py), never typed by hand.
     fc, b1020 = cal["fire"]["calibrated"], cal["fire"]["bin_10_20"]
@@ -273,7 +278,7 @@ def texts(st):
         why_body="About a third of lightning fires in our data were found more than a day after the storm — on average almost 3 days later. "
             "By then crews have moved on. Knowing where to look first saves search time while the fire is still small.",
         try_t="See it for yourself", try_s="Open the demo storm, tap a zone and compare with the fires that really started.",
-        foot="Sleeping Fire · student research project · Python · data: NOAA GOES GLM, NIFC WFIGS, CWFIS, Open-Meteo, AWS Terrain",
+        foot="Sleeping Fire · student research project · Python + JavaScript · data: NOAA GOES GLM, NIFC WFIGS, CWFIS, NASA FIRMS, Open-Meteo, AWS Terrain",
         # мапа
         ds_demo="Storm · 16–17 Jul 2024", ds_live="Live · Americas", layers="Layers",
         l_zones="Risk zones", l_sleep="Sleeping fires", l_quick="Quick fires", l_none="Fires with no strike nearby",
@@ -287,7 +292,7 @@ def texts(st):
         in_skip="Skip", in_next="Next", in_go="Open the map",
         demo_note=f"Orange + red zones: {lift2['area']}% of the land hit, {lift2['sleeping']:.0f}% of sleeping fires.",
         flash_f="flash|flashes", fcap_v="started|started",
-        live_note="Live: {n} lightning flashes over the Americas in the last 24 h (blue dots) · updated {t}. Blue dots are lightning, not fires. Risk zones are drawn only where the model was trained (western US) and fresh rain data exists: elsewhere a storm usually brings heavy rain, and the model would cry wolf.",
+        live_note="Live: {n} lightning flashes over the Americas in the last 24 h (blue dots) · updated {t}. Blue dots are lightning, not fires. Risk zones are drawn only where the model was trained (the dashed frames: the US, Canada, Mexico and Central America) and fresh rain data exists: elsewhere a storm usually brings heavy rain, and the model would cry wolf.",
         exp="Experimental: outside the dashed frames where the model learned",
         zone="Zone", area="Area", flashes="Lightning flashes", peak="Peak risk", avg="× average",
         p_sleep="Chance a strike is still smouldering", p_fire="Chance of any fire", rain="Rain during the storm",
@@ -314,8 +319,8 @@ def texts(st):
                 "surface without smoke you can see. When the weather turns hot and dry, it breaks out — days after the storm, "
                 "when nobody is watching that place any more.",
         ab_data_t="Data (all open)",
-        ab_data="<li><b>Lightning</b> — GOES-18 Geostationary Lightning Mapper, NOAA (AWS Open Data)</li>"
-                "<li><b>Lightning fires</b> — WFIGS incident locations, National Interagency Fire Center (USA)</li>"
+        ab_data="<li><b>Lightning</b> — GOES-16, 17, 18 and 19 Geostationary Lightning Mapper, NOAA (AWS Open Data)</li>"
+                "<li><b>Lightning fires</b> — WFIGS incident locations, National Interagency Fire Center (USA); Canadian National Fire Database (CWFIS); in Mexico and Central America, NASA FIRMS satellite hot spots</li>"
                 "<li><b>Weather & soil</b> — Open-Meteo (ERA5 archive and forecast)</li>"
                 "<li><b>Terrain</b> — AWS Terrain Tiles</li><li><b>Borders</b> — Natural Earth</li>",
         fig_auc="What AUC means: take pairs of squares, one burned and one did not, and ask the model which is more dangerous. AUC is the share of pairs it gets right (0.5 = coin flip, 1 = always right).",
@@ -324,7 +329,7 @@ def texts(st):
         ab_m="<li>Every fire is linked to the last lightning strike within 5 km in the 12 days before it was found.</li>"
              "<li>Found more than 24 h after that strike → <b>sleeping</b>.</li>"
              "<li>Logistic regression on " + sd_en + " square-days: lightning count and energy, rain, soil moisture, heat, dry air, elevation, relief.</li>"
-             "<li>Honest check: trained on the other regions, tested on one it never saw (leave-one-region-out). AUC inside each region, any fire: " + en_auc + ". In brackets: 95% bootstrap range, so differences of 0.01 between model versions are noise. 0.5 = guessing. Days without rain before the storm is the strongest sign. Eastern Canada is weaker because it is wet and flat (2 dry days before a storm vs 9 in the west, relief 90 m vs 390 m), so the two strongest signs say little there, and only 22 storm cells there led to a fire, so its number is noisy. US land inside the eastern Canada box is left out: its fires are not in the Canadian fire base.</li>"
+             "<li>Honest check: trained on the other regions, tested on one it never saw (leave-one-region-out). AUC inside each region, any fire: " + en_auc + ". In brackets: 95% bootstrap range, so differences of 0.01 between model versions are noise. 0.5 = guessing. Dry air after the strike is the strongest sign. Eastern Canada is weaker because it is wet and flat (2 dry days before a storm vs 9 in the west, relief 90 m vs 390 m), so the two strongest signs say little there, and only 22 storm cells there led to a fire, so its number is noisy. US land inside the eastern Canada box is left out: its fires are not in the Canadian fire base.</li>"
              "<li>" + day_txt["en"] + "</li>"
              + ("<li>" + imp_txt["en"] + "</li>" if imp_txt["en"] else "")
              + ("<li>" + strict_txt["en"] + "</li>" if strict_txt["en"] else "") +
@@ -344,7 +349,7 @@ def texts(st):
              f"<li>{season_text(cal, 'en')} Weather grid is ~25 km.</li>"
              + (f"<li>{chance['en']}</li>" if chance else ""),
         ab_who_t="Who made it",
-        ab_who="A student from Ukraine, for the GENIUS Olympiad. Everything — downloading data, the model and this website — is written in Python.",
+        ab_who="A student from Ukraine, for the GENIUS Olympiad. Downloading the data and the model are written in Python, this website in HTML, CSS and JavaScript.",
         # налаштування
         st_t="Settings", st_lang="Language", st_units="Units", u_metric="Metric (°C, km, m)", u_imp="US (°F, mi, ft)",
         st_theme="Theme", th_auto="Auto", th_light="Light", th_dark="Dark",
@@ -385,7 +390,7 @@ def texts(st):
         why_body="Третину пожеж від блискавок у наших даних знайшли пізніше ніж за добу після грози — в середньому майже через 3 дні. "
             "Пожежники вже поїхали. Знаючи, де шукати першими, можна знайти вогонь, поки він ще малий.",
         try_t="Перевір сам", try_s="Відкрий демо-грозу, натисни на зону й порівняй із пожежами, які справді почались.",
-        foot="Сплячий вогонь · учнівський дослідницький проєкт · Python · дані: NOAA GOES GLM, NIFC WFIGS, CWFIS, Open-Meteo, AWS Terrain",
+        foot="Сплячий вогонь · учнівський дослідницький проєкт · Python + JavaScript · дані: NOAA GOES GLM, NIFC WFIGS, CWFIS, NASA FIRMS, Open-Meteo, AWS Terrain",
         ds_demo="Гроза · 16–17 лип 2024", ds_live="Наживо · Америка", layers="Шари",
         l_zones="Зони ризику", l_sleep="Сплячі пожежі", l_quick="Швидкі пожежі", l_none="Пожежі без удару поруч",
         l_unt="Оцінка без перевірки (модель тут не перевірена)", unt_t="Оцінка без перевірки", unt_s="Тут модель ніколи не перевіряли. Лише груба здогадка: блискавка влучила в сухе паливо (сухе повітря, низька вологість, мало дощу з грозою). Вологі місця й тропічний дощовий ліс (модель його ніколи не бачила) відкинуто.",
@@ -398,7 +403,7 @@ def texts(st):
         in_skip="Пропустити", in_next="Далі", in_go="До мапи",
         demo_note=f"Помаранчеві й червоні зони: {ua(lift2['area'])}% ураженої землі, {lift2['sleeping']:.0f}% сплячих пожеж.",
         flash_f="спалах|спалахи|спалахів", fcap_v="спалахнула|спалахнули|спалахнули",
-        live_note="Наживо: {n} {f} над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (захід США) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
+        live_note="Наживо: {n} {f} над Америкою за 24 год (сині точки) · оновлено {t}. Сині точки — блискавки, не пожежі. Зони ризику малюємо лише там, де модель вчилась (пунктирні рамки: США, Канада, Мексика й Центральна Америка) і є свіжі дані про дощ: деінде гроза зазвичай приносить зливу, і модель кричала б «вовк» даремно.",
         exp="Експериментально: поза пунктирними рамками, де модель вчилась",
         zone="Зона", area="Площа", flashes="Спалахи блискавки", peak="Найвищий ризик", avg="× середнього",
         p_sleep="Шанс, що удар ще тліє", p_fire="Шанс будь-якої пожежі", rain="Дощ під час грози",
@@ -424,8 +429,8 @@ def texts(st):
                 "під поверхнею без помітного диму. Коли настає спека й сухе повітря, він виривається назовні — через дні після грози, "
                 "коли за тим місцем уже ніхто не стежить.",
         ab_data_t="Дані (усі відкриті)",
-        ab_data="<li><b>Блискавки</b> — GOES-18, прилад GLM, NOAA (AWS Open Data)</li>"
-                "<li><b>Пожежі від блискавок</b> — база WFIGS, National Interagency Fire Center (США)</li>"
+        ab_data="<li><b>Блискавки</b> — GOES-16, 17, 18 і 19, прилад GLM, NOAA (AWS Open Data)</li>"
+                "<li><b>Пожежі від блискавок</b> — база WFIGS, National Interagency Fire Center (США); база пожеж Канади (CWFIS); у Мексиці й Центральній Америці — супутникові гарячі точки NASA FIRMS</li>"
                 "<li><b>Погода й ґрунт</b> — Open-Meteo (архів ERA5 і прогноз)</li>"
                 "<li><b>Рельєф</b> — AWS Terrain Tiles</li><li><b>Кордони</b> — Natural Earth</li>",
         fig_auc="Що таке AUC: беремо пари клітинок — одна горіла, інша ні — і питаємо модель, яка небезпечніша. AUC — частка пар, де вона права (0,5 — як монетка, 1 — завжди права).",
@@ -434,7 +439,7 @@ def texts(st):
         ab_m="<li>Кожну пожежу пов'язуємо з останнім ударом блискавки в радіусі 5 км за 12 днів до того, як її знайшли.</li>"
              "<li>Знайдена пізніше ніж за 24 год після удару → <b>спляча</b>.</li>"
              "<li>Логістична регресія на " + sd_uk + " «квадрато-днях»: кількість і енергія ударів, дощ, вологість ґрунту, спека, сухе повітря, висота, рельєф.</li>"
-             "<li>Чесна перевірка: вчимо на інших регіонах, міряємо на тому, якого модель не бачила. AUC усередині кожного регіону, будь-яка пожежа: " + uk_auc + ". У дужках — 95% межі бутстрепу, тож різниці 0,01 між версіями моделі — шум. 0,5 — вгадування. Найсильніша ознака — скільки днів не було дощу до грози. Схід Канади слабший, бо там волого й рівно (2 сухі дні до грози проти 9 на заході, перепад висот 90 м проти 390 м) — дві найсильніші ознаки там майже нічого не кажуть, а клітинок з пожежею лише 22, тож цифра шумна. Землю США в рамці сходу Канади відкинуто: її пожеж нема в канадській базі.</li>"
+             "<li>Чесна перевірка: вчимо на інших регіонах, міряємо на тому, якого модель не бачила. AUC усередині кожного регіону, будь-яка пожежа: " + uk_auc + ". У дужках — 95% межі бутстрепу, тож різниці 0,01 між версіями моделі — шум. 0,5 — вгадування. Найсильніша ознака — сухе повітря після удару. Схід Канади слабший, бо там волого й рівно (2 сухі дні до грози проти 9 на заході, перепад висот 90 м проти 390 м) — дві найсильніші ознаки там майже нічого не кажуть, а клітинок з пожежею лише 22, тож цифра шумна. Землю США в рамці сходу Канади відкинуто: її пожеж нема в канадській базі.</li>"
              "<li>" + day_txt["uk"] + "</li>"
              + ("<li>" + imp_txt["uk"] + "</li>" if imp_txt["uk"] else "")
              + ("<li>" + strict_txt["uk"] + "</li>" if strict_txt["uk"] else "") +
@@ -454,7 +459,7 @@ def texts(st):
              f"<li>{season_text(cal, 'uk')} Сітка погоди ~25 км.</li>"
              + (f"<li>{chance['uk']}</li>" if chance else ""),
         ab_who_t="Хто зробив",
-        ab_who="Учень з України, для олімпіади GENIUS. Усе — завантаження даних, модель і цей сайт — написано на Python.",
+        ab_who="Учень з України, для олімпіади GENIUS. Завантаження даних і модель написано на Python, а цей сайт — на HTML, CSS і JavaScript.",
         st_t="Налаштування", st_lang="Мова", st_units="Одиниці", u_metric="Метричні (°C, км, м)", u_imp="США (°F, милі, фути)",
         st_theme="Тема", th_auto="Як у системі", th_light="Світла", th_dark="Темна",
         st_start="Мапа відкривається з", st_layers="Шари на старті", st_min="Показувати зони від",

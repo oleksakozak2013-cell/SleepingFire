@@ -17,7 +17,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console is cp1251: print UTF-8
     sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = str(paths.ROOT)
-REGS = ["results_west", "results_canada", "results_canada_east"]
+REGS = ["results_west", "results_canada", "results_canada_east", "results_east_us"]
 
 
 def expected():
@@ -30,7 +30,8 @@ def expected():
         out[name] = [num(ws[name], ","), num(ws[name], " ")]
     med = round(ws["sleep_median_h"])
     out["median asleep"] = [f"{med} h", f"{med} год"]
-    out["square-days"] = [num(cal["fire"]["cells"], ","), num(cal["fire"]["cells"], " ")]
+    cells = json.load(open(paths.MODEL, encoding="utf-8"))["cells"]   # what the live model learned on
+    out["square-days"] = [num(cells, ","), num(cells, " ")]
     for model in ["fire", "holdover"]:
         m = cal[model]["calibrated"]
         for r in REGS:

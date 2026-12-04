@@ -30,8 +30,11 @@ def load(name, default=None):
 def trains():
     """Рамки «де модель вчилась»: захід США + кожен регіон, для якого вже є клітинки (як у predict.py)."""
     from sleeping_fire.config import REGIONS, DIRS, glm_box
-    return [glm_box(k, v[0]) for k, v in REGIONS.items()
-            if k == "west" or os.path.exists(paths.results_dir(DIRS[k][1]) / "cells.csv")]
+    from sleeping_fire.config import FIRMS_REGIONS, TRAIN_FIRMS
+    boxes = [glm_box(k, v[0]) for k, v in REGIONS.items()
+             if k == "west" or os.path.exists(paths.results_dir(DIRS[k][1]) / "cells.csv")]
+    # СВІТ-6: satellite-labelled regions the model learned on too (Mexico and Central America)
+    return boxes + [FIRMS_REGIONS[k][0] for k in TRAIN_FIRMS if (paths.results_dir(k) / "cells.csv").exists()]
 
 
 def thin():
