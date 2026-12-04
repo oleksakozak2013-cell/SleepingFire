@@ -1,0 +1,81 @@
+{
+ "target": "holdover",
+ "mount_lon": -110.0,
+ "mount_elev": 1500.0,
+ "rule": "mountain AUC higher (95% CI > 0) in >= 4 seasons",
+ "seasons": {
+  "west": {
+   "cells": 23061,
+   "sleeping": 117,
+   "mountain_train_cells": 96046,
+   "auc_general": 0.6078,
+   "auc_mountain": 0.639,
+   "diff_lo": 0.0029,
+   "diff_hi": 0.0604,
+   "better": true
+  },
+  "west_2020": {
+   "cells": 12302,
+   "sleeping": 114,
+   "mountain_train_cells": 106805,
+   "auc_general": 0.5594,
+   "auc_mountain": 0.6612,
+   "diff_lo": 0.0752,
+   "diff_hi": 0.1248,
+   "better": true
+  },
+  "west_2021": {
+   "cells": 13517,
+   "sleeping": 173,
+   "mountain_train_cells": 105590,
+   "auc_general": 0.5125,
+   "auc_mountain": 0.5574,
+   "diff_lo": 0.0213,
+   "diff_hi": 0.0666,
+   "better": true
+  },
+  "west_2022": {
+   "cells": 21003,
+   "sleeping": 170,
+   "mountain_train_cells": 98104,
+   "auc_general": 0.74,
+   "auc_mountain": 0.6042,
+   "diff_lo": -0.1891,
+   "diff_hi": -0.0851,
+   "better": false
+  },
+  "west_2023": {
+   "cells": 15454,
+   "sleeping": 108,
+   "mountain_train_cells": 103653,
+   "auc_general": 0.4809,
+   "auc_mountain": 0.5064,
+   "diff_lo": 0.0019,
+   "diff_hi": 0.0497,
+   "better": true
+  },
+  "west_2025": {
+   "cells": 16087,
+   "sleeping": 114,
+   "mountain_train_cells": 103020,
+   "auc_general": 0.5901,
+   "auc_mountain": 0.6223,
+   "diff_lo": 0.0015,
+   "diff_hi": 0.0673,
+   "better": true
+  },
+  "west_aug": {
+   "cells": 17683,
+   "sleeping": 78,
+   "mountain_train_cells": 101424,
+   "auc_general": 0.6412,
+   "auc_mountain": 0.657,
+   "diff_lo": -0.0194,
+   "diff_hi": 0.0508,
+   "better": false
+  }
+ },
+ "seasons_better": 5,
+ "seasons_tested": 7,
+ "passed": true
+}
