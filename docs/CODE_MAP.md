@@ -150,6 +150,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/simple_check.py` | Is a simpler model just as good? | `results/simple_check.csv` |
 | `backend/research/model_compare.py` | Is a "smarter" model (boosting, neural net) better? | `results/model_compare.json` — no: logistic regression stays (not beaten outside noise in ≥ 3 of 4 regions) |
 | `backend/research/feat_new.py` | Do new features (dry days after the strike, night humidity, slope) help? | `results/feat_new.json` — no feature kept (better outside noise in only 2 of 4 regions) |
+| `backend/research/drought_before.py` | Does a 30-day drought before the storm (rain, soil moisture from Open-Meteo) help? `--fetch` downloads first | `results/drought_before.json` (СВІТ-83) |
 | `backend/research/feat_forest.py` | Does the forest map help the model (share of forest / grass in the cell)? | `results/feat_forest.json` |
 | `backend/research/firms_vs_wfigs.py` | How truthful are satellite (FIRMS) "fire from lightning" labels, checked against WFIGS in the western US? | `results/firms_vs_wfigs.json` — precision 31%, recall 16% (59% for fires ≥ 100 acres) |
 | `backend/research/reliability.py` | Can we trust the % in each region? Promised chance vs real share, 5 baskets, region never seen | `results/reliability.json`, `results/reliability.png` |
