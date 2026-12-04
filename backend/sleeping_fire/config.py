@@ -133,7 +133,23 @@ FIRMS_REGIONS = {
     "patagonia": ((-76.0, -55.0, -62.0, -36.0), datetime(2024, 1, 20, 0, tzinfo=timezone.utc),
                   datetime(2024, 1, 31, 0, tzinfo=timezone.utc), "2024-01-19", "2024-02-11",
                   "Patagonia (Argentina, Chile)"),
+    # СВІТ-7 (04.12): more of the year, each in its own thunderstorm season. Not trained on
+    # until loro_check.py --firms=<name> gives fire AUC >= 0.6 (same rule as mexico_ca).
+    # Southern Amazon "arc of deforestation" (Rondonia, Mato Grosso, south Para, Beni):
+    # the first storms come back at the end of the record 2024 dry season
+    "amazon_dry": ((-70.0, -14.0, -48.0, -3.0), datetime(2024, 10, 1, 0, tzinfo=timezone.utc),
+                   datetime(2024, 10, 12, 0, tzinfo=timezone.utc), "2024-09-30", "2024-10-23",
+                   "Southern Amazon (dry season end)"),
+    # Gran Chaco + Chiquitania (Paraguay, Bolivia, north Argentina): big 2024 fire season
+    "chaco": ((-65.0, -27.0, -57.0, -16.0), datetime(2024, 9, 25, 0, tzinfo=timezone.utc),
+              datetime(2024, 10, 6, 0, tzinfo=timezone.utc), "2024-09-24", "2024-10-17",
+              "Gran Chaco (Paraguay, Bolivia, Argentina)"),
+    # Central Andes + central Chile: southern early summer, first dry storms
+    "andes_chile": ((-76.0, -38.0, -64.0, -25.0), datetime(2024, 12, 20, 0, tzinfo=timezone.utc),
+                    datetime(2024, 12, 31, 0, tzinfo=timezone.utc), "2024-12-19", "2025-01-11",
+                    "Central Andes and Chile"),
 }
+# Great Plains (US) is NOT here: it has WFIGS (a cause database), so it goes in as a SEASON.
 # Fires "to" = storm end + 11 days: a hotspot up to 12 days after the strike can still count.
 DIRS.update({k: ("data_" + k, "results_" + k) for k in FIRMS_REGIONS})
 # Satellite-labelled regions the live model learns on (СВІТ-6, 03.12): only those that passed
