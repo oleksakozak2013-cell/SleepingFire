@@ -1,0 +1,23 @@
+{
+ "n_boot": 200,
+ "lookback_days": 30,
+ "rule": "canada_east_2023 holdover diff beyond noise and no region worse than -0.01",
+ "verdict": {
+  "rain30_mm": {
+   "key_better_beyond_noise": false,
+   "worst_diff": -0.0099,
+   "regions": 11,
+   "regions_better_beyond_noise": 6,
+   "regions_worse_beyond_noise": 0,
+   "keep": false
+  },
+  "soil30": {
+   "key_better_beyond_noise": false,
+   "worst_diff": -0.013,
+   "regions": 11,
+   "regions_better_beyond_noise": 2,
+   "regions_worse_beyond_noise": 3,
+   "keep": false
+  }
+ }
+}
