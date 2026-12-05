@@ -87,6 +87,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 3 | `backend/sleeping_fire/sources/weather.py` | Weather and soil dryness for every strike cell (Open-Meteo). |
 | 3b | `backend/sleeping_fire/sources/weather_history.py` | Longer weather history before the strike (how dry the weeks were). |
 | 3c | `backend/sleeping_fire/sources/terrain.py` | Height and slope of every cell. |
+| 3d | `backend/sleeping_fire/sources/drought30.py` | Rain and soil moisture in the 30 days before the storm (rain30_mm, soil30) from data/<r>/drought30.csv (СВІТ-91). |
 | 3d | `backend/sleeping_fire/geo/land.py` | Land mask: the sea does not burn, sea cells are dropped. |
 | 0c | `backend/sleeping_fire/geo/forest.py` | What grows in every 0.1° cell: share of forest, grass and tropical rainforest from the Copernicus 100 m land cover map (`python -m sleeping_fire forest` → `data/common/forest_01.npz`). |
 | 4 | `backend/sleeping_fire/cells.py` | Matches fires to strikes → `results/regions/<region>/cells.csv` (one row per cell, "did it burn, how late"). |

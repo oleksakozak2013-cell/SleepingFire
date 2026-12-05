@@ -21,6 +21,7 @@ import pandas as pd
 import requests
 
 from sleeping_fire import paths
+from sleeping_fire.sources.drought30 import NEW, LOOKBACK, coarse, storm_days, drought_feats
 from sleeping_fire.model.train import FEATS_FOR
 from research.feat_new import logit_score
 from research.model_compare import fast_auc
@@ -29,23 +30,12 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 URL = "https://archive-api.open-meteo.com/v1/archive"
-NEW = ["rain30_mm", "soil30"]
 TARGETS = ("fire", "holdover")
-LOOKBACK = 30
-STEP = 0.5
 BATCH = 40
 N_BOOT = 200
 KEY_REGION = "canada_east_2023"
 MAX_LOSS = 0.01
 rng = np.random.default_rng(83)
-
-
-def coarse(x):
-    return np.round(np.round(np.asarray(x, float) / STEP) * STEP, 2)
-
-
-def storm_days(cells):
-    return pd.to_datetime(cells.day, utc=True).dt.tz_localize(None).dt.normalize()
 
 
 # ---------- download ----------
@@ -103,27 +93,6 @@ def fetch_all(regions):
 
 
 # ---------- features ----------
-
-def drought_feats(cells, dr):
-    """rain30_mm and soil30 for every cell: the 30 days BEFORE its storm day at its 0.5 degree point."""
-    dr = dr.assign(glat=dr.glat.round(2), glon=dr.glon.round(2), date=pd.to_datetime(dr.date))
-    keys = pd.DataFrame({"glat": coarse(cells.lat), "glon": coarse(cells.lon), "day": storm_days(cells).values})
-    uniq = keys.drop_duplicates().reset_index(drop=True)
-    vals = np.full((len(uniq), 2), np.nan)
-    groups = {k: g.sort_values("date") for k, g in dr.groupby(["glat", "glon"], sort=False)}
-    for k, idx in uniq.groupby(["glat", "glon"], sort=False).indices.items():
-        g = groups.get(k)
-        if g is None:
-            continue
-        t = g.date.values
-        for i in idx:
-            day = uniq.day.values[i]
-            m = (t < day) & (t >= day - np.timedelta64(LOOKBACK, "D"))
-            if m.sum() >= LOOKBACK - 2:
-                vals[i] = [g.rain_mm.values[m].sum(), np.nanmean(g.soil.values[m])]
-    v = keys.merge(uniq.assign(rain30_mm=vals[:, 0], soil30=vals[:, 1]), how="left", on=["glat", "glon", "day"])
-    return v.rain30_mm.values, v.soil30.values
-
 
 def load_parts():
     from research.loro_check import load
