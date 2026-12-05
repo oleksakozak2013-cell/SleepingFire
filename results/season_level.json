@@ -1,0 +1,162 @@
+{
+ "seasons": [
+  {
+   "season": "west",
+   "real": 0.00507,
+   "pred": 0.00653,
+   "soil_before": 0.11492,
+   "vpd_after": 2.06441,
+   "tmax_after": 30.7113,
+   "rhmin_after": 15.6289,
+   "rain_storm_mm": 0.93259,
+   "log_flashes": 1.97768,
+   "gap": -0.25162
+  },
+  {
+   "season": "west_2020",
+   "real": 0.00927,
+   "pred": 0.01058,
+   "soil_before": 0.1038,
+   "vpd_after": 2.1358,
+   "tmax_after": 30.53978,
+   "rhmin_after": 14.46066,
+   "rain_storm_mm": 0.35183,
+   "log_flashes": 1.87623,
+   "gap": -0.13284
+  },
+  {
+   "season": "west_2021",
+   "real": 0.0128,
+   "pred": 0.00709,
+   "soil_before": 0.11328,
+   "vpd_after": 1.99973,
+   "tmax_after": 30.81296,
+   "rhmin_after": 17.07997,
+   "rain_storm_mm": 0.75779,
+   "log_flashes": 1.94371,
+   "gap": 0.59069
+  },
+  {
+   "season": "west_2022",
+   "real": 0.00809,
+   "pred": 0.00735,
+   "soil_before": 0.16851,
+   "vpd_after": 1.2356,
+   "tmax_after": 27.71882,
+   "rhmin_after": 27.01966,
+   "rain_storm_mm": 2.04517,
+   "log_flashes": 2.11236,
+   "gap": 0.09683
+  },
+  {
+   "season": "west_2023",
+   "real": 0.00699,
+   "pred": 0.00753,
+   "soil_before": 0.11402,
+   "vpd_after": 2.27705,
+   "tmax_after": 31.95438,
+   "rhmin_after": 12.44875,
+   "rain_storm_mm": 0.67741,
+   "log_flashes": 2.04412,
+   "gap": -0.07462
+  },
+  {
+   "season": "west_2025",
+   "real": 0.00709,
+   "pred": 0.00769,
+   "soil_before": 0.16209,
+   "vpd_after": 1.17577,
+   "tmax_after": 25.32091,
+   "rhmin_after": 21.40735,
+   "rain_storm_mm": 1.27895,
+   "log_flashes": 2.10792,
+   "gap": -0.08185
+  },
+  {
+   "season": "west_aug",
+   "real": 0.00441,
+   "pred": 0.00665,
+   "soil_before": 0.17204,
+   "vpd_after": 1.26514,
+   "tmax_after": 26.71779,
+   "rhmin_after": 19.71113,
+   "rain_storm_mm": 1.67256,
+   "log_flashes": 2.13787,
+   "gap": -0.41038
+  }
+ ],
+ "correlation_with_gap": {
+  "soil_before": -0.278,
+  "vpd_after": 0.183,
+  "tmax_after": 0.284,
+  "rhmin_after": 0.095,
+  "rain_storm_mm": -0.163,
+  "log_flashes": -0.325
+ },
+ "leave_one_season_out": {
+  "west": {
+   "feature": "log_flashes",
+   "gap_before": -0.252,
+   "gap_after": -0.329,
+   "brier_before": 0.005036,
+   "brier_after": 0.005038,
+   "n": 23061
+  },
+  "west_2020": {
+   "feature": "log_flashes",
+   "gap_before": -0.133,
+   "gap_after": -0.554,
+   "brier_before": 0.009214,
+   "brier_after": 0.009341,
+   "n": 12302
+  },
+  "west_2021": {
+   "feature": "rhmin_after",
+   "gap_before": 0.591,
+   "gap_after": 0.75,
+   "brier_before": 0.012701,
+   "brier_after": 0.012703,
+   "n": 13517
+  },
+  "west_2022": {
+   "feature": "log_flashes",
+   "gap_before": 0.097,
+   "gap_after": 0.302,
+   "brier_before": 0.007953,
+   "brier_after": 0.007962,
+   "n": 21003
+  },
+  "west_2023": {
+   "feature": "tmax_after",
+   "gap_before": -0.075,
+   "gap_after": -0.217,
+   "brier_before": 0.006994,
+   "brier_after": 0.007014,
+   "n": 15454
+  },
+  "west_2025": {
+   "feature": "tmax_after",
+   "gap_before": -0.082,
+   "gap_after": 0.195,
+   "brier_before": 0.007039,
+   "brier_after": 0.007033,
+   "n": 16087
+  },
+  "west_aug": {
+   "feature": "rhmin_after",
+   "gap_before": -0.41,
+   "gap_after": -0.453,
+   "brier_before": 0.004388,
+   "brier_after": 0.004391,
+   "n": 17683
+  }
+ },
+ "verdict": {
+  "max_abs_gap_before": 0.591,
+  "max_abs_gap_after": 0.75,
+  "brier_before": 0.00728,
+  "brier_after": 0.007298,
+  "season_feature_helps": false,
+  "next": "WORLD.md: the model does not see the level of a season"
+ }
+}
