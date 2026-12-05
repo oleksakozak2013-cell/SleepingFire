@@ -23,7 +23,7 @@ python -m sleeping_fire predict --at 2024-07-17T06
 ```
 
 1. `pip install` installs the libraries (pandas, scikit-learn…) and the `sleeping_fire` package.
-2. `check_all.py` runs 20 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"21 of 21 OK"**.
+2. `check_all.py` runs 22 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"22 of 22 OK"**.
 3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
    Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
    6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
@@ -32,7 +32,7 @@ python -m sleeping_fire predict --at 2024-07-17T06
 Then open `frontend/dist/map.html` in a browser (double-click the file; it is the same map
 as the website, with the storm days of July 2024).
 
-`check_all.py` runs 20 checks, one line each (about 15 seconds in total, no network, no API keys).
+`check_all.py` runs 22 checks, one line each (about 15 seconds in total, no network, no API keys).
 All checks live in `backend/tests/`:
 
 | # | Check | What it proves | Time |
@@ -58,8 +58,9 @@ All checks live in `backend/tests/`:
 | 17b | `test_how_glossary.py` | glossary: all 7 terms are in HOW_IT_WORKS.md (en) and in the Ukrainian glossary of README.md | <1 s |
 | 17c | `test_research_index.py` | experiments guide docs/RESEARCH.md (and .uk) has a row for every experiment in backend/research/ | <1 s |
 | 18 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
+| 19 | `test_one_season.py` | the “one season is not the truth” sentence on the about page carries the numbers from `results/mountain_calib.json` (one western season ×min…×max of the real fires, all together ×pooled)| 1 s |
 
-**"21 of 21 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"22 of 22 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
