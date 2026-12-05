@@ -27,12 +27,12 @@ python -m sleeping_fire predict --at 2024-07-17T06
 3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
    Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
    6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
-   then a list of the most dangerous cells (the top one near 42.7° N, 123.8° W, fire chance ~16 %).
+   then a list of the most dangerous cells (the top one near 42.7° N, 123.8° W, fire chance ~10 %).
 
 Then open `frontend/dist/map.html` in a browser (double-click the file; it is the same map
 as the website, with the storm days of July 2024).
 
-`check_all.py` runs 18 checks, one line each (about 15 seconds in total, no network, no API keys).
+`check_all.py` runs 20 checks, one line each (about 15 seconds in total, no network, no API keys).
 All checks live in `backend/tests/`:
 
 | # | Check | What it proves | Time |
