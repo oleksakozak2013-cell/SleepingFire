@@ -403,5 +403,6 @@
   "d": 2,
   "d_loro": 2
  },
- "change_predict": false
+ "change_predict": false,
+ "verdict": "algorithm per territory beat one model only in 2 regions (wins {'b': 1, 'c': 2, 'd': 2, 'd_loro': 2}); kept one model for the world (change_predict=False)"
 }

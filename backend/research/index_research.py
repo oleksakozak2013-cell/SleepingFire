@@ -1,7 +1,8 @@
 """Builds the jury guide to all experiments: docs/RESEARCH.md and docs/RESEARCH.uk.md.
 What it does: for every backend/research/*.py takes the first line of its docstring
   (the question), the results/*.json files its docstring names, the "verdict" (or
-  "summary"/"passed"/"keep") of the first such file that has one, else the result note
+  "summary"/"passed"/"keep") of the first such file that has one, else the line for it in
+  results/verdicts.json (written by verdicts.py from csv results), else the result note
   after " — " in docs/CODE_MAP.md (the answer in one line), and what it did to the model
   (a "Model change:" docstring line if there is one, else "none" for read-only checks).
   The table is generated, never written by hand, so it cannot go stale silently.
@@ -127,7 +128,7 @@ def row(path, lang):
     t = TEXT[lang]
     doc = docstring(path)
     files, verdict = result(doc)
-    verdict = verdict or CODE_MAP_NOTES.get(path.name)
+    verdict = verdict or CSV_VERDICTS.get(path.name) or CODE_MAP_NOTES.get(path.name)
     where = f"`backend/research/{path.name}`"
     if files:
         where += "<br>" + ", ".join(f"`{f}`" for f in files)
@@ -145,10 +146,14 @@ def build(lang):
 
 
 CODE_MAP_NOTES = {}
+CSV_VERDICTS = {}
 
 
 def main():
     CODE_MAP_NOTES.update(code_map_results())
+    verdicts = paths.RESULTS / "verdicts.json"
+    if verdicts.exists():
+        CSV_VERDICTS.update({k: short(v) for k, v in json.loads(verdicts.read_text(encoding="utf-8")).items()})
     OUT_EN.write_text(build("en"), encoding="utf-8")
     OUT_UK.write_text(build("uk"), encoding="utf-8")
     print("written", OUT_EN, OUT_UK)

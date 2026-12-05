@@ -1,0 +1,13 @@
+{
+ "feat_importance.py": "AUC lost when a feature is shuffled — fire: rhmin_after -0.0624, log_energy -0.032, dry_days -0.0282; holdover: rhmin_after -0.0843, dry_days -0.0244, relief_m -0.0207",
+ "holdover_feats.py": "sleeping vs fast fires differ most in dry_days (lower=sleeping, AUC 0.423), tmax_after (lower=sleeping, AUC 0.425), soil_before (higher=sleeping, AUC 0.574) — each alone is weak (< 0.6)",
+ "drop_check.py": "fire -vpd_after: pooled AUC 0.8876 -> 0.8894; holdover -wind_after: pooled AUC 0.8347 -> 0.8384; holdover -log_energy: pooled AUC 0.8347 -> 0.8311; holdover -both: pooled AUC 0.8347 -> 0.8347 — dropping changes < 0.01",
+ "simple_check.py": "simple vs full model, mean AUC: fire 0.7229 -> 0.7249, holdover 0.6788 -> 0.6812 — the simpler model is just as good",
+ "day_auc.py": "fire AUC per day 0.66-0.83 (median 0.71); holdover AUC per day 0.64-0.84 (median 0.67) — above chance on every day",
+ "coef_boot.py": "30 of 30 weights keep their sign in 95% of bootstrap resamples",
+ "reg_sweep.py": "mean AUC by C: C=0.01 0.685, C=0.1 0.693, C=1.0 0.694, C=10.0 0.694 — best C=1.0, the curve is flat, regularisation is fine",
+ "region_gap.py": "fires per cell: west 1.087% (sleeping 32.0%), canada 1.362% (sleeping 44.2%), canada_east 0.071% (sleeping 86.4%) — eastern Canada has 15x fewer fires, so its AUC is noisy",
+ "lift_boot.py": "zone lift (level 2), 95% interval: west x3.71 [2.49-4.29], canada x3.19 [2.28-4.81], canada_east x1.68 [0.76-2.99] — real in the west and Canada",
+ "zone_threshold_blur.py": "lift at level 2, cells -> blurred zones: west x3.48 -> x3.71, canada x3.5 -> x3.19, canada_east x1.19 -> x1.68, east_us x0.0 -> x0.0 — blur changes the lift little, it does not erase it",
+ "verdicts.py": "23 experiments got a one-line verdict from their saved numbers"
+}

@@ -141,6 +141,7 @@ Read top to bottom: this is the order the pipeline runs.
 
 | Script | Question | Result |
 |---|---|---|
+| `backend/research/verdicts.py` | One-line verdicts with numbers for experiments that only left numbers (СВІТ-90, reads only) | `results/verdicts.json` + "verdict" in their json |
 | `backend/research/index_research.py` | Jury guide: which experiment asked what and what it found (table generated from docstrings + results/*.json "verdict") | `docs/RESEARCH.md`, `docs/RESEARCH.uk.md` |
 | `backend/research/baseline_rule.py` | Is the model better than the simple rule "drought + lightning"? (same LORO regions; rule with no training and a 2-feature regression, paired bootstrap of the gap) | `results/baseline_rule.json` |
 | `backend/research/calib_bins.py` | Is the risk honest in every region? (expected vs real fires in 5 risk bins, bootstrap of the top-bin gap; `--group` = Platt separately for east/west, `--live` = the east/west pairs saved in model.json) | `results/calib_bins.json`, `results/calib_bins_group.json`, `results/calib_bins_live.json` |

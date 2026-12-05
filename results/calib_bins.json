@@ -206,5 +206,6 @@
    199.76,
    206.8
   ]
- }
+ },
+ "verdict": "riskiest fifth, expected/real fires: west 249/477, canada 186/140, canada_east 15/8, east_us 207/3 — the riskiest fifth burns most in the west and Canada; in the east the level is too high"
 }

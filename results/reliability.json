@@ -812,5 +812,6 @@
     }
    ]
   }
- }
+ },
+ "verdict": "worst basket: fire in east_us promised 0.0048 vs real 0.00009 (x53.0 too high); sleeping in east_us_2022 x5.08 too high — trust percentages in the west and Canada, not in the eastern US"
 }

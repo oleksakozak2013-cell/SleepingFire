@@ -64,5 +64,6 @@
     0.735
    ]
   }
- }
+ },
+ "verdict": "fire AUC: small_under_10ha 0.695 [0.687, 0.704], large_10ha_plus 0.718 [0.697, 0.737] — big fires are caught at least as well"
 }

@@ -474,5 +474,6 @@
   "c_strict": 3,
   "c_loro": 2
  },
- "change_predict": true
+ "change_predict": true,
+ "verdict": "season features (day length, day of year) won fire AUC in 3 regions by time split and 4 by leave-one-region-out; change_predict=True"
 }

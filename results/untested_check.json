@@ -40,5 +40,6 @@
   "cells": 4173,
   "kept": 0.735,
   "rain_median": 3.7
- }
+ },
+ "verdict": "untested layer agrees with the tested model in the west (Spearman 0.783, keeps 37% of cells); Amazon keeps 74% — sane"
 }

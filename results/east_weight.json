@@ -34,5 +34,6 @@
    "fire": 0.7292,
    "holdover": 0.6525
   }
- }
+ },
+ "verdict": "west best weight 0.25 (fire AUC 0.7284 vs 0.7213 at 1.0); canada best weight 0.5 (fire AUC 0.7346 vs 0.7339 at 1.0) — eastern Canada changes the west by < 0.01"
 }

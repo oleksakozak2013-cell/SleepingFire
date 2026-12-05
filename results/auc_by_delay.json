@@ -86,5 +86,6 @@
     0.683
    ]
   }
- }
+ },
+ "verdict": "fire AUC by days after the strike: day_1 0.721 (2129 fires), days_2_3 0.68 (604 fires), day_4_plus 0.662 (953 fires) — late fires are harder, but still above chance"
 }

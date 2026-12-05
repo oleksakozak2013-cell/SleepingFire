@@ -90,5 +90,6 @@
     ]
    }
   }
- }
+ },
+ "verdict": "dry_after / rain_after add nothing: fire AUC diff 95% day_1 [-0.001, +0.001], days_2_3 [-0.003, +0.002], day_4_plus [-0.003, +0.001] — not added to the model"
 }

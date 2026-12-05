@@ -78,5 +78,6 @@
    "mean": 0.6956,
    "brier": 0.009149
   }
- }
+ },
+ "verdict": "dry>10 days and >20 strikes: promised 3.418% vs burned 2.503% (x1.37 over); capping dry days does not help: mean AUC 0.6994 -> 0.6978 / 0.6956"
 }

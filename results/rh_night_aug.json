@@ -40,5 +40,6 @@
  },
  "holds": [
   "n0_6_1d"
- ]
+ ],
+ "verdict": "in August only n0_6_1d (AUC 0.6545 -> 0.6696) holds of 3 night-humidity windows"
 }
