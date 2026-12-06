@@ -169,5 +169,34 @@
    "sleeping_lo": 0.545,
    "sleeping_hi": 0.568
   }
+ ],
+ "satellite": [
+  {
+   "region": "chaco",
+   "fires": 563,
+   "in_training": false,
+   "reversed": true,
+   "fire_auc": 0.419,
+   "fire_lo": 0.394,
+   "fire_hi": 0.446
+  },
+  {
+   "region": "andes_chile",
+   "fires": 83,
+   "in_training": false,
+   "reversed": false,
+   "fire_auc": 0.458,
+   "fire_lo": 0.401,
+   "fire_hi": 0.522
+  },
+  {
+   "region": "mexico_ca",
+   "fires": 1755,
+   "in_training": true,
+   "reversed": false,
+   "fire_auc": 0.804,
+   "fire_lo": 0.797,
+   "fire_hi": 0.811
+  }
  ]
 }
