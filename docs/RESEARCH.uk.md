@@ -2,7 +2,7 @@
 
 Кожен дослід відповідає на одне питання. Таблицю збирає `python backend/research/index_research.py` із самих скриптів і їхніх файлів результатів (руками не правити).
 
-66 дослідів.
+67 дослідів.
 
 | Питання | Файл | Результат (вердикт) | Що змінили в моделі |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | Чому сезон canada_east_2023 майже навмання: шум міток (FIRMS) і чи інакше там працюють ознаки. | `backend/research/canada_east_2023_check.py`<br>`results/canada_east_2023_check.json` | label_noise=False; max_noise_share=0.074; odd_features=fire:soil_before, holdover:soil_before; cause_found=True | нічого (лише перевірка) |
 | Чому схід Канади найслабший: окремі частини, вага ×2 у навчанні, знаки ознак там і деінде. | `backend/research/canada_east_gap.py`<br>`results/canada_east_gap.json` | east_sleeping_better_beyond_noise=False; worst_change_any_group=-0.0121; keep_x2=False | нічого (лише перевірка) |
 | CAUGHT LIVE VS CHANCE (SV7): do fires land in our live zones more often than luck would put them there? | `backend/research/caught_chance.py`<br>`results/caught_chance.json` | not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) | — |
+| СВІТ-100: why does the model rank Chaco BACKWARDS (leave-one-region-out fire AUC 0.42 < 0.5)? | `backend/research/chaco_flip.py`<br>`results/chaco_flip.json` | Chaco flips 5 features vs Mexico/database: rain_storm_mm chaco 0.591 vs mexico 0.405; rhmin_after chaco 0.582 vs mexico 0.228; vpd_after chaco 0.394 vs mexico 0.703; elev_m chaco … | нічого (лише перевірка) |
 | Чи краще вчити модель на «чистіших» сплячих (більше ударів поруч або коротше вікно)? | `backend/research/clean_labels.py`<br>`results/clean_labels.json` | n3=groups_better=1; groups_worse=0; groups=4; n5=groups_better=1; groups_worse=1; groups=4; d3=groups_better=1; groups_worse=3; groups=4; d5=groups_better=1; groups_worse=2; group… | нічого (лише перевірка) |
 | DOES THE MODEL SURVIVE COARSE LIGHTNING? (СВІТ-15, reads only, model.json NOT touched) | `backend/research/coarse_lightning.py`<br>`results/glm_coverage.json`, `results/coarse_lightning.json`, `results/coarse_parts.json` | regions_ok=canada, canada_east, east_us; passed=True; rule=fire AUC drop <= 0.03 and coarse AUC >= 0.6 in >= 3 of 4 regions | нічого (лише перевірка) |
 | STEP — how stable are the model weights? | `backend/research/coef_boot.py` | 30 of 30 weights keep their sign in 95% of bootstrap resamples | нічого (лише перевірка) |

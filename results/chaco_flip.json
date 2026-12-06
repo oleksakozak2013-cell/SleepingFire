@@ -1,0 +1,342 @@
+{
+ "features": {
+  "log_flashes": {
+   "mexico_ca": [
+    0.612,
+    0.599,
+    0.627
+   ],
+   "chaco": [
+    0.581,
+    0.553,
+    0.606
+   ],
+   "andes_chile": [
+    0.557,
+    0.492,
+    0.615
+   ],
+   "database": [
+    0.575,
+    0.57,
+    0.581
+   ]
+  },
+  "log_energy": {
+   "mexico_ca": [
+    0.529,
+    0.515,
+    0.542
+   ],
+   "chaco": [
+    0.559,
+    0.535,
+    0.58
+   ],
+   "andes_chile": [
+    0.602,
+    0.538,
+    0.664
+   ],
+   "database": [
+    0.553,
+    0.546,
+    0.559
+   ]
+  },
+  "rain_storm_mm": {
+   "mexico_ca": [
+    0.405,
+    0.392,
+    0.417
+   ],
+   "chaco": [
+    0.591,
+    0.565,
+    0.621
+   ],
+   "andes_chile": [
+    0.477,
+    0.416,
+    0.541
+   ],
+   "database": [
+    0.41,
+    0.404,
+    0.417
+   ]
+  },
+  "soil_before": {
+   "mexico_ca": [
+    0.711,
+    0.704,
+    0.718
+   ],
+   "chaco": [
+    0.57,
+    0.544,
+    0.597
+   ],
+   "andes_chile": [
+    0.523,
+    0.473,
+    0.57
+   ],
+   "database": [
+    0.504,
+    0.499,
+    0.509
+   ]
+  },
+  "tmax_after": {
+   "mexico_ca": [
+    0.71,
+    0.697,
+    0.722
+   ],
+   "chaco": [
+    0.403,
+    0.378,
+    0.428
+   ],
+   "andes_chile": [
+    0.629,
+    0.579,
+    0.678
+   ],
+   "database": [
+    0.44,
+    0.433,
+    0.446
+   ]
+  },
+  "rhmin_after": {
+   "mexico_ca": [
+    0.228,
+    0.221,
+    0.235
+   ],
+   "chaco": [
+    0.582,
+    0.558,
+    0.604
+   ],
+   "andes_chile": [
+    0.53,
+    0.474,
+    0.59
+   ],
+   "database": [
+    0.292,
+    0.287,
+    0.296
+   ]
+  },
+  "vpd_after": {
+   "mexico_ca": [
+    0.703,
+    0.692,
+    0.715
+   ],
+   "chaco": [
+    0.394,
+    0.371,
+    0.42
+   ],
+   "andes_chile": [
+    0.609,
+    0.548,
+    0.663
+   ],
+   "database": [
+    0.623,
+    0.617,
+    0.628
+   ]
+  },
+  "elev_m": {
+   "mexico_ca": [
+    0.756,
+    0.749,
+    0.763
+   ],
+   "chaco": [
+    0.427,
+    0.399,
+    0.454
+   ],
+   "andes_chile": [
+    0.389,
+    0.334,
+    0.44
+   ],
+   "database": [
+    0.709,
+    0.704,
+    0.713
+   ]
+  },
+  "relief_m": {
+   "mexico_ca": [
+    0.75,
+    0.74,
+    0.758
+   ],
+   "chaco": [
+    0.474,
+    0.447,
+    0.502
+   ],
+   "andes_chile": [
+    0.395,
+    0.34,
+    0.452
+   ],
+   "database": [
+    0.787,
+    0.782,
+    0.79
+   ]
+  },
+  "dry_days": {
+   "mexico_ca": [
+    0.596,
+    0.583,
+    0.61
+   ],
+   "chaco": [
+    0.473,
+    0.447,
+    0.498
+   ],
+   "andes_chile": [
+    0.492,
+    0.44,
+    0.554
+   ],
+   "database": [
+    0.639,
+    0.632,
+    0.646
+   ]
+  },
+  "wind_after": {
+   "mexico_ca": [
+    0.316,
+    0.306,
+    0.328
+   ],
+   "chaco": [
+    0.605,
+    0.582,
+    0.631
+   ],
+   "andes_chile": [
+    0.549,
+    0.476,
+    0.604
+   ],
+   "database": [
+    0.384,
+    0.378,
+    0.39
+   ]
+  }
+ },
+ "flips": {
+  "chaco": [
+   "rain_storm_mm",
+   "rhmin_after",
+   "vpd_after",
+   "elev_m",
+   "wind_after"
+  ],
+  "andes_chile": [
+   "elev_m",
+   "relief_m"
+  ]
+ },
+ "height": {
+  "chaco": {
+   "[0, 300)": {
+    "cells": 3293,
+    "fire_share": 0.146
+   },
+   "[300, 500)": {
+    "cells": 452,
+    "fire_share": 0.126
+   },
+   "[500, 1000)": {
+    "cells": 89,
+    "fire_share": 0.101
+   },
+   "[1000, 2000)": {
+    "cells": 77,
+    "fire_share": 0.104
+   },
+   "[2000, 6000)": {
+    "cells": 108,
+    "fire_share": 0.083
+   }
+  },
+  "andes_chile": {
+   "[0, 300)": {
+    "cells": 1258,
+    "fire_share": 0.006
+   },
+   "[300, 500)": {
+    "cells": 2596,
+    "fire_share": 0.008
+   },
+   "[500, 1000)": {
+    "cells": 3162,
+    "fire_share": 0.011
+   },
+   "[1000, 2000)": {
+    "cells": 2397,
+    "fire_share": 0.004
+   },
+   "[2000, 6000)": {
+    "cells": 3591,
+    "fire_share": 0.003
+   }
+  }
+ },
+ "chaco_split": {
+  "plain": {
+   "cells": 3745,
+   "fires": 537,
+   "auc": {
+    "log_flashes": 0.579,
+    "log_energy": 0.556,
+    "rain_storm_mm": 0.589,
+    "soil_before": 0.573,
+    "tmax_after": 0.39,
+    "rhmin_after": 0.587,
+    "vpd_after": 0.381,
+    "elev_m": 0.432,
+    "relief_m": 0.485,
+    "dry_days": 0.471,
+    "wind_after": 0.607
+   }
+  },
+  "mountains": {
+   "cells": 274,
+   "fires": 26,
+   "auc": {
+    "log_flashes": 0.522,
+    "log_energy": 0.494,
+    "rain_storm_mm": 0.554,
+    "soil_before": 0.454,
+    "tmax_after": 0.5,
+    "rhmin_after": 0.479,
+    "vpd_after": 0.515,
+    "elev_m": 0.475,
+    "relief_m": 0.513,
+    "dry_days": 0.477,
+    "wind_after": 0.478
+   }
+  }
+ },
+ "verdict": "Chaco flips 5 features vs Mexico/database: rain_storm_mm chaco 0.591 vs mexico 0.405; rhmin_after chaco 0.582 vs mexico 0.228; vpd_after chaco 0.394 vs mexico 0.703; elev_m chaco 0.427 vs mexico 0.756; wind_after chaco 0.605 vs mexico 0.316; plain has 537 of 563 fires -> split does not help"
+}
