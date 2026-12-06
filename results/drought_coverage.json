@@ -1,0 +1,125 @@
+{
+ "ready_at": 0.95,
+ "regions": [
+  {
+   "region": "west_2025",
+   "cells": 74282,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "west_2022",
+   "cells": 76140,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "mexico_ca",
+   "cells": 103275,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "cerrado",
+   "cells": 38026,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "canada_2021",
+   "cells": 22401,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "patagonia",
+   "cells": 9177,
+   "has_file": false,
+   "coverage": 0.0,
+   "ready": false
+  },
+  {
+   "region": "west_2020",
+   "cells": 45685,
+   "has_file": true,
+   "coverage": 0.743,
+   "ready": false
+  },
+  {
+   "region": "west",
+   "cells": 80472,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "west_2023",
+   "cells": 63461,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "west_2021",
+   "cells": 57509,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "canada_2023",
+   "cells": 31401,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "west_aug",
+   "cells": 73599,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "east_us",
+   "cells": 175698,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "canada_east",
+   "cells": 23907,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "canada_east_2023",
+   "cells": 20284,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "canada",
+   "cells": 18277,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  },
+  {
+   "region": "east_us_2022",
+   "cells": 157211,
+   "has_file": true,
+   "coverage": 1.0,
+   "ready": true
+  }
+ ],
+ "verdict": "rain30_mm ready in 10 of 17 regions; not yet: west_2025, west_2022, mexico_ca, cerrado, canada_2021, patagonia, west_2020"
+}
