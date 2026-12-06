@@ -2,7 +2,7 @@
 
 Кожен дослід відповідає на одне питання. Таблицю збирає `python backend/research/index_research.py` із самих скриптів і їхніх файлів результатів (руками не правити).
 
-63 дослідів.
+64 дослідів.
 
 | Питання | Файл | Результат (вердикт) | Що змінили в моделі |
 |---|---|---|---|
@@ -46,6 +46,7 @@
 | Чи можна змішати гірську й загальну модель так, щоб гори стали кращими, а 2022 не впав. | `backend/research/mountain_blend.py`<br>`results/mountain_blend.json` | 0.25=seasons_better=5; seasons_tested=7; drop_2022=0.0036; passed=True; 0.5=seasons_better=5; seasons_tested=7; drop_2022=0.0283; passed=False; 0.75=seasons_better=5; seasons_test… | нічого (лише перевірка) |
 | Чи змішування з гірською моделлю покращує те, що мапа СПРАВДІ показує в горах. | `backend/research/mountain_blend_map.py`<br>`results/mountain_blend_map.json`, `results/mountain_branch_check.json` | 0.25=seasons_better=4; seasons_tested=7; drop_2022=0.0053; passed=True; 0.5=seasons_better=3; seasons_tested=7; drop_2022=0.0291; passed=False; 0.75=seasons_better=4; seasons_test… | нічого (лише перевірка) |
 | Чи чесні відсотки сплячої пожежі в горах заходу після гірської гілки. | `backend/research/mountain_calib.py`<br>`results/mountain_calib.json` | brier_loss=-1e-06; ratio_after=1.02; honest=True; next=nothing: percentages honest | нічого (лише перевірка) |
+| Чи гірська гілка справді не шкодить: кожен західний сезон по черзі відкладено. | `backend/research/mountain_loro.py`<br>`results/mountain_loro.json` | seasons_tested=7; better=west_2020, west_2021, west_2025, west_aug; worse=[]; keep_branch=True; weight=0.25; next=keep the branch | нічого (лише перевірка) |
 | Чи краще ловить сплячі пожежі в горах окрема «гірська» модель, ніж загальна. | `backend/research/mountain_model.py`<br>`results/mountain_model.json` | True | нічого (лише перевірка) |
 | Чому в горах заходу 2021 і 2023 модель майже навмання ловить сплячі пожежі: інша погода чи шум міток. | `backend/research/mountain_seasons.py`<br>`results/mountain_seasons.json` | other weather (humidity-after sign flips, sleepers higher up), not label noise | нічого (лише перевірка) |
 | Чи модель бачить рівнинну частину заходу (на схід від −110°) так само добре, як гори. | `backend/research/plains_slice.py`<br>`results/plains_slice.json` | plains not worse: sleeping AUC 0.715 vs 0.664 in mountains | нічого (лише перевірка) |
