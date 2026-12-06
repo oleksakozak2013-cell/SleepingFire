@@ -25,6 +25,7 @@ What it does:
  16. Runs test_fig_langs.py  (About page pictures come in en/uk pairs with the same numbers).
  17. Runs test_phone_layout.py (4 pages fit a 375 px phone, text >= 14 px; SKIP without Chrome).
  17b. Runs test_research_index.py (docs/RESEARCH.md lists every experiment).
+ 17c. Runs test_accuracy_table.py (results/accuracy_table.csv and README accuracy line = loro_all.json).
  18. Runs summary_png.py      (redraws results/summary.png from the json files;
                                 the picture shown at the top of both READMEs).
 Input:  the files of this folder (code, model.json, results, site data); no network.
@@ -50,7 +51,7 @@ TESTS = ["test_predict.py", "test_site_numbers.py", "test_readme_numbers.py", "t
          "test_zone_build.py", "test_calib.py", "test_one_season.py", "test_boot.py", "test_why.py", "test_why_labels.py", "test_how_files.py",
          "test_explain_numbers.py", "test_late_big_numbers.py", "test_pack.py", "test_code_map.py",
          "test_docstrings.py", "test_fig_langs.py", "test_phone_layout.py", "test_how_glossary.py", "test_research_index.py",
-         "../figures/summary_png.py"]
+         "test_accuracy_table.py", "../figures/summary_png.py"]
 
 
 WARNINGS = []  # "WARNING" lines collected from the tests' output

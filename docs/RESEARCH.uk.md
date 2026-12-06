@@ -2,10 +2,11 @@
 
 Кожен дослід відповідає на одне питання. Таблицю збирає `python backend/research/index_research.py` із самих скриптів і їхніх файлів результатів (руками не правити).
 
-64 дослідів.
+65 дослідів.
 
 | Питання | Файл | Результат (вердикт) | Що змінили в моделі |
 |---|---|---|---|
+| Таблиця точності для журі: регіон -> AUC пожежі й сплячої з 95% бутстреп-інтервалом. | `backend/research/accuracy_table.py`<br>`results/loro_all.json` | 14 regions, 12 in training | — |
 | Чи бачить модель пожежу, що спала 4 доби? AUC окремо для пожеж 1-го, 2-3-го і 4+ дня. | `backend/research/auc_by_delay.py`<br>`results/auc_by_delay.json` | fire AUC by days after the strike: day_1 0.721 (2129 fires), days_2_3 0.68 (604 fires), day_4_plus 0.662 (953 fires) — late fires are harder, but still above chance | нічого (лише перевірка) |
 | Чи бачить модель великі пожежі? AUC окремо для малих (< 10 га) і великих (>= 10 га). | `backend/research/auc_by_size.py`<br>`results/auc_by_size.json` | fire AUC: small_under_10ha 0.695 [0.687, 0.704], large_10ha_plus 0.718 [0.697, 0.737] — big fires are caught at least as well | нічого (лише перевірка) |
 | Чи краща модель за просте правило «посуха + блискавка» на тих самих регіонах LORO. | `backend/research/baseline_rule.py`<br>`results/baseline_rule.json` | fire=regions=9; model_wins_clearly=6; rule_wins_clearly=0; mean_model=0.693; mean_rule=0.555; mean_rule2=0.572; holdover=regions=9; model_wins_clearly=7; rule_wins_clearly=0; mean… | нічого (лише перевірка) |
@@ -40,7 +41,7 @@
 | Чи допомагає «суха погода після грози» пізнім пожежам (4+ доби)? Дві нові ознаки, LORO до й після. | `backend/research/late_fire_features.py`<br>`results/late_fire_features.json` | dry_after / rain_after add nothing: fire AUC diff 95% day_1 [-0.001, +0.001], days_2_3 [-0.003, +0.002], day_4_plus [-0.003, +0.001] — not added to the model | нічого (лише перевірка) |
 | Чи пізні пожежі (4+ доби) часто «знаходять» чужий удар випадково? Зсуваємо дати ударів на ±7 діб. | `backend/research/late_label_noise.py`<br>`results/late_label_noise.json` | share of strike-fire matches that happen by chance: day_1 23%, days_2_3 64%, day_4_plus 95% — most 4+ day 'sleeping' fires are label noise | нічого (лише перевірка) |
 | IS THE ZONE LIFT REAL OR LUCK? (read-only check) | `backend/research/lift_boot.py` | zone lift (level 2), 95% interval: west x3.71 [2.49-4.29], canada x3.19 [2.28-4.81], canada_east x1.68 [0.76-2.99] — real in the west and Canada | нічого (лише перевірка) |
-| Одна таблиця «залиш-один-регіон» для всіх регіонів: AUC пожежі й сплячої, кількість пожеж, | `backend/research/loro_all.py`<br>`results/loro.json`, `results/loro_inpe.json`, `results/loro_all.json` | AUC fire 0.649–0.745, sleeping 0.567–0.719 | нічого (лише перевірка) |
+| Одна таблиця «залиш-один-регіон» для всіх регіонів: AUC пожежі й сплячої, кількість пожеж, | `backend/research/loro_all.py`<br>`results/loro.json`, `results/loro_inpe.json`, `results/loro_all.json` | 12 regions in training, AUC fire 0.607–0.773, sleeping 0.581–0.802 | нічого (лише перевірка) |
 | Перевірка «залиш-один-регіон»: вчимо на всіх інших, міряємо на цьому. | `backend/research/loro_check.py`<br>`results/loro.json`, `results/loro_nofirms.json`, `results/loro_firms_mexico_ca.json` | AUC fire/sleeping: west USA 0.701/0.665, Canada 0.762/0.710 | нічого (лише перевірка) |
 | IS A "SMARTER" MODEL REALLY BETTER? (СВ-ШІ1, reads only, model.json NOT touched) | `backend/research/model_compare.py`<br>`results/model_compare.json` | fire=boosting=regions_better_beyond_noise=0; regions=4; replaces_logistic=False; neural=regions_better_beyond_noise=0; regions=4; replaces_logistic=False; rule=regions_better_beyo… | нічого (лише перевірка) |
 | Чи можна змішати гірську й загальну модель так, щоб гори стали кращими, а 2022 не впав. | `backend/research/mountain_blend.py`<br>`results/mountain_blend.json` | 0.25=seasons_better=5; seasons_tested=7; drop_2022=0.0036; passed=True; 0.5=seasons_better=5; seasons_tested=7; drop_2022=0.0283; passed=False; 0.75=seasons_better=5; seasons_test… | нічого (лише перевірка) |

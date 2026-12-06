@@ -23,7 +23,7 @@ python -m sleeping_fire predict --at 2024-07-17T06
 ```
 
 1. `pip install` installs the libraries (pandas, scikit-learn…) and the `sleeping_fire` package.
-2. `check_all.py` runs 22 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"22 of 22 OK"**.
+2. `check_all.py` runs 23 checks in about 15 seconds, offline, straight after `git clone` (the small data files it needs are in git). Expect **"23 of 23 OK"**.
 3. `predict --at 2024-07-17T06` replays the forecast at 06:00 UTC on 17 July 2024, during the
    Oregon storm. It needs the internet (GOES lightning, Open-Meteo weather) and takes about
    6 minutes, so it is optional. Expect `спалахів: 82645` (flashes) and `клітинок: 6700` (cells),
@@ -57,10 +57,11 @@ All checks live in `backend/tests/`:
 | 17 | `test_phone_layout.py` | all 4 site pages fit a 375 px phone with no sideways scroll, text ≥ 14 px (skipped without Chrome) | ~10 s |
 | 17b | `test_how_glossary.py` | glossary: all 7 terms are in HOW_IT_WORKS.md (en) and in the Ukrainian glossary of README.md | <1 s |
 | 17c | `test_research_index.py` | experiments guide docs/RESEARCH.md (and .uk) has a row for every experiment in backend/research/ | <1 s |
+| 17d | `test_accuracy_table.py` | accuracy table results/accuracy_table.csv and the "Accuracy in a place the model never saw" line = results/loro_all.json | <1 s |
 | 18 | `summary_png.py` | redraws `results/summary.png` (the picture at the top) from the result files | ~3 s |
 | 19 | `test_one_season.py` | the “one season is not the truth” sentence on the about page carries the numbers from `results/mountain_calib.json` (one western season ×min…×max of the real fires, all together ×pooled)| 1 s |
 
-**"22 of 22 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
+**"23 of 23 OK"** means all checks passed; any failure prints `[FAIL]` and the script exits
 with code 1. The checks only read saved results, so they work offline; re-downloading the
 data and re-training is described below in "Reproduce in 5 steps".
 
@@ -318,7 +319,7 @@ holdover fires, so such regions are always labelled “coarse source” on the m
   GLM lightning covers 22% of Earth's land (24% without Antarctica); the model is trained and checked
   leave-one-region-out on 8% of land (12.1 million km²: the US and Canada up to ~56°N); another 14%
   has lightning but no check. Forests (Copernicus LC100 2019, coarsened to 0.5°: `backend/research/forest_grid.py`): Earth has 36.3 million km² of closed forest (FAO 2020: 40.6), 49.5 with open forest (LC100 open forest also takes in wooded savanna). Lightning is seen over 35% of closed forests (32% of all), trained and checked on 11% (11%), no check on 24% (21%).
-- **Accuracy in a place the model never saw** (`python backend/research/loro_all.py` → `results/loro_all.json`, 29 Nov 2026): leave-one-region-out for 8 regions and seasons, fire AUC from 0.649 (eastern Canada, only 22 fires, interval 0.54–0.75) to 0.745 (Canada), sleeping fire from 0.567 (eastern US, 3 sleeping fires, interval 0.39–0.67) to 0.719 (Canada 2023); intervals are narrow only where there are hundreds of fires. Cerrado (0.579) and Patagonia (0.576) missed the 0.6 bar and are not used in training.
+- **Accuracy in a place the model never saw** (`python backend/research/loro_all.py` → `results/loro_all.json`; jury table — `python backend/research/accuracy_table.py` → `results/accuracy_table.csv`, 6 Dec 2026): leave-one-region-out for 12 regions and seasons, fire AUC from 0.607 (eastern Canada 2023, interval 0.56–0.65) to 0.773 (eastern US 2022, interval 0.73–0.82), sleeping fire from 0.581 (eastern Canada 2023, interval 0.54–0.62) to 0.802 (eastern US 2022, only 28 sleeping fires, interval 0.74–0.86); intervals are narrow only where there are hundreds of fires. Cerrado (0.578) and Patagonia (0.561) missed the 0.6 bar and are not used in training.
 - "Found" time ≠ ignition time: a fire may have been noticed late. So the delay is an
   upper bound for ignition time and a lower bound for smouldering time after the last strike.
 - GLM sees in-cloud and cloud-to-ground flashes together; some flashes never touched the ground.
