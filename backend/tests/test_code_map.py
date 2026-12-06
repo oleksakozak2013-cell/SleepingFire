@@ -8,7 +8,9 @@ Two rules, so the code map for the GENIUS jury never goes stale:
   3. every step of `python -m sleeping_fire` (STEPS in __main__.py) has a table row
      "| `python -m sleeping_fire <step>` | what a person sees |" with a real sentence;
   4. every step is named in the "whole path" picture (between <!-- flow --> markers);
-  5. every step has its command in the "How it works" table of README.md and README.en.md.
+  5. every step has its command in the "How it works" table of README.md and README.en.md;
+  6. every file and function in the "one strike" chain (between <!-- chain --> markers)
+     exists: the file is there and has `def <function>(`.
 Input:  docs/CODE_MAP.md, README.md, README.en.md and the files of the project
 Output: "OK ..." or what is missing
 Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
@@ -62,7 +64,25 @@ def steps_not_in_readme(name):
     return [s for s in STEPS if s not in named]
 
 
+def broken_chain(text):
+    """Rows of the "one strike" chain whose file or function does not exist; [] if all real."""
+    m = re.search(r"<!-- chain -->(.*?)<!-- /chain -->", text, re.S)
+    if not m:
+        return ["no <!-- chain --> block"]
+    rows = re.findall(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*`(\w+)`\s*\|", m.group(1), re.M)
+    bad = []
+    for path, func in rows:
+        full = os.path.join(ROOT, path)
+        if not os.path.exists(full) or f"def {func}(" not in open(full, encoding="utf-8").read():
+            bad.append(f"{path}:{func}")
+    return bad if len(rows) >= 8 else bad + [f"only {len(rows)} rows"]
+
+
 def main():
+    bad = broken_chain(open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read())
+    if bad:
+        print(f"FAIL: the 'one strike' chain in CODE_MAP.md names what does not exist: {bad}")
+        sys.exit(1)
     for readme in ("README.md", "README.en.md"):
         lost = steps_not_in_readme(readme)
         if lost:

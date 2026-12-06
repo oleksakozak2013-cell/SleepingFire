@@ -10,6 +10,27 @@ English docstring: what it does, what goes in, what comes out, how to run it.
 Where each file and folder lives is written once, in `backend/sleeping_fire/paths.py`.
 Check that everything works: `python backend/tests/check_all.py`.
 
+## One strike, from the sky to the map
+
+What happens to a single lightning strike, one line per step: the file, the function
+that does it, and what it does (`backend/tests/test_code_map.py` fails if a file or a
+function named here does not exist).
+
+<!-- chain -->
+| Step | File | Function | What it does |
+|---|---|---|---|
+| Lightning | `backend/sleeping_fire/sources/lightning.py` | `flashes` | Reads the strikes of one hour from the satellite files (time, place). |
+| Cell | `backend/sleeping_fire/cells.py` | `grid_key` | Puts every strike into its small square of the map. |
+| Fire label | `backend/sleeping_fire/cells.py` | `cells` | For every struck square: did a fire start there later, and how many days later. |
+| Weather | `backend/sleeping_fire/model/predict.py` | `cell_features` | Adds heat, dryness, rain, wind, soil and ground to the square. |
+| Model | `backend/sleeping_fire/model/train.py` | `fit` | Learns which weather and ground make a strike start a fire. |
+| Mountain branch | `backend/sleeping_fire/model/mountain.py` | `blended_z` | In the western mountains mixes in a model trained only on mountain squares. |
+| Calibration | `backend/sleeping_fire/model/calibrate.py` | `platt` | Turns the model's score into an honest percentage. |
+| Risk of a square | `backend/sleeping_fire/model/predict.py` | `prob` | Gives today's struck square its chance of a fire, now and sleeping. |
+| Zone | `backend/sleeping_fire/map/zones.py` | `build` | Joins risky squares into smooth x2 / x4 zones. |
+| Map | `backend/sleeping_fire/site/build.py` | `main` | Writes the website pages with the zones, the storm player and the helper. |
+<!-- /chain -->
+
 ## The whole path in one picture
 
 Data → cells → model → calibration → zones → map. One sentence per stage; the commands
