@@ -370,6 +370,9 @@ def texts(st):
         ab_h_t="Does heat make lightning fires more likely?",
         ab_h="GENIUS asks about heat, so we checked it honestly instead of assuming it. Left: how well the model finds fires in each storm season against how hot it was after the storm. Middle: share of cells that burned, from the coolest to the hottest quarter. Right: the same comparison inside lowlands, middle and mountains — the coolest cells are also the highest, so part of the effect is elevation, not heat.",
         fig_heat="Vertical lines show the 95% interval. A ratio of 1× means heat changes nothing.",
+        ab_a_t="How accurate is it in a place it never saw?",
+        ab_a="Each row is one region and season. We trained the model on all the other regions and tested it on this one, so it is a fair exam. The dot is the AUC, the line is its 95% interval from resampling. A region is used for training only if its fire AUC clears 0.6; grey rows did not.",
+        fig_acc="Dashed line: 0.6, our bar. Dotted line: 0.5, a coin toss. Numbers come straight from the accuracy table.",
         ab_l_t="Honest limits",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
              f"<li>{season_text(cal, 'en')} Weather grid is ~25 km.</li>"
@@ -481,6 +484,9 @@ def texts(st):
         ab_h_t="Чи спека робить пожежі від блискавок частішими?",
         ab_h="GENIUS питає про спеку, тож ми чесно перевірили це, а не взяли на віру. Ліворуч: як добре модель знаходить пожежі в кожному сезоні гроз проти того, як спекотно було після грози. Посередині: частка клітинок, що згоріли, від найхолоднішої до найспекотнішої чверті. Праворуч: те саме порівняння в низинах, середині й горах — найхолодніші клітинки водночас найвищі, тож частина ефекту — висота, а не спека.",
         fig_heat="Вертикальні лінії — 95% інтервал. 1× означає, що спека нічого не міняє.",
+        ab_a_t="Наскільки точно в місці, якого модель не бачила?",
+        ab_a="Кожен рядок — один регіон і сезон. Модель навчали на всіх інших регіонах і перевіряли на цьому, тож це чесний іспит. Точка — AUC, лінія — її 95% інтервал із перевибірок. Регіон беремо в навчання, лише якщо AUC пожежі вища за 0,6; сірі рядки — ні.",
+        fig_acc="Штрихова лінія — 0,6, наш поріг. Пунктир — 0,5, підкидання монети. Числа — просто з таблиці точності.",
         ab_l_t="Чесні обмеження",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
              f"<li>{season_text(cal, 'uk')} Сітка погоди ~25 км.</li>"

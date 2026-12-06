@@ -6,10 +6,11 @@ What: the wide jury pictures (what AUC means, what lift means, which feature mat
   7 inch wide at 150 dpi = 1050 px; on a phone the picture is ~350 px wide, so 1 pt of text
   is ~0.5 px and the smallest text here (fontsize 26) is ~13-14 px.
 Input:  results/calibration.json, results/lift_boot.csv, results/feat_importance.csv,
-        results/night_rh.json (the files the wide pictures are drawn from; nothing is trained)
-Output: results/phone/{auc,lift,importance,night_rh}_{en,uk}.png
+        results/night_rh.json, results/accuracy_table.csv (the files the wide pictures are
+        drawn from; nothing is trained)
+Output: results/phone/{auc,lift,importance,night_rh,accuracy}_{en,uk}.png
 Run:    python backend/figures/phone_figs.py
-        python backend/figures/phone_figs.py --check   (all 8 pictures exist, tall, 1050 px wide)
+        python backend/figures/phone_figs.py --check   (all 10 pictures exist, tall, 1050 px wide)
 
 Телефонні версії картинок сторінки «Про проєкт»: панелі одна під одною, великий текст, en і uk.
 """
@@ -240,7 +241,42 @@ def night_rh_fig(lang):
     save(fig, "night_rh", lang)
 
 
-DRAW = {"auc": auc_fig, "lift": lift_fig, "importance": importance_fig, "night_rh": night_rh_fig}
+# ---------- accuracy forest: fire on top, sleeping fire under it (SVIT-102) ----------
+
+def accuracy_fig(lang):
+    """Same rows and numbers as figures/accuracy_fig.py (accuracy_table.csv only), one column."""
+    from figures.accuracy_fig import collect, NAMES, TEXT, FIRE, SLEEP, GREY
+    t, names = TEXT[lang], NAMES[lang]
+    rows = collect()
+    fig, axes = plt.subplots(2, 1, figsize=(W, 4.5 + 1.1 * len(rows)), sharey=True)
+    for ax, key, colour, title in ((axes[0], "fire", FIRE, t["fire"]), (axes[1], "sleeping", SLEEP, t["sleep"])):
+        for i, r in enumerate(rows):
+            c = colour if r["in_training"] else GREY
+            ax.plot([r[f"{key}_lo"], r[f"{key}_hi"]], [i, i], color=c, lw=5)
+            ax.plot(r[f"{key}_auc"], i, "o", color=c, ms=11, markeredgecolor="black", markeredgewidth=1)
+            ax.text(r[f"{key}_hi"] + 0.008, i, dec(r[f"{key}_auc"], lang), va="center", fontsize=FS - 12)
+        ax.axvline(0.6, color="black", lw=2, ls="--")
+        ax.axvline(0.5, color=GREY, lw=2, ls=":")
+        ax.set_xlim(0.44, 0.96)
+        ax.set_title(wrap(title, 22), fontsize=FS - 4, fontweight="bold")
+        ax.tick_params(axis="x", labelsize=FS - 10)
+        ax.grid(axis="x", alpha=0.3)
+        ax.set_yticks(range(len(rows)))
+        ax.set_yticklabels([wrap(names.get(r["region"], r["region"]), 14) + ("" if r["in_training"] else " *")
+                            for r in rows], fontsize=FS - 12)
+        ax.tick_params(axis="y", labelleft=True)
+    axes[0].invert_yaxis()
+    handles = [plt.Line2D([], [], color="black", ls="--", lw=2, label=t["bar"]),
+               plt.Line2D([], [], color=GREY, ls=":", lw=2, label=t["coin"]),
+               plt.Line2D([], [], color=GREY, lw=5, label="* " + t["out"])]
+    fig.legend(handles=handles, loc="lower center", ncol=1, frameon=False, fontsize=FS - 8)
+    fig.suptitle(wrap(t["title"], 30), fontsize=FS - 2, fontweight="bold")
+    fig.tight_layout(rect=(0, 0.07, 1, 0.94))
+    save(fig, "accuracy", lang)
+
+
+DRAW = {"auc": auc_fig, "lift": lift_fig, "importance": importance_fig, "night_rh": night_rh_fig,
+        "accuracy": accuracy_fig}
 
 
 def check():

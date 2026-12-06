@@ -15,6 +15,8 @@ or an English and a Ukrainian picture that show different numbers. Checks:
      Ukrainian are longer, so the plot area is a little narrower).
   4) heat (third pair, SVIT-50): `heat_fig.py --check` passes, colour gap < 8 % as above, and the
      tall phone versions (<source srcset> in <picture>) come in an en/uk pair of the same size.
+  5) accuracy forest (fourth pair, SVIT-102): `accuracy_fig.py --check` passes (numbers ==
+     accuracy_table.csv), same colour amount in both languages, and its phone pair is on the page.
 """
 import base64
 import io
@@ -53,7 +55,7 @@ def main():
     pairs = [(pics[i][1], pics[i + 1][1]) for i in range(0, len(pics), 2)]
     for n, (en, uk) in enumerate(pairs, 1):
         assert en.shape == uk.shape, f"pair {n}: sizes differ {en.shape} vs {uk.shape}"
-    assert len(pairs) == 3, f"expected 3 pairs (delays, night humidity, heat), got {len(pairs)} - update this test"
+    assert len(pairs) == 4, f"expected 4 pairs (delays, night humidity, heat, accuracy), got {len(pairs)} - update this test"
 
     h_en, _ = colour_hist(pairs[0][0])
     h_uk, _ = colour_hist(pairs[0][1])
@@ -68,8 +70,23 @@ def main():
     assert gap < 0.08, f"night humidity: coloured pixels differ by {gap:.1%} between en and uk"
 
     heat_gap = check_heat(html, pairs[2])
+    acc_gap = check_accuracy(html, pairs[3])
     print(f"OK: {len(pairs)} en/uk picture pairs, delay bars identical, night humidity "
-          f"numbers == source files, colour gap {gap:.1%}, heat gap {heat_gap:.1%} + phone pair")
+          f"numbers == source files, colour gap {gap:.1%}, heat gap {heat_gap:.1%}, "
+          f"accuracy gap {acc_gap:.1%} + phone pairs")
+
+
+def check_accuracy(html, pair):
+    """Accuracy forest: drawn from accuracy_table.csv only, same dots in both languages, phone pair present."""
+    r = subprocess.run([sys.executable, str(paths.ROOT / "backend" / "figures" / "accuracy_fig.py"), "--check"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, "accuracy_fig.py --check failed: " + (r.stdout + r.stderr).strip()[-300:]
+    _, n_en = colour_hist(pair[0])
+    _, n_uk = colour_hist(pair[1])
+    gap = abs(n_en - n_uk) / max(n_en, n_uk)
+    assert gap < 0.08, f"accuracy: coloured pixels differ by {gap:.1%} between en and uk"
+    assert html.count('srcset="data:image/png;base64,') >= 2 and 'data-t="fig_acc"' in html,         "accuracy: phone version missing on about.html"
+    return gap
 
 
 def check_heat(html, pair):
