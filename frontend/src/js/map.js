@@ -219,7 +219,7 @@ map.on('click',e=>{document.getElementById('lyp').style.display='none';if(!READY
  const f=map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:CL}).sort((a,b)=>CL.indexOf(a.layer.id)-CL.indexOf(b.layer.id))[0];
  if(f){const q=f.properties,id=f.layer.id;if(id==='animF'||id==='animS')ANIM[q.ai].card();else if(id==='caught')CCARD[q.i]();else if(id==='active')ACARD[q.i]();else fireCard(FIRES[q.fi]);return}
  const z=map.queryRenderedFeatures(p,{layers:['zones-f']})[0];if(z){zoneCard(ZF[z.properties.zi],ll);return}
- const u=map.queryRenderedFeatures(p,{layers:['unt-f']})[0];if(u){const q=UF[u.properties.ui].properties;sheet(`<h3>${T('unt_t')} <span class="pill" style="background:#7048e8">${T('lv'+q.level)}</span></h3><div class="sub">${ll2(ll.lat,ll.lng)}</div><p style="margin:6px 0">${T('unt_s')}</p>`);return}
+ const u=map.queryRenderedFeatures(p,{layers:['unt-f']})[0];if(u){const q=UF[u.properties.ui].properties;sheet(`<h3>${T('unt_t')} <span class="pill" style="background:#7048e8">${T('lv'+q.level)}</span></h3><div class="sub">${ll2(ll.lat,ll.lng)}</div><p style="margin:6px 0">${T('unt_s')}</p>${REV.some(b=>ll.lng>=b[0]&&ll.lng<=b[2]&&ll.lat>=b[1]&&ll.lat<=b[3])?`<p style="margin:6px 0;color:#b91c1c"><b>⚠ ${T('unt_rev')}</b></p>`:''}`);return}
  spotCard(ll)});
 CL.concat(['zones-f','unt-f']).forEach(l=>{map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
 document.querySelectorAll('#ds button').forEach(b=>b.onclick=()=>{WAITF=null;cur=b.dataset.k;document.getElementById('sheet').style.display='none';build();

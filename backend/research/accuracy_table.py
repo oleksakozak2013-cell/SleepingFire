@@ -4,7 +4,11 @@ What it does: turns the leave-one-region-out results (results/loro_all.json, mad
   one-line summary used in README.md / README.en.md (lowest and highest AUC among the
   regions the model trusts). Does NOT retrain anything: rerun loro_all.py first if the
   model changed.
-Input:  results/loro_all.json
+  СВІТ-101: column `reversed` = fire AUC and the top of its 95% interval are both below 0.5
+  (the model ranks fires backwards: satellite labels there are not lightning fires, e.g. Chaco).
+  Satellite regions measured only in results/firms_label_filter.json (Chaco, Andes, Mexico)
+  are added as extra rows (source=label_filter, sleeping count unknown -> empty, not drawn).
+Input:  results/loro_all.json, results/firms_label_filter.json
 Output: results/accuracy_table.csv (one row per region) and the summary lines on screen.
 Run:    python backend/research/accuracy_table.py
 
@@ -14,11 +18,18 @@ import csv
 import json
 
 from sleeping_fire import paths
+from sleeping_fire.config import TRAIN_FIRMS
 
 SOURCE = paths.RESULTS / "loro_all.json"
+LABEL_FILTER = paths.RESULTS / "firms_label_filter.json"
 OUT = paths.RESULTS / "accuracy_table.csv"
 COLUMNS = ["region", "fires", "sleeping", "fire_auc", "fire_lo", "fire_hi",
-           "sleeping_auc", "sleeping_lo", "sleeping_hi", "in_training"]
+           "sleeping_auc", "sleeping_lo", "sleeping_hi", "in_training", "reversed", "source"]
+
+
+def is_reversed(r):
+    """True when the model is surely backwards there: fire AUC and its 95% upper bound below 0.5."""
+    return r["fire_auc"] < 0.5 and r["fire_hi"] < 0.5
 
 
 def load(path=SOURCE):
@@ -34,8 +45,36 @@ def rows(regions):
         out.append({"region": name, "fires": r["fires"], "sleeping": r["sleeping"],
                     "fire_auc": r["fire"], "fire_lo": r["fire_ci95"][0], "fire_hi": r["fire_ci95"][1],
                     "sleeping_auc": r["holdover"], "sleeping_lo": r["holdover_ci95"][0],
-                    "sleeping_hi": r["holdover_ci95"][1], "in_training": bool(r["in_training"])})
-    return sorted(out, key=lambda x: -x["sleeping_auc"])
+                    "sleeping_hi": r["holdover_ci95"][1], "in_training": bool(r["in_training"]),
+                    "source": "loro_all"})
+    out.sort(key=lambda x: -x["sleeping_auc"])
+    for r in out:
+        r["reversed"] = is_reversed(r)
+    return out
+
+
+def extra_rows(known, path=LABEL_FILTER):
+    """Satellite regions measured only by firms_label_filter.py (unfiltered labels), not in `known`."""
+    if not path.exists():
+        return []
+    out = []
+    for name, r in json.load(open(path, encoding="utf-8"))["regions"].items():
+        if name in known:
+            continue
+        f, h = r["fire"]["all"], r["holdover"]["all"]
+        row = {"region": name, "fires": r["fires"], "sleeping": "", "fire_auc": f["auc"],
+               "fire_lo": f["ci95"][0], "fire_hi": f["ci95"][1], "sleeping_auc": h["auc"],
+               "sleeping_lo": h["ci95"][0], "sleeping_hi": h["ci95"][1], "in_training": name in TRAIN_FIRMS,
+               "source": "label_filter"}
+        row["reversed"] = is_reversed(row)
+        out.append(row)
+    return out
+
+
+def build():
+    """The whole table: loro_all regions, then the extra satellite regions."""
+    table = rows(load())
+    return table + extra_rows({r["region"] for r in table})
 
 
 def write_csv(table, path=OUT):
@@ -47,8 +86,9 @@ def write_csv(table, path=OUT):
 
 
 def extremes(table, col):
-    """(lowest row, highest row) by column `col` among regions used in training."""
-    used = [r for r in table if r["in_training"]]
+    """(lowest row, highest row) by column `col` among loro_all regions used in training
+    (the README line cites loro_all.json, so the extra satellite rows stay out)."""
+    used = [r for r in table if r["in_training"] and r["source"] == "loro_all"]
     return min(used, key=lambda r: r[col]), max(used, key=lambda r: r[col])
 
 
@@ -64,18 +104,20 @@ def summary_numbers(table):
 def print_summary(table):
     """Print counts and the lowest / highest AUC, for the README line."""
     used = [r for r in table if r["in_training"]]
-    print(f"{len(used)} regions in training, {len(table) - len(used)} below the bar")
+    print(f"{len(used)} regions in training, {len(table) - len(used)} below the bar or not checked")
     for col, lo, hi in (("fire_auc", "fire_lo", "fire_hi"), ("sleeping_auc", "sleeping_lo", "sleeping_hi")):
         for tag, r in zip(("min", "max"), extremes(table, col)):
             print(f"  {col} {tag}: {r['region']} {r[col]:.3f} [{r[lo]:.2f}-{r[hi]:.2f}] "
                   f"fires={r['fires']} sleeping={r['sleeping']}")
     for r in table:
-        if not r["in_training"]:
+        if r["reversed"]:
+            print(f"  REVERSED (labels not lightning fires): {r['region']} fire {r['fire_auc']:.3f}")
+        elif not r["in_training"]:
             print(f"  not in training: {r['region']} fire {r['fire_auc']:.3f} sleeping {r['sleeping_auc']:.3f}")
 
 
 def main():
-    table = rows(load())
+    table = build()
     write_csv(table)
     print_summary(table)
     print(f"-> {OUT}")

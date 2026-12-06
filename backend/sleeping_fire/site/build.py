@@ -121,7 +121,7 @@ def map_values(st):
                          cells=md.load("cells_live.json"), fires=[], active=md.load("active_live.json", [])[:3000],
                          caught=st["caught_log"], flashes=md.land_flashes(), stats=st["live"])}
     css, js = maplibre()
-    return dict(maplibre_css=css, maplibre_js=js, basemap=compact(md.basemap()), trains=json.dumps(md.trains()),
+    return dict(maplibre_css=css, maplibre_js=js, basemap=compact(md.basemap()), trains=json.dumps(md.trains()), rev=json.dumps(md.reversed_boxes()),
                 thin=json.dumps(md.thin()), cities=compact(CITIES, ensure_ascii=False), map_data=compact(data))
 
 

@@ -60,11 +60,12 @@ def out_json():
 
 
 def collect():
-    """Rows to draw, taken from the CSV only, in its order."""
+    """Rows to draw, taken from the CSV only, in its order: leave-one-region-out rows only
+    (satellite rows from firms_label_filter.json have no sleeping-fire count, СВІТ-101)."""
     with open(csv_path(), encoding="utf-8") as f:
         return [dict(region=r["region"], fires=int(r["fires"]), sleeping=int(r["sleeping"]),
                      in_training=r["in_training"] == "True", **{c: float(r[c]) for c in COLS})
-                for r in csv.DictReader(f)]
+                for r in csv.DictReader(f) if r.get("source", "loro_all") == "loro_all"]
 
 
 def fmt(x, lang):

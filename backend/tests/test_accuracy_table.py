@@ -8,6 +8,8 @@ Checks:
      with a decimal comma. So a rerun of loro_all.py cannot leave stale numbers there.
   3. The jury picture (backend/figures/accuracy_fig.py) was drawn from this CSV:
      results/accuracy_fig.json == accuracy_table.csv, both png exist (SVIT-98).
+  4. Column `reversed` (СВІТ-101): Chaco is reversed (labels are not lightning fires),
+     Mexico is not; the map note reads the same CSV.
 Input:  results/loro_all.json, results/accuracy_table.csv, README.md, README.en.md
 Output: "OK ..." and exit code 0, or what differs and exit code 1
 Run:    python backend/tests/test_accuracy_table.py
@@ -21,7 +23,7 @@ if hasattr(sys.stdout, "reconfigure"):  # Windows console: print UTF-8 without e
     sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(paths.ROOT / "backend" / "research"))
-from accuracy_table import OUT, load, rows, summary_numbers  # noqa: E402
+from accuracy_table import OUT, build, summary_numbers  # noqa: E402
 
 NUM_COLS = ["fire_auc", "fire_lo", "fire_hi", "sleeping_auc", "sleeping_lo", "sleeping_hi"]
 
@@ -60,6 +62,14 @@ def check_readme(table):
     return bad
 
 
+def check_reversed():
+    """Problems: Chaco must be marked reversed, Mexico must not (СВІТ-101)."""
+    with open(OUT, encoding="utf-8") as f:
+        rev = {r["region"]: r.get("reversed") == "True" for r in csv.DictReader(f)}
+    bad = [] if rev.get("chaco") is True else ["chaco not marked reversed"]
+    return bad + (["mexico_ca marked reversed"] if rev.get("mexico_ca", False) else [])
+
+
 def check_fig():
     """Problems: the accuracy picture was not drawn from the current CSV."""
     sys.path.insert(0, str(paths.ROOT / "backend" / "figures"))
@@ -72,8 +82,8 @@ def check_fig():
 
 
 def main():
-    table = rows(load())
-    bad = check_csv(table) + check_readme(table) + check_fig()
+    table = build()
+    bad = check_csv(table) + check_readme(table) + check_fig() + check_reversed()
     if bad:
         print("FAIL accuracy table:", "; ".join(bad), "- run python backend/research/accuracy_table.py, fix README")
         sys.exit(1)

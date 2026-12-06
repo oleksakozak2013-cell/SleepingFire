@@ -37,6 +37,19 @@ def trains():
     return boxes + [FIRMS_REGIONS[k][0] for k in TRAIN_FIRMS if (paths.results_dir(k) / "cells.csv").exists()]
 
 
+def reversed_boxes():
+    """Boxes of satellite regions where the model ranks fires backwards (СВІТ-101):
+    `reversed` rows of results/accuracy_table.csv. The "untested" card warns there."""
+    import csv
+    from sleeping_fire.config import FIRMS_REGIONS
+    path = paths.RESULTS / "accuracy_table.csv"
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as f:
+        names = [r["region"] for r in csv.DictReader(f) if r.get("reversed") == "True"]
+    return [FIRMS_REGIONS[k][0] for k in names if k in FIRMS_REGIONS]
+
+
 def thin():
     """Region boxes in the same order zones.py uses (first matching box wins), with the number of
     sleeping fires behind them and whether the x2 lift is proven (lower 95% bound > 1, lift_boot.py).
