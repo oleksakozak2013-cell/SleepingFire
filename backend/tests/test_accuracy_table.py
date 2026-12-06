@@ -6,6 +6,8 @@ Checks:
   2. The "loro_all.json" line of README.en.md contains the lowest / highest fire and
      sleeping-fire AUC (3 decimals) and their intervals (2 decimals); README.md the same
      with a decimal comma. So a rerun of loro_all.py cannot leave stale numbers there.
+  3. The jury picture (backend/figures/accuracy_fig.py) was drawn from this CSV:
+     results/accuracy_fig.json == accuracy_table.csv, both png exist (SVIT-98).
 Input:  results/loro_all.json, results/accuracy_table.csv, README.md, README.en.md
 Output: "OK ..." and exit code 0, or what differs and exit code 1
 Run:    python backend/tests/test_accuracy_table.py
@@ -58,9 +60,20 @@ def check_readme(table):
     return bad
 
 
+def check_fig():
+    """Problems: the accuracy picture was not drawn from the current CSV."""
+    sys.path.insert(0, str(paths.ROOT / "backend" / "figures"))
+    import accuracy_fig
+    try:
+        accuracy_fig.check()
+    except (AssertionError, OSError) as e:
+        return [f"accuracy picture: {e} - run python backend/figures/accuracy_fig.py"]
+    return []
+
+
 def main():
     table = rows(load())
-    bad = check_csv(table) + check_readme(table)
+    bad = check_csv(table) + check_readme(table) + check_fig()
     if bad:
         print("FAIL accuracy table:", "; ".join(bad), "- run python backend/research/accuracy_table.py, fix README")
         sys.exit(1)

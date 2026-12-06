@@ -320,6 +320,8 @@ holdover fires, so such regions are always labelled “coarse source” on the m
   leave-one-region-out on 8% of land (12.1 million km²: the US and Canada up to ~56°N); another 14%
   has lightning but no check. Forests (Copernicus LC100 2019, coarsened to 0.5°: `backend/research/forest_grid.py`): Earth has 36.3 million km² of closed forest (FAO 2020: 40.6), 49.5 with open forest (LC100 open forest also takes in wooded savanna). Lightning is seen over 35% of closed forests (32% of all), trained and checked on 11% (11%), no check on 24% (21%).
 - **Accuracy in a place the model never saw** (`python backend/research/loro_all.py` → `results/loro_all.json`; jury table — `python backend/research/accuracy_table.py` → `results/accuracy_table.csv`, 6 Dec 2026): leave-one-region-out for 12 regions and seasons, fire AUC from 0.607 (eastern Canada 2023, interval 0.56–0.65) to 0.773 (eastern US 2022, interval 0.73–0.82), sleeping fire from 0.581 (eastern Canada 2023, interval 0.54–0.62) to 0.802 (eastern US 2022, only 28 sleeping fires, interval 0.74–0.86); intervals are narrow only where there are hundreds of fires. Cerrado (0.578) and Patagonia (0.561) missed the 0.6 bar and are not used in training.
+
+  ![Accuracy in every region: AUC and 95% interval](results/accuracy_en.png) — picture: `python backend/figures/accuracy_fig.py` (numbers only from results/accuracy_table.csv)
 - "Found" time ≠ ignition time: a fire may have been noticed late. So the delay is an
   upper bound for ignition time and a lower bound for smouldering time after the last strike.
 - GLM sees in-cloud and cloud-to-ground flashes together; some flashes never touched the ground.

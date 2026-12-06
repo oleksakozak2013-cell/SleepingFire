@@ -1,0 +1,173 @@
+{
+ "source": "accuracy_table.csv",
+ "rows": [
+  {
+   "region": "east_us_2022",
+   "fires": 67,
+   "sleeping": 28,
+   "in_training": true,
+   "fire_auc": 0.773,
+   "fire_lo": 0.732,
+   "fire_hi": 0.818,
+   "sleeping_auc": 0.802,
+   "sleeping_lo": 0.739,
+   "sleeping_hi": 0.862
+  },
+  {
+   "region": "canada_2023",
+   "fires": 362,
+   "sleeping": 262,
+   "in_training": true,
+   "fire_auc": 0.723,
+   "fire_lo": 0.702,
+   "fire_hi": 0.742,
+   "sleeping_auc": 0.718,
+   "sleeping_lo": 0.693,
+   "sleeping_hi": 0.739
+  },
+  {
+   "region": "canada",
+   "fires": 249,
+   "sleeping": 110,
+   "in_training": true,
+   "fire_auc": 0.751,
+   "fire_lo": 0.722,
+   "fire_hi": 0.779,
+   "sleeping_auc": 0.702,
+   "sleeping_lo": 0.652,
+   "sleeping_hi": 0.749
+  },
+  {
+   "region": "west",
+   "fires": 875,
+   "sleeping": 280,
+   "in_training": true,
+   "fire_auc": 0.745,
+   "fire_lo": 0.729,
+   "fire_hi": 0.762,
+   "sleeping_auc": 0.701,
+   "sleeping_lo": 0.669,
+   "sleeping_hi": 0.731
+  },
+  {
+   "region": "canada_2021",
+   "fires": 368,
+   "sleeping": 260,
+   "in_training": true,
+   "fire_auc": 0.702,
+   "fire_lo": 0.677,
+   "fire_hi": 0.725,
+   "sleeping_auc": 0.696,
+   "sleeping_lo": 0.665,
+   "sleeping_hi": 0.723
+  },
+  {
+   "region": "west_aug",
+   "fires": 625,
+   "sleeping": 187,
+   "in_training": true,
+   "fire_auc": 0.676,
+   "fire_lo": 0.654,
+   "fire_hi": 0.697,
+   "sleeping_auc": 0.694,
+   "sleeping_lo": 0.654,
+   "sleeping_hi": 0.729
+  },
+  {
+   "region": "canada_east",
+   "fires": 22,
+   "sleeping": 19,
+   "in_training": true,
+   "fire_auc": 0.651,
+   "fire_lo": 0.553,
+   "fire_hi": 0.744,
+   "sleeping_auc": 0.672,
+   "sleeping_lo": 0.561,
+   "sleeping_hi": 0.776
+  },
+  {
+   "region": "west_2021",
+   "fires": 688,
+   "sleeping": 374,
+   "in_training": true,
+   "fire_auc": 0.682,
+   "fire_lo": 0.662,
+   "fire_hi": 0.7,
+   "sleeping_auc": 0.664,
+   "sleeping_lo": 0.637,
+   "sleeping_hi": 0.691
+  },
+  {
+   "region": "west_2020",
+   "fires": 789,
+   "sleeping": 262,
+   "in_training": true,
+   "fire_auc": 0.711,
+   "fire_lo": 0.694,
+   "fire_hi": 0.728,
+   "sleeping_auc": 0.657,
+   "sleeping_lo": 0.626,
+   "sleeping_hi": 0.683
+  },
+  {
+   "region": "east_us",
+   "fires": 9,
+   "sleeping": 3,
+   "in_training": true,
+   "fire_auc": 0.719,
+   "fire_lo": 0.582,
+   "fire_hi": 0.832,
+   "sleeping_auc": 0.63,
+   "sleeping_lo": 0.467,
+   "sleeping_hi": 0.72
+  },
+  {
+   "region": "patagonia",
+   "fires": 39,
+   "sleeping": 32,
+   "in_training": false,
+   "fire_auc": 0.561,
+   "fire_lo": 0.487,
+   "fire_hi": 0.64,
+   "sleeping_auc": 0.626,
+   "sleeping_lo": 0.549,
+   "sleeping_hi": 0.714
+  },
+  {
+   "region": "west_2023",
+   "fires": 708,
+   "sleeping": 321,
+   "in_training": true,
+   "fire_auc": 0.673,
+   "fire_lo": 0.656,
+   "fire_hi": 0.69,
+   "sleeping_auc": 0.624,
+   "sleeping_lo": 0.595,
+   "sleeping_hi": 0.659
+  },
+  {
+   "region": "canada_east_2023",
+   "fires": 148,
+   "sleeping": 95,
+   "in_training": true,
+   "fire_auc": 0.607,
+   "fire_lo": 0.565,
+   "fire_hi": 0.649,
+   "sleeping_auc": 0.581,
+   "sleeping_lo": 0.535,
+   "sleeping_hi": 0.625
+  },
+  {
+   "region": "cerrado",
+   "fires": 2514,
+   "sleeping": 2309,
+   "in_training": false,
+   "fire_auc": 0.578,
+   "fire_lo": 0.566,
+   "fire_hi": 0.589,
+   "sleeping_auc": 0.557,
+   "sleeping_lo": 0.545,
+   "sleeping_hi": 0.568
+  }
+ ]
+}

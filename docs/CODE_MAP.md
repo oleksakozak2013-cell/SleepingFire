@@ -191,6 +191,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/chaco_flip.py` | СВІТ-100: why the model ranks Chaco backwards — each feature's own fire AUC in Chaco, Andes, Mexico and database regions; fire share by height; Chaco plain vs foothills | `results/chaco_flip.json` |
 | `backend/research/heat_effect.py` | Heat and lightning fires: season heat vs fire AUC, fire share by heat quarter (СВІТ-44) | `results/heat_effect.json` — hottest quarter 0.64× the fires of the coolest [0.58–0.69]; heat vs AUC rank corr. 0.15; confounders (СВІТ-46): coolest quarter is higher (1376 vs 786 m), in the lowest third heat gives 1.04× [0.88–1.22] |
 | `backend/figures/heat_fig.py` | Jury picture of heat and lightning fires (en, uk): heat vs AUC, fires by heat quarter, heat effect inside elevation thirds (СВІТ-48) | `results/heat_en.png`, `results/heat_uk.png` |
+| `backend/figures/accuracy_fig.py` | СВІТ-98: jury "forest of intervals" — fire and sleeping-fire AUC with 95% interval per region, lines 0.6 and 0.5 (en, uk) | `results/accuracy_en.png`, `results/accuracy_uk.png`, `results/accuracy_fig.json` |
 | `backend/research/plains_slice.py` | Does the model rank the plains part of the West (east of -110°) as well as the mountains? | `results/plains_slice.json` — plains not worse: sleeping AUC 0.715 vs 0.664 in mountains |
 | `backend/research/loro_all.py` | Leave-one-region-out for all regions in one table, with fire counts and 95% bootstrap | `results/loro_all.json` — 12 regions in training, AUC fire 0.607–0.773, sleeping 0.581–0.802 |
 | `backend/research/accuracy_table.py` | СВІТ-96: loro_all.json as one flat table for the jury (region, fires, AUC fire / sleeping with 95% interval) | `results/accuracy_table.csv` — 14 regions, 12 in training |
@@ -241,7 +242,7 @@ What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of
 ## 3. Pictures for the jury — backend/figures/
 
 `backend/figures/summary.py` (one table of all headline numbers) · `backend/figures/summary_png.py` · `backend/figures/explain_fig.py` ·
-`backend/figures/explain_auc.py` · `backend/figures/explain_lift.py` · `backend/figures/features_fig.py` · `backend/figures/delays_fig.py` · `backend/figures/zones_demo.py` · `backend/figures/night_rh_fig.py` · `backend/figures/coarse_parts.py` · `backend/figures/heat_fig.py` ·
+`backend/figures/explain_auc.py` · `backend/figures/explain_lift.py` · `backend/figures/features_fig.py` · `backend/figures/delays_fig.py` · `backend/figures/zones_demo.py` · `backend/figures/night_rh_fig.py` · `backend/figures/coarse_parts.py` · `backend/figures/heat_fig.py` · `backend/figures/accuracy_fig.py` ·
 `video/scene.html` + `video/render.js` (the 3D explainer video).
 
 ## 4. Checks — backend/tests/ (run by `backend/tests/check_all.py`)
