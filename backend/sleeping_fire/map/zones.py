@@ -73,6 +73,15 @@ def fuel_dry(vpd, rhmin, rain):
     return (vpd >= FUEL_DRY["vpd_min"]) & (rhmin <= FUEL_DRY["rhmin_max"]) & (rain <= FUEL_DRY["rain_max"])
 
 
+def mountain_branch(lon, elev, _m={}):
+    """True where the sleeping-fire chance comes from the mountain blend (СВІТ-85, model/mountain.py):
+    the model has that branch and the cell is a western mountain cell. The map says so in "why"."""
+    if not _m:
+        _m["on"] = os.path.exists(paths.MODEL) and "mountain" in json.load(open(paths.MODEL))
+    from sleeping_fire.model.mountain import is_mountain
+    return bool(_m["on"] and is_mountain(lon, elev))
+
+
 def elev_band(lat, lon, elev, _m={}):
     """0/1/2 = lowlands/middle/highlands of the training region (model.json fire.elev_edges),
     only where that calibration group has its elevation shift (fire.calib_elev); else None."""
@@ -226,7 +235,7 @@ def build(cells, min_km2=MIN_ZONE_KM2, sigma=SIGMA):
                                              rain_mm=round(sel.rain.mean(), 1), rain_max=round(sel.rain.max(), 1),
                                              tmax=round(sel.tmax.max(), 1), elev_min=int(sel.elev.min()),
                                              elev_max=int(sel.elev.max()), last=max(sel["last"]),
-                                             elev_band=elev_band(c.lat, c.lon, c.elev),
+                                             elev_band=elev_band(c.lat, c.lon, c.elev), mountain=mountain_branch(c.lon, c.elev),
                                              peak=[round(c.lat, 2), round(c.lon, 2)], trained=bool(c.trained), weather=bool(sel.weather.all()),
                                              why=list(c.why) if "why" in c else [],
                                              why_push=list(c.why_push) if "why_push" in c else [])})   # why = top pushes in the peak cell (predict.top_pushes), why_push = their strength

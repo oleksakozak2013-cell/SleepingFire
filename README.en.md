@@ -282,6 +282,12 @@ the same place in the same year; AUC changed little, at most −0.02 in the west
 the check also uses other years' seasons, so the east has enough fires and passes too. Code: `backend/sleeping_fire/model/calibrate.py` →
 `results/calibration.json` (`fire.elev_check`).
 
+**How the model sees mountains.** In the western mountains (west of 110° W, above 1500 m)
+the usual model ranks sleeping fires worse. So there the sleeping-fire chance is a blend:
+3/4 of the usual score and 1/4 of a model trained only on mountain cells of the western
+seasons. Only the order of mountain cells changes; the spread of percentages stays the same.
+On the map such zones carry the label "⛰ Mountain model". Code: `backend/sleeping_fire/model/mountain.py`.
+
 ## Can we use coarse lightning data?
 
 Alaska, Australia and Africa have no exact flashes — only tables of “strikes per

@@ -498,6 +498,10 @@ def texts(st):
     en["why"], uk["why"] = "Riskier than the rest of the storm", "Ризикованіше за решту грози"
     # plain-words hint for the "+0.85" numbers on the card (shown as text, so it works on a phone too)
     en["why_h"] = "Number = how much this reason raises the risk here compared with the rest of the storm; 1 = one typical spread of that measurement."
+    en["mount"] = ("Mountain model: in the western mountains (west of 110° W, above 1500 m) the sleeping-fire chance "
+                   "mixes the usual score (3/4) with a model trained only on mountain cells (1/4).")
+    uk["mount"] = ("Гірська модель: у горах заходу (західніше 110° з. д., вище 1500 м) шанс сплячої пожежі — "
+                   "суміш звичайного бала (3/4) і моделі, навченої лише на гірських клітинках (1/4).")
     uk["why_h"] = "Число — наскільки ця причина піднімає ризик тут порівняно з рештою грози; 1 = один звичайний розкид цієї ознаки."
     en["gl_t"], uk["gl_t"] = "What the words mean", "Що означають слова"
     en["gl"], uk["gl"] = glossary_text()
