@@ -2,7 +2,7 @@
 
 Кожен дослід відповідає на одне питання. Таблицю збирає `python backend/research/index_research.py` із самих скриптів і їхніх файлів результатів (руками не правити).
 
-65 дослідів.
+66 дослідів.
 
 | Питання | Файл | Результат (вердикт) | Що змінили в моделі |
 |---|---|---|---|
@@ -33,6 +33,7 @@
 | Чи допомагає мапа лісів: частка лісу й трави в кожній клітинці, перевірка «залиш-один-регіон». | `backend/research/feat_forest.py`<br>`results/feat_forest.json` | fire=forest=regions_better_beyond_noise=2; regions_worse_beyond_noise=0; regions=4; mean_diff=-0.0121; grass=regions_better_beyond_noise=2; regions_worse_beyond_noise=0; regions=4… | нічого (лише перевірка) |
 | WHICH FEATURE MATTERS MOST? (permutation importance, English summary for the GENIUS final) | `backend/research/feat_importance.py` | AUC lost when a feature is shuffled — fire: rhmin_after -0.0624, log_energy -0.032, dry_days -0.0282; holdover: rhmin_after -0.0843, dry_days -0.0244, relief_m -0.0207 | нічого (лише перевірка) |
 | DO NEW FEATURES HELP? (СВ-ШІ2 b, reads only, model.json NOT touched) | `backend/research/feat_new.py`<br>`results/feat_new.json` | fire=dry_after_d=regions_better_beyond_noise=1; regions_worse_beyond_noise=0; regions=4; mean_diff=0.0058; rh_night=regions_better_beyond_noise=0; regions_worse_beyond_noise=0; re… | нічого (лише перевірка) |
+| СВІТ-99: do FIRMS labels in South America lie because people burn the same place again? | `backend/research/firms_label_filter.py`<br>`results/firms_label_filter.json` | filter does not rescue:  fire AUC all->filtered chaco 0.419->0.441; andes_chile 0.458->0.491; cerrado 0.57->0.585; mexico_ca 0.804->0.813 | нічого (лише перевірка) |
 | How truthful are satellite (FIRMS) "fire from lightning" labels? | `backend/research/firms_vs_wfigs.py`<br>`results/firms_vs_wfigs.json` | precision 31%, recall 16% (59% for fires ≥ 100 acres) | — |
 | Мапа лісів світу, огрублена до клітин 0,5°: частка лісу (класи 111-126 Copernicus LC100). | `backend/research/forest_grid.py` | forest share per cell | — |
 | How far north/south does the GLM lightning sensor actually see, per region? | `backend/research/glm_coverage.py`<br>`results/glm_coverage.json` | only up to about 56° N | — |

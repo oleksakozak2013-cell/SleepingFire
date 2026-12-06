@@ -1,0 +1,175 @@
+{
+ "before_days": 30,
+ "radius_km": 5.0,
+ "regions": {
+  "chaco": {
+   "cells": 4019,
+   "burned_before_share": 0.511,
+   "fires": 563,
+   "fire_share_burned_before": 0.682,
+   "fire_rate_burned": 0.187,
+   "fire_rate_clean": 0.091,
+   "cells_after_filter": 1964,
+   "fires_after_filter": 179,
+   "fire": {
+    "all": {
+     "auc": 0.419,
+     "ci95": [
+      0.394,
+      0.446
+     ]
+    },
+    "filtered": {
+     "auc": 0.441,
+     "ci95": [
+      0.399,
+      0.484
+     ]
+    }
+   },
+   "holdover": {
+    "all": {
+     "auc": 0.412,
+     "ci95": [
+      0.387,
+      0.438
+     ]
+    },
+    "filtered": {
+     "auc": 0.434,
+     "ci95": [
+      0.392,
+      0.477
+     ]
+    }
+   }
+  },
+  "andes_chile": {
+   "cells": 13006,
+   "burned_before_share": 0.025,
+   "fires": 83,
+   "fire_share_burned_before": 0.229,
+   "fire_rate_burned": 0.058,
+   "fire_rate_clean": 0.005,
+   "cells_after_filter": 12681,
+   "fires_after_filter": 64,
+   "fire": {
+    "all": {
+     "auc": 0.458,
+     "ci95": [
+      0.401,
+      0.522
+     ]
+    },
+    "filtered": {
+     "auc": 0.491,
+     "ci95": [
+      0.433,
+      0.552
+     ]
+    }
+   },
+   "holdover": {
+    "all": {
+     "auc": 0.47,
+     "ci95": [
+      0.408,
+      0.542
+     ]
+    },
+    "filtered": {
+     "auc": 0.491,
+     "ci95": [
+      0.427,
+      0.561
+     ]
+    }
+   }
+  },
+  "cerrado": {
+   "cells": 38026,
+   "burned_before_share": 0.381,
+   "fires": 2514,
+   "fire_share_burned_before": 0.605,
+   "fire_rate_burned": 0.105,
+   "fire_rate_clean": 0.042,
+   "cells_after_filter": 23552,
+   "fires_after_filter": 994,
+   "fire": {
+    "all": {
+     "auc": 0.57,
+     "ci95": [
+      0.557,
+      0.581
+     ]
+    },
+    "filtered": {
+     "auc": 0.585,
+     "ci95": [
+      0.568,
+      0.602
+     ]
+    }
+   },
+   "holdover": {
+    "all": {
+     "auc": 0.568,
+     "ci95": [
+      0.555,
+      0.579
+     ]
+    },
+    "filtered": {
+     "auc": 0.578,
+     "ci95": [
+      0.561,
+      0.597
+     ]
+    }
+   }
+  },
+  "mexico_ca": {
+   "cells": 103275,
+   "burned_before_share": 0.145,
+   "fires": 1755,
+   "fire_share_burned_before": 0.605,
+   "fire_rate_burned": 0.071,
+   "fire_rate_clean": 0.008,
+   "cells_after_filter": 88345,
+   "fires_after_filter": 693,
+   "fire": {
+    "all": {
+     "auc": 0.804,
+     "ci95": [
+      0.797,
+      0.811
+     ]
+    },
+    "filtered": {
+     "auc": 0.813,
+     "ci95": [
+      0.802,
+      0.823
+     ]
+    }
+   },
+   "holdover": {
+    "all": {
+     "auc": 0.797,
+     "ci95": [
+      0.789,
+      0.805
+     ]
+    },
+    "filtered": {
+     "auc": 0.81,
+     "ci95": [
+      0.798,
+      0.821
+     ]
+    }
+   }
+  }
+ },
+ "verdict": "filter does not rescue:  fire AUC all->filtered chaco 0.419->0.441; andes_chile 0.458->0.491; cerrado 0.57->0.585; mexico_ca 0.804->0.813"
+}
