@@ -39,6 +39,8 @@ Checks for each page:
      once per language in LANGS (portrait and landscape). The language is chosen the way
      settings.html does it: sf_settings {lang} in localStorage before the page loads; the
      probe reads <html lang> back, so a switch that silently failed is a FAIL too.
+ 12) every page (SVIT-95): every button, a.btn, nav link (a.l), input and select — a checkbox
+     through its <label> — is >= 44 px tall and wide; links inside running text are not counted.
  11) map.html only (SVIT-71): the visible text of the legend (#leg), the storm player (#tp,
      after one play + stop), the dataset note (#notem) and every card in #sheet must not
      contain raw code (RAW_MARKS: "<svg", "&lt;", "${", a broken "FE0E" escape...).
@@ -102,7 +104,23 @@ function measure(doc, root) {
       tiny.push(name(el) + ' ' + px.toFixed(1) + 'px "' + el.textContent.trim().slice(0, 30) + '"');
   }
   return {docW: doc.documentElement.scrollWidth, over: over.slice(0, 8), tiny: tiny.slice(0, 8),
-          tinyCount: tiny.length};
+          tinyCount: tiny.length, small: taps(doc, root)};
+}
+// SVIT-95: every control a finger presses is >= TAP px both ways. Links inside running
+// text are not controls; a checkbox or radio is pressed through its <label> when it has one.
+const TAPS = 'button, a.btn, a.l, input, select';
+function taps(doc, root) {
+  const small = [], seen = new Set();
+  for (const el of (root || doc.body).querySelectorAll(TAPS)) {
+    if (el.type === 'hidden') continue;
+    const t = (el.type === 'checkbox' || el.type === 'radio') && el.closest('label') || el;
+    if (seen.has(t)) continue; seen.add(t);
+    if (!shown(t, getComputedStyle(t))) continue;
+    const b = t.getBoundingClientRect();
+    if (b.height < TAP - 0.5 || b.width < TAP - 0.5)
+      small.push(name(t) + ' "' + (t.textContent || t.name || '').trim().slice(0, 20) + '" ' + Math.round(b.width) + 'x' + Math.round(b.height));
+  }
+  return small;
 }
 // Map page: the cards the probe opens, in order. Each returns a label, or null when the
 // data has nothing to open. All run in the map page's global scope (DATA, cur, CCARD ...).
@@ -358,6 +376,9 @@ def problems_of(page, res, width=WIDTH):
     bad += [f"{page}: sticks out: {o}" for o in res["over"]]
     if res["tinyCount"]:
         bad.append(f"{page}: {res['tinyCount']} text(s) smaller than {MIN_PX} px, e.g. " + "; ".join(res["tiny"]))
+    if res.get("small"):
+        bad.append(f"{page}: {len(res['small'])} button(s) smaller than {MIN_TAP} px, e.g. "
+                   + "; ".join(res["small"][:8]))
     bad += [f"{page} controls: {b}" for b in (res.get("controls") or {}).get("bad", [])]
     bad += [f"{page} first screen: {b}" for b in (res.get("home") or {}).get("bad", [])]
     raw = raw_code_problem(res.get("raw"))
@@ -386,7 +407,8 @@ def problems_of(page, res, width=WIDTH):
 
 SELFTEST_BAD = ('<!doctype html><html><body style="margin:0">'
                 '<div style="width:600px;height:20px;background:#c00"></div>'
-                '<p style="font-size:9px">tiny text</p></body></html>')
+                '<p style="font-size:9px">tiny text</p>'
+                '<button style="width:20px;height:20px;font-size:16px">x</button></body></html>')
 SELFTEST_GOOD = ('<!doctype html><html><body style="margin:0;font-size:16px">'
                  '<p>Fits a phone.</p></body></html>')
 
@@ -401,13 +423,15 @@ def selftest(chrome, tmp):
         page = Path(tmp) / f"{stem}.html"
         page.write_text(html, encoding="utf-8")
         found = problems_of(stem, probe(chrome, page, tmp))
-        caught = any("wide" in f or "sticks out" in f for f in found) and any("smaller" in f for f in found)
+        caught = (any("wide" in f or "sticks out" in f for f in found)
+                  and any("text(s) smaller" in f for f in found)
+                  and any("button(s) smaller" in f for f in found))
         if want_bad and not caught:
-            bad.append(f"selftest: probe missed a 600 px box / 9 px text: {found}")
+            bad.append(f"selftest: probe missed a 600 px box / 9 px text / 20 px button: {found}")
         if not want_bad and found:
             bad.append(f"selftest: probe flagged a plain page: {found}")
     if not bad:
-        print("OK selftest: probe catches a 600 px box and 9 px text, passes a plain page")
+        print("OK selftest: probe catches a 600 px box, 9 px text and a 20 px button, passes a plain page")
     return bad
 
 
