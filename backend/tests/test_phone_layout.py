@@ -384,6 +384,33 @@ def problems_of(page, res, width=WIDTH):
     return bad
 
 
+SELFTEST_BAD = ('<!doctype html><html><body style="margin:0">'
+                '<div style="width:600px;height:20px;background:#c00"></div>'
+                '<p style="font-size:9px">tiny text</p></body></html>')
+SELFTEST_GOOD = ('<!doctype html><html><body style="margin:0;font-size:16px">'
+                 '<p>Fits a phone.</p></body></html>')
+
+
+def selftest(chrome, tmp):
+    """Prove the probe can fail (SVIT-94): a 600 px wide box and 9 px text must be caught,
+    a plain page must pass. Returns a list of FAIL lines (empty = the probe works)."""
+    from pathlib import Path
+    bad = []
+    for stem, html, want_bad in [("selftest_bad", SELFTEST_BAD, True),
+                                 ("selftest_good", SELFTEST_GOOD, False)]:
+        page = Path(tmp) / f"{stem}.html"
+        page.write_text(html, encoding="utf-8")
+        found = problems_of(stem, probe(chrome, page, tmp))
+        caught = any("wide" in f or "sticks out" in f for f in found) and any("smaller" in f for f in found)
+        if want_bad and not caught:
+            bad.append(f"selftest: probe missed a 600 px box / 9 px text: {found}")
+        if not want_bad and found:
+            bad.append(f"selftest: probe flagged a plain page: {found}")
+    if not bad:
+        print("OK selftest: probe catches a 600 px box and 9 px text, passes a plain page")
+    return bad
+
+
 def main():
     chrome = find_chrome()
     if not chrome:
@@ -391,6 +418,7 @@ def main():
         return 0
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
+        bad += selftest(chrome, tmp)
         for page in PAGES:
             path = paths.SITE_OUT / page
             if not path.exists():
