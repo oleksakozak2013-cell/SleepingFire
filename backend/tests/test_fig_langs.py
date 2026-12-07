@@ -32,8 +32,8 @@ import numpy as np
 from PIL import Image
 
 PAGE = paths.SITE_OUT / "about.html"
-IMG = re.compile(r'<img class="fig" data-l="(\w+)"[^>]*src="data:image/png;base64,([^"]+)"')
-PHONE = re.compile(r'<figure data-l="(\w+)"[^>]*><picture><source [^>]*srcset="data:image/png;base64,([^"]+)"')
+IMG = re.compile(r'<img class="fig" data-l="(\w+)"[^>]*src="data:image/(?:png|webp);base64,([^"]+)"')
+PHONE = re.compile(r'<figure data-l="(\w+)"[^>]*><picture><source [^>]*srcset="data:image/(?:png|webp);base64,([^"]+)"')
 
 
 def colour_hist(img):
@@ -71,9 +71,10 @@ def main():
 
     heat_gap = check_heat(html, pairs[2])
     acc_gap = check_accuracy(html, pairs[3])
+    weight = check_page_weight(html)
     print(f"OK: {len(pairs)} en/uk picture pairs, delay bars identical, night humidity "
           f"numbers == source files, colour gap {gap:.1%}, heat gap {heat_gap:.1%}, "
-          f"accuracy gap {acc_gap:.1%} + phone pairs")
+          f"accuracy gap {acc_gap:.1%} + phone pairs, page {weight / 1e6:.2f} MB")
 
 
 def check_accuracy(html, pair):
@@ -85,8 +86,15 @@ def check_accuracy(html, pair):
     _, n_uk = colour_hist(pair[1])
     gap = abs(n_en - n_uk) / max(n_en, n_uk)
     assert gap < 0.08, f"accuracy: coloured pixels differ by {gap:.1%} between en and uk"
-    assert html.count('srcset="data:image/png;base64,') >= 2 and 'data-t="fig_acc"' in html,         "accuracy: phone version missing on about.html"
+    assert len(re.findall(r'srcset="data:image/(?:png|webp);base64,', html)) >= 2 and 'data-t="fig_acc"' in html,         "accuracy: phone version missing on about.html"
     return gap
+
+
+def check_page_weight(html):
+    """SVIT-104: a phone downloads the whole about.html (all pictures are inline), keep it <= 1.5 MB."""
+    size = len(html.encode("utf-8"))
+    assert size <= 1_500_000, f"about.html is {size / 1e6:.2f} MB (> 1.5 MB): shrink pictures in site/build.py"
+    return size
 
 
 def check_heat(html, pair):

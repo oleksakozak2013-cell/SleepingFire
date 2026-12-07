@@ -40,7 +40,15 @@ def compact(x, **kw):
 # ---------- files the pages show ----------
 
 def data_uri(path):
-    return "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode()
+    """Picture as a lossless WebP data URI: same pixels, about 35% fewer bytes than PNG,
+    so about.html stays under ~1.5 MB on a phone (SVIT-104)."""
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    im = Image.open(path)
+    im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
+    im.save(buf, "WEBP", lossless=True, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 def jury_fig(name, width=1200, max_kb=150):
