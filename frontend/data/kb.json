@@ -55,9 +55,9 @@
     "any": 45.0
    }
   },
-  "live_flashes": 747908,
-  "live_zones": 23,
-  "live_window_end": "2026-12-06T05:00:00+00:00",
+  "live_flashes": 833501,
+  "live_zones": 19,
+  "live_window_end": "2026-12-07T05:00:00+00:00",
   "demo_fires": {
    "sleeping": 299,
    "quick": 731,
@@ -68,45 +68,45 @@
     "id": 1,
     "level": 2,
     "peak": [
-     32.85,
-     -106.55
+     32.95,
+     -95.75
     ],
-    "risk_max": 9.4,
-    "fire_p": 5.4,
+    "risk_max": 4.8,
+    "fire_p": 0.8,
     "trained": true,
     "why": [
      "rhmin_after:lo",
-     "relief_m:hi"
+     "log_energy:hi"
     ]
    },
    {
-    "id": 22,
+    "id": 19,
     "level": 4,
     "peak": [
-     32.85,
-     -106.55
+     32.95,
+     -95.75
     ],
-    "risk_max": 9.4,
-    "fire_p": 5.4,
+    "risk_max": 4.8,
+    "fire_p": 0.8,
     "trained": true,
     "why": [
      "rhmin_after:lo",
-     "relief_m:hi"
+     "log_energy:hi"
     ]
    },
    {
     "id": 2,
     "level": 2,
     "peak": [
-     32.75,
-     -105.85
+     34.25,
+     -95.05
     ],
-    "risk_max": 4.7,
-    "fire_p": 2.7,
+    "risk_max": 3.3,
+    "fire_p": 0.5,
     "trained": true,
     "why": [
-     "relief_m:hi",
-     "rhmin_after:lo"
+     "rhmin_after:lo",
+     "log_energy:hi"
     ]
    }
   ]
@@ -147,7 +147,7 @@
    {
     "id": "live",
     "title": "Right now",
-    "text": "In the 24 h up to 2026-12-06 05:00 UTC: 747,908 flashes, 23 risk zones."
+    "text": "In the 24 h up to 2026-12-07 05:00 UTC: 833,501 flashes, 19 risk zones."
    },
    {
     "id": "limits",
@@ -192,7 +192,7 @@
    {
     "id": "live",
     "title": "Що зараз",
-    "text": "За добу до 2026-12-06 05:00 UTC: 747 908 спалахів, 23 зон ризику."
+    "text": "За добу до 2026-12-07 05:00 UTC: 833 501 спалахів, 19 зон ризику."
    },
    {
     "id": "limits",
