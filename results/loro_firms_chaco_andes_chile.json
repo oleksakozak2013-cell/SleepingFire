@@ -1,0 +1,113 @@
+{
+ "firms_weight": 0.5,
+ "regions": {
+  "west": {
+   "cells": 80472,
+   "label": "database",
+   "fire": 0.751,
+   "holdover": 0.719
+  },
+  "canada": {
+   "cells": 18277,
+   "label": "database",
+   "fire": 0.754,
+   "holdover": 0.704
+  },
+  "canada_east": {
+   "cells": 23907,
+   "label": "database",
+   "fire": 0.639,
+   "holdover": 0.627
+  },
+  "east_us": {
+   "cells": 175698,
+   "label": "database",
+   "fire": 0.715,
+   "holdover": 0.578
+  },
+  "west_aug": {
+   "cells": 73599,
+   "label": "season",
+   "fire": 0.711,
+   "holdover": 0.717,
+   "trusted": true
+  },
+  "canada_2023": {
+   "cells": 31401,
+   "label": "season",
+   "fire": 0.73,
+   "holdover": 0.719,
+   "trusted": true
+  },
+  "west_2021": {
+   "cells": 57509,
+   "label": "season",
+   "fire": 0.679,
+   "holdover": 0.656,
+   "trusted": true
+  },
+  "west_2023": {
+   "cells": 63461,
+   "label": "season",
+   "fire": 0.668,
+   "holdover": 0.624,
+   "trusted": true
+  },
+  "canada_east_2023": {
+   "cells": 20284,
+   "label": "season",
+   "fire": 0.605,
+   "holdover": 0.584,
+   "trusted": true
+  },
+  "east_us_2022": {
+   "cells": 157211,
+   "label": "season",
+   "fire": 0.772,
+   "holdover": 0.811,
+   "trusted": true
+  },
+  "west_2020": {
+   "cells": 45685,
+   "label": "season",
+   "fire": 0.713,
+   "holdover": 0.645,
+   "trusted": true
+  },
+  "canada_2021": {
+   "cells": 22401,
+   "label": "season",
+   "fire": 0.698,
+   "holdover": 0.679,
+   "trusted": true
+  },
+  "west_2025": {
+   "cells": 74282,
+   "label": "season",
+   "fire": 0.75,
+   "holdover": 0.731,
+   "trusted": true
+  },
+  "west_2022": {
+   "cells": 76140,
+   "label": "season",
+   "fire": 0.776,
+   "holdover": 0.791,
+   "trusted": true
+  },
+  "chaco": {
+   "cells": 4019,
+   "label": "firms",
+   "fire": 0.43,
+   "holdover": 0.387,
+   "trusted": false
+  },
+  "andes_chile": {
+   "cells": 13006,
+   "label": "firms",
+   "fire": 0.421,
+   "holdover": 0.441,
+   "trusted": false
+  }
+ }
+}
