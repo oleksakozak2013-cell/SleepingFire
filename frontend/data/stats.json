@@ -33,16 +33,16 @@
   }
  },
  "untested": {
-  "cells": 321,
-  "cells_wet": 156,
-  "cells_jungle": 94,
-  "zones": 5
+  "cells": 7935,
+  "cells_wet": 5332,
+  "cells_jungle": 1895,
+  "zones": 99
  },
  "live": {
-  "window_end": "2026-12-08T05:00:00+00:00",
-  "generated": "2026-12-08T05:52+00:00",
-  "flashes": 867158,
-  "cells": 1535,
-  "zones": 6
+  "window_end": "2026-12-10T05:00:00+00:00",
+  "generated": "2026-12-10T05:59+00:00",
+  "flashes": 1123442,
+  "cells": 149,
+  "zones": 4
  }
 }
