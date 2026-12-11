@@ -88,8 +88,9 @@ def about_pictures():
     pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050, colors=(16,)) for l in ("en", "uk")})
     pics.update({f"img_acc_{l}": jury_fig(f"accuracy_{l}.png") for l in ("en", "uk")})  # forest of intervals, SVIT-102
     pics.update({f"img_flip_{l}": jury_fig(f"firms_flip_{l}.png", width=1300, colors=(16,)) for l in ("en", "uk")})  # why Chaco unchecked, SVIT-107
-    # tall phone versions with big text (figures/phone_figs.py), shown on screens up to 600 px
-    pics.update({f"img_{n}_phone_{l}": jury_fig(f"phone/{n}_{l}.png", width=1050, max_kb=110)
+    # tall phone versions with big text (figures/phone_figs.py), shown on screens up to 600 px;
+    # flat bars, dots and text: 16 colours show no banding and save ~0.3 MB of about.html (SVIT-108)
+    pics.update({f"img_{n}_phone_{l}": jury_fig(f"phone/{n}_{l}.png", width=1050, colors=(16,))
                  for n in ("auc", "lift", "importance", "night_rh", "accuracy") for l in ("en", "uk")})
     # flat bars and text: 16 colours are enough (WebP of a downscaled picture is bigger, not smaller)
     # 16 colours keep about.html <= 1.5 MB (SVIT-107)
