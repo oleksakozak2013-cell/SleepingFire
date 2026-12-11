@@ -127,7 +127,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 8b | `backend/sleeping_fire/site/texts.py` | Every text of the site in English and Ukrainian, numbers read from the result files. |
 | 8c | `backend/sleeping_fire/site/map_data.py` | Data the pages draw: borders, flashes over land, the "caught live" log. |
 | 8d | `backend/sleeping_fire/site/bundle.py` | Puts a page together from the frontend files (a tiny bundler, no libraries). |
-| 8e | `backend/sleeping_fire/site/pack.py` | Shrinks the map data for the phone: pack (integer steps), simplify (Douglas-Peucker), slim. |
+| 8e | `backend/sleeping_fire/site/pack.py` | Shrinks the map data for the phone: pack (integer steps), simplify (Douglas-Peucker), slim; unpack_data = Python copy of js/unpack.js. |
 
 ## 1b. Background jobs — backend/jobs/
 

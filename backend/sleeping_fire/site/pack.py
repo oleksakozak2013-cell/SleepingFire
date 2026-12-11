@@ -14,7 +14,7 @@ Output: the same data packed small; used by site/map_data.py and site/build.py
 Run: not run by itself
 """
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 def pack(ring, step=None):
@@ -154,3 +154,68 @@ def shortest(col):
     steps = [iv[0]] + [b - a for a, b in zip(iv, iv[1:])]
     forms = [col, {"s": s, "i": iv}, {"s": s, "d": steps}]
     return min(forms, key=lambda f: len(json.dumps(f, separators=(",", ":"))))
+
+
+def _unpack(a):
+    k, out, x, y = a[0] / 1000, [], 0, 0
+    for i in range(1, len(a), 2):
+        x += a[i]
+        y += a[i + 1]
+        out.append([x * k, y * k])
+    return out
+
+
+def _uncol(c):
+    if isinstance(c, list) or "c" in c:
+        return c
+    if "i" in c:
+        return [a / c["s"] for a in c["i"]]
+    v, out = 0, []
+    for a in c["d"]:
+        v += a
+        out.append(v / c["s"])
+    return out
+
+
+def _val(col, n):
+    return col[n] if isinstance(col, list) else col["c"]
+
+
+def unpack_data(data):
+    """Python copy of frontend/src/js/unpack.js unpackData: packed page data -> plain dicts (in place)."""
+    for p in data.values():
+        if not isinstance(p, dict):
+            continue
+        for z in ("zones", "untested"):
+            fc = p.get(z) or {}
+            c = fc.get("features")
+            if isinstance(c, dict):
+                vals = [_uncol(v) for v in c["v"]]
+                fc["features"] = [{"type": "Feature", "geometry": g,
+                                   "properties": {k: _val(vals[j], i) for j, k in enumerate(c["k"])}}
+                                  for i, g in enumerate(c["g"])]
+            for f in fc.get("features") or []:
+                g = f["geometry"]
+                if g.pop("packed", None) is None:
+                    continue
+                if g["type"] == "Polygon":
+                    g["coordinates"] = [_unpack(r) for r in g["coordinates"]]
+                else:
+                    g["coordinates"] = [[_unpack(r) for r in q] for q in g["coordinates"]]
+        fl = p.get("flashes")
+        if isinstance(fl, dict) and "packed" in fl:
+            p["flashes"] = _unpack(fl["packed"])
+        cells = p.get("cells")
+        if isinstance(cells, dict) and "packed" in cells:
+            q, out, x, y = cells["packed"], {}, 0, 0
+            vals = [_uncol(v) for v in q["v"]]
+            for i in range(0, len(q["k"]), 2):
+                x += q["k"][i]
+                y += q["k"][i + 1]
+                out[f"{x},{y}"] = [_val(v, i // 2) for v in vals]
+            p["cells"] = out
+        if "cells_t0" in p:
+            base = datetime.fromisoformat(p.pop("cells_t0"))
+            for c in p["cells"].values():
+                c[6] = (base + timedelta(minutes=c[6])).isoformat()[:16]
+    return data

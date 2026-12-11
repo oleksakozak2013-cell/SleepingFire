@@ -24,6 +24,7 @@ import numpy as np
 from matplotlib.path import Path
 from sleeping_fire import paths
 from sleeping_fire.map.places import caught_places, sites
+from sleeping_fire.site.pack import unpack_data
 
 FIRST_DAY = "2026-11-07"  # first day with saved zones
 MAX_ACTIVE = 3000         # build_site.py embeds at most this many NASA hot cells
@@ -53,7 +54,10 @@ def snapshots():
         at = page.find("const DATA=")
         if at < 0:
             continue
-        live = json.JSONDecoder().raw_decode(page, at + len("const DATA="))[0].get("live", {})
+        at += len("const DATA=")
+        packed = page.startswith("unpackData(", at)  # SVIT-110: pages from 05.12 wrap the JSON
+        data = json.JSONDecoder().raw_decode(page, at + len("unpackData(") * packed)[0]
+        live = (unpack_data(data) if packed else data).get("live", {})
         zones, cells, active = live.get("zones"), live.get("cells"), live.get("active") or []
         for lat, lon, _, _, when in active:
             hot.add((int(np.floor(lon * 10)), int(np.floor(lat * 10)), when))
