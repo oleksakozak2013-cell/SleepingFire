@@ -51,7 +51,7 @@ def data_uri(path):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def jury_fig(name, width=1200, max_kb=150):
+def jury_fig(name, width=1200, max_kb=150, colors=(256, 128, 64)):
     """Shrink results/<name> to <width> px into frontend/dist/img/ (palette PNG, <= max_kb)
     and return it as a data URI ("" if there is no such picture)."""
     src = paths.RESULTS / name
@@ -63,8 +63,8 @@ def jury_fig(name, width=1200, max_kb=150):
     im = Image.open(src).convert("RGB")
     if im.width > width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
-    for colors in (256, 128, 64):
-        im.quantize(colors=colors, method=Image.MEDIANCUT).save(out, optimize=True)
+    for c in colors:
+        im.quantize(colors=c, method=Image.MEDIANCUT).save(out, optimize=True)
         if os.path.getsize(out) <= max_kb * 1024:
             break
     return data_uri(out)
@@ -85,11 +85,16 @@ def about_pictures():
     pics["img_lift"] = jury_fig("lift_explained.png")
     pics.update({f"img_rh_{l}": jury_fig(f"night_rh_{l}.png") for l in ("en", "uk")})
     pics.update({f"img_heat_{l}": jury_fig(f"heat_{l}.png") for l in ("en", "uk")})
-    pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050) for l in ("en", "uk")})
+    pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050, colors=(16,)) for l in ("en", "uk")})
     pics.update({f"img_acc_{l}": jury_fig(f"accuracy_{l}.png") for l in ("en", "uk")})  # forest of intervals, SVIT-102
+    pics.update({f"img_flip_{l}": jury_fig(f"firms_flip_{l}.png", width=1300, colors=(16,)) for l in ("en", "uk")})  # why Chaco unchecked, SVIT-107
     # tall phone versions with big text (figures/phone_figs.py), shown on screens up to 600 px
     pics.update({f"img_{n}_phone_{l}": jury_fig(f"phone/{n}_{l}.png", width=1050, max_kb=110)
                  for n in ("auc", "lift", "importance", "night_rh", "accuracy") for l in ("en", "uk")})
+    # flat bars and text: 16 colours are enough (WebP of a downscaled picture is bigger, not smaller)
+    # 16 colours keep about.html <= 1.5 MB (SVIT-107)
+    pics.update({f"img_firms_flip_phone_{l}": jury_fig(f"phone/firms_flip_{l}.png", width=1050, colors=(16,))
+                 for l in ("en", "uk")})
     return pics
 
 

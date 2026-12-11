@@ -6,11 +6,11 @@ What: the wide jury pictures (what AUC means, what lift means, which feature mat
   7 inch wide at 150 dpi = 1050 px; on a phone the picture is ~350 px wide, so 1 pt of text
   is ~0.5 px and the smallest text here (fontsize 26) is ~13-14 px.
 Input:  results/calibration.json, results/lift_boot.csv, results/feat_importance.csv,
-        results/night_rh.json, results/accuracy_table.csv (the files the wide pictures are
+        results/night_rh.json, results/accuracy_table.csv, results/firms_flip_fig.json (the files the wide pictures are
         drawn from; nothing is trained)
-Output: results/phone/{auc,lift,importance,night_rh,accuracy}_{en,uk}.png
+Output: results/phone/{auc,lift,importance,night_rh,accuracy,firms_flip}_{en,uk}.png
 Run:    python backend/figures/phone_figs.py
-        python backend/figures/phone_figs.py --check   (all 10 pictures exist, tall, 1050 px wide)
+        python backend/figures/phone_figs.py --check   (all 12 pictures exist, tall, 1050 px wide)
 
 Телефонні версії картинок сторінки «Про проєкт»: панелі одна під одною, великий текст, en і uk.
 """
@@ -275,8 +275,43 @@ def accuracy_fig(lang):
     save(fig, "accuracy", lang)
 
 
+# ---------- why the Gran Chaco is "not checked": 5 features flip (SVIT-107) ----------
+
+def firms_flip_fig(lang):
+    """Same numbers as figures/firms_flip.py (results/firms_flip_fig.json only), bars lying
+    down from the 0.5 coin line, one feature under another."""
+    from figures.firms_flip import TEXT, COLORS, REGIONS
+    t = TEXT[lang]
+    rows = json.load(open(paths.RESULTS / "firms_flip_fig.json", encoding="utf-8"))["rows"]
+    feats = list(dict.fromkeys(r["feature"] for r in rows))
+    fig, ax = plt.subplots(figsize=(W, 4.5 + 1.9 * len(feats)))
+    h = 0.38
+    for i, feat in enumerate(feats):
+        for j, reg in enumerate(REGIONS):
+            r = next(x for x in rows if x["feature"] == feat and x["region"] == reg)
+            y = i + (j - 0.5) * h
+            ax.barh(y, r["auc"] - 0.5, h * 0.9, left=0.5, color=COLORS[reg])
+            ax.plot([r["lo"], r["hi"]], [y, y], color="black", lw=2)
+            right = r["auc"] >= 0.5
+            x = r["hi"] + 0.01 if right else r["lo"] - 0.01
+            ax.text(x, y, dec(r["auc"], lang), va="center", ha="left" if right else "right", fontsize=FS - 10)
+    ax.axvline(0.5, color="#C53030", ls="--", lw=2)
+    ax.set_yticks(range(len(feats)))
+    ax.set_yticklabels([wrap(t["feats"][f], 12) for f in feats], fontsize=FS - 10)
+    ax.invert_yaxis()
+    ax.set_xlim(0.1, 0.9)
+    ax.tick_params(axis="x", labelsize=FS - 10)
+    ax.set_xlabel(wrap(t["ylabel"] + " · " + t["coin"], 34), fontsize=FS - 8)
+    ax.grid(axis="x", alpha=0.3)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=COLORS[g], label=wrap(t["regions"][g], 30)) for g in REGIONS]
+    fig.legend(handles=handles, loc="lower center", ncol=1, frameon=False, fontsize=FS - 8)
+    fig.suptitle(wrap(t["title"].replace("\n", " "), 30), fontsize=FS - 4, fontweight="bold")
+    fig.tight_layout(rect=(0, 0.1, 1, 0.85))
+    save(fig, "firms_flip", lang)
+
+
 DRAW = {"auc": auc_fig, "lift": lift_fig, "importance": importance_fig, "night_rh": night_rh_fig,
-        "accuracy": accuracy_fig}
+        "accuracy": accuracy_fig, "firms_flip": firms_flip_fig}
 
 
 def check():

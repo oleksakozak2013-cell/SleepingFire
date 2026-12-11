@@ -183,7 +183,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `backend/research/caught_chance.py` | Do the live zones catch more fires than a random pick? | `results/caught_chance.json` — not shown yet: 9 of 88 fires in zones, 8.0 expected by chance (07–22.11.2026) |
 | `backend/research/rh_night_check.py` | Second check of night humidity | `results/rh_night_check.json` |
 | `backend/research/rh_night_aug.py` | Night humidity in another month (August) | `results/rh_night_aug.json` |
-| `backend/figures/phone_figs.py` | Phone versions (tall, big text, en and uk) of the About pictures: what AUC means, what lift means, which feature matters, night humidity | `results/phone/{auc,lift,importance,night_rh}_{en,uk}.png` |
+| `backend/figures/phone_figs.py` | Phone versions (tall, big text, en and uk) of the About pictures: what AUC means, what lift means, which feature matters, night humidity, accuracy, why the Chaco is unchecked | `results/phone/{auc,lift,importance,night_rh,accuracy,firms_flip}_{en,uk}.png` |
 | `backend/figures/night_rh_fig.py` | Jury picture of the three night-humidity checks (en, uk) | `results/night_rh_en.png`, `results/night_rh_uk.png` |
 | `backend/figures/coarse_parts.py` | Jury picture: fire AUC with full vs coarse lightning parts (en, uk) | `results/coarse_parts_en.png`, `results/coarse_parts_uk.png`, `results/coarse_parts_fig.json` |
 | `backend/figures/firms_flip.py` | Jury picture: why the Gran Chaco is "not checked" — 5 features flip direction vs Mexico (en, uk) | `results/firms_flip_en.png`, `results/firms_flip_uk.png`, `results/firms_flip_fig.json` |

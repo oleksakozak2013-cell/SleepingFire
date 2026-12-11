@@ -374,6 +374,7 @@ def texts(st):
         ab_a="Each row is one region and season. We trained the model on all the other regions and tested it on this one, so it is a fair exam. The dot is the AUC, the line is its 95% interval from resampling. A region is used for training only if its fire AUC clears 0.6; grey rows did not.",
         fig_acc="Dashed line: 0.6, our bar. Dotted line: 0.5, a coin toss. Numbers come straight from the accuracy table.",
         ab_l_t="Honest limits",
+        fig_flip="Why South America (Gran Chaco) is shown “untested”: there 5 weather and terrain clues point the opposite way to Mexico, where satellite fire labels were checked. Bars right of the dashed line mean “more fire”, left — “less fire”.",
         ab_l="<li>“Found” is not “ignited”: a fire could be noticed late.</li><li>The satellite also sees flashes inside clouds.</li>"
              f"<li>{season_text(cal, 'en')} Weather grid is ~25 km.</li>"
              + (f"<li>{chance['en']}</li>" if chance else ""),
@@ -488,6 +489,7 @@ def texts(st):
         ab_a="Кожен рядок — один регіон і сезон. Модель навчали на всіх інших регіонах і перевіряли на цьому, тож це чесний іспит. Точка — AUC, лінія — її 95% інтервал із перевибірок. Регіон беремо в навчання, лише якщо AUC пожежі вища за 0,6; сірі рядки — ні.",
         fig_acc="Штрихова лінія — 0,6, наш поріг. Пунктир — 0,5, підкидання монети. Числа — просто з таблиці точності.",
         ab_l_t="Чесні обмеження",
+        fig_flip="Чому Південна Америка (Гран-Чако) — «без перевірки»: там 5 ознак погоди й рельєфу показують навпаки, ніж у Мексиці, де супутникові мітки пожеж перевірені. Смужка праворуч від штрихової лінії — «більше пожеж», ліворуч — «менше».",
         ab_l="<li>«Знайдено» — не «спалахнуло»: пожежу могли помітити пізно.</li><li>Супутник бачить і спалахи всередині хмар.</li>"
              f"<li>{season_text(cal, 'uk')} Сітка погоди ~25 км.</li>"
              + (f"<li>{chance['uk']}</li>" if chance else ""),

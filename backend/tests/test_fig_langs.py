@@ -17,6 +17,8 @@ or an English and a Ukrainian picture that show different numbers. Checks:
      tall phone versions (<source srcset> in <picture>) come in an en/uk pair of the same size.
   5) accuracy forest (fourth pair, SVIT-102): `accuracy_fig.py --check` passes (numbers ==
      accuracy_table.csv), same colour amount in both languages, and its phone pair is on the page.
+  6) why the Chaco is unchecked (fifth pair, SVIT-107): `firms_flip.py --check` passes (numbers ==
+     chaco_flip.json), same colour amount in both languages, phone pair and caption on the page.
 """
 import base64
 import io
@@ -55,7 +57,7 @@ def main():
     pairs = [(pics[i][1], pics[i + 1][1]) for i in range(0, len(pics), 2)]
     for n, (en, uk) in enumerate(pairs, 1):
         assert en.shape == uk.shape, f"pair {n}: sizes differ {en.shape} vs {uk.shape}"
-    assert len(pairs) == 4, f"expected 4 pairs (delays, night humidity, heat, accuracy), got {len(pairs)} - update this test"
+    assert len(pairs) == 5, f"expected 5 pairs (delays, night humidity, heat, accuracy, Chaco flip), got {len(pairs)} - update this test"
 
     h_en, _ = colour_hist(pairs[0][0])
     h_uk, _ = colour_hist(pairs[0][1])
@@ -71,10 +73,11 @@ def main():
 
     heat_gap = check_heat(html, pairs[2])
     acc_gap = check_accuracy(html, pairs[3])
+    flip_gap = check_flip(html, pairs[4])
     weight = check_page_weight(html)
     print(f"OK: {len(pairs)} en/uk picture pairs, delay bars identical, night humidity "
           f"numbers == source files, colour gap {gap:.1%}, heat gap {heat_gap:.1%}, "
-          f"accuracy gap {acc_gap:.1%} + phone pairs, page {weight / 1e6:.2f} MB")
+          f"accuracy gap {acc_gap:.1%}, Chaco flip gap {flip_gap:.1%} + phone pairs, page {weight / 1e6:.2f} MB")
 
 
 def check_accuracy(html, pair):
@@ -87,6 +90,19 @@ def check_accuracy(html, pair):
     gap = abs(n_en - n_uk) / max(n_en, n_uk)
     assert gap < 0.08, f"accuracy: coloured pixels differ by {gap:.1%} between en and uk"
     assert len(re.findall(r'srcset="data:image/(?:png|webp);base64,', html)) >= 2 and 'data-t="fig_acc"' in html,         "accuracy: phone version missing on about.html"
+    return gap
+
+
+def check_flip(html, pair):
+    """Chaco flip bars: drawn from chaco_flip.json, same bars in both languages, phone pair present."""
+    r = subprocess.run([sys.executable, str(paths.ROOT / "backend" / "figures" / "firms_flip.py"), "--check"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, "firms_flip.py --check failed: " + (r.stdout + r.stderr).strip()[-300:]
+    _, n_en = colour_hist(pair[0])
+    _, n_uk = colour_hist(pair[1])
+    gap = abs(n_en - n_uk) / max(n_en, n_uk)
+    assert gap < 0.08, f"Chaco flip: coloured pixels differ by {gap:.1%} between en and uk"
+    assert html.count('data-t="fig_flip"') == 2 and html.count("<picture>") >= 8, "Chaco flip: phone version missing"
     return gap
 
 
