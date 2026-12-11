@@ -128,7 +128,21 @@ def maplibre():
     css = (VENDOR / "maplibre-gl-4.7.1.css").read_text(encoding="utf-8")
     js = (VENDOR / "maplibre-gl-4.7.1.js").read_text(encoding="utf-8")
     js = re.sub(r"//# sourceMappingURL=\S*", "", js).replace("</script", "<\\/script")
-    return re.sub(r"url\(images/[^)]*\)", "none", css), js
+    return drop_unused_css(re.sub(r"url\(images/[^)]*\)", "none", css)), js
+
+
+# MapLibre controls the map never adds (it shows only NavigationControl, no logo): their CSS is
+# ~50 KB, mostly icons drawn as data: URLs - the MapLibre logo alone is 39 KB (SVIT-113)
+UNUSED_CSS = ("maplibregl-ctrl-logo", "maplibregl-ctrl-geolocate", "maplibregl-ctrl-fullscreen",
+              "maplibregl-ctrl-shrink", "maplibregl-ctrl-terrain", "maplibregl-user-location")
+
+
+def drop_unused_css(css):
+    """Remove the selectors of UNUSED_CSS from every rule; a rule left with no selector goes."""
+    def rule(m):
+        keep = [s for s in m.group(1).split(",") if not any(u in s for u in UNUSED_CSS)]
+        return ",".join(keep) + m.group(2) if keep else ""
+    return re.sub(r"([^{}@]+)(\{[^{}]*\})", rule, css)
 
 
 # ---------- the pages ----------
