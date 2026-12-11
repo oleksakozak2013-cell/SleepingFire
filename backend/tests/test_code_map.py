@@ -10,7 +10,8 @@ Two rules, so the code map for the GENIUS jury never goes stale:
   4. every step is named in the "whole path" picture (between <!-- flow --> markers);
   5. every step has its command in the "How it works" table of README.md and README.en.md;
   6. every file and function in the "one strike" chain (between <!-- chain --> markers)
-     exists: the file is there and has `def <function>(`.
+     exists: the file is there and has `def <function>(`;
+  7. every backend/figures/*.py is named in section "## 3. Pictures for the jury".
 Input:  docs/CODE_MAP.md, README.md, README.en.md and the files of the project
 Output: "OK ..." or what is missing
 Run: python backend/tests/test_code_map.py   (exit 1 on any problem)
@@ -78,6 +79,14 @@ def broken_chain(text):
     return bad if len(rows) >= 8 else bad + [f"only {len(rows)} rows"]
 
 
+def figures_not_in_section(text):
+    """backend/figures/*.py scripts missing from the "Pictures for the jury" section."""
+    part = text.split("## 3. Pictures for the jury", 1)[-1].split("\n## ", 1)[0]
+    figs = glob.glob(os.path.join(ROOT, "backend", "figures", "*.py"))
+    rel = (os.path.relpath(p, ROOT).replace(os.sep, "/") for p in figs)
+    return sorted(p for p in rel if not p.endswith("__init__.py") and f"`{p}`" not in part)
+
+
 def main():
     bad = broken_chain(open(paths.DOCS / "CODE_MAP.md", encoding="utf-8").read())
     if bad:
@@ -92,6 +101,10 @@ def main():
     not_in_flow = steps_not_in_flow(text)
     if not_in_flow:
         print(f"FAIL: steps missing from the data -> map picture in CODE_MAP.md: {not_in_flow}")
+        sys.exit(1)
+    no_fig = figures_not_in_section(text)
+    if no_fig:
+        print(f"FAIL: pictures missing from 'Pictures for the jury' in CODE_MAP.md: {no_fig}")
         sys.exit(1)
     no_view = steps_without_view(text)
     if no_view:

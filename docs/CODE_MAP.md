@@ -242,9 +242,31 @@ What each experiment found, in full, is in `docs/EXPLAIN.md` and in the notes of
 
 ## 3. Pictures for the jury — backend/figures/
 
-`backend/figures/summary.py` (one table of all headline numbers) · `backend/figures/summary_png.py` · `backend/figures/explain_fig.py` ·
-`backend/figures/explain_auc.py` · `backend/figures/explain_lift.py` · `backend/figures/features_fig.py` · `backend/figures/delays_fig.py` · `backend/figures/zones_demo.py` · `backend/figures/night_rh_fig.py` · `backend/figures/coarse_parts.py` · `backend/figures/heat_fig.py` · `backend/figures/accuracy_fig.py` ·
-`video/scene.html` + `video/render.js` (the 3D explainer video).
+Every picture, the script that draws it, what it reads, and where a judge sees it.
+Run one: `PYTHONPATH=backend python backend/figures/<name>.py`. Pictures are read-only:
+none of these scripts trains or changes model.json. The site embeds them in
+`backend/sleeping_fire/site/build.py` (`about_pictures`, keys `img_*`).
+
+| Script | Reads | Writes | Where on the site |
+|---|---|---|---|
+| `backend/figures/delays_fig.py` | results_west/fires_matched.csv | results_west/delays_en/uk.png | About → "What is a sleeping fire?" |
+| `backend/figures/explain_auc.py` | results/calibration.json | results/auc_explained.png | About → "Method" (desktop) |
+| `backend/figures/explain_lift.py` | results/lift_boot.csv | results/lift_explained.png | About → "Method" (desktop) |
+| `backend/figures/night_rh_fig.py` | results/night_rh.json, rh_night_aug.json | results/night_rh_en/uk.png | About → "What we tested and dropped" |
+| `backend/figures/heat_fig.py` | results/heat_effect.json | results/heat_en/uk.png, heat_*_phone.png | About → "Does heat make lightning fires more likely?" |
+| `backend/figures/accuracy_fig.py` | results/accuracy_table.csv | results/accuracy_en/uk.png | About → "How accurate is it in a place it never saw?" |
+| `backend/figures/firms_flip.py` | results/chaco_flip.json | results/firms_flip_en/uk.png | About → "Honest limits" (why Gran Chaco is "not checked") |
+| `backend/figures/phone_figs.py` | the same results as the five above | results/phone/*_en/uk.png | About, on screens up to 600 px (tall versions) |
+| `backend/figures/coarse_parts.py` | results/coarse_lightning.json | results/coarse_parts_en.png | not on the site; poster / RESEARCH.md (coarse lightning) |
+| `backend/figures/features_fig.py` | model.json | results/features.png | not on the site; poster (which features push risk) |
+| `backend/figures/explain_fig.py` | results/calibration.json | results/how_it_works.png | not on the site; poster / video (5 steps) |
+| `backend/figures/zones_demo.py` | a made-up world (no data) | results/zones_demo.png | not on the site; poster (cells → zones) |
+| `backend/figures/summary_png.py` | results/calibration.json, results_west/stats.json | results/summary.png | not on the site; final slide |
+| `backend/figures/summary.py` | calibration.json, zone_threshold_blur.csv, lift_boot.csv | a table of headline numbers | not a picture; numbers for README and talk |
+
+The "which feature matters most" bars on About (`img_importance`) come from an experiment,
+`backend/research/feat_importance.py` → results/feat_importance.png.
+Also: `video/scene.html` + `video/render.js` (the 3D explainer video).
 
 ## 4. Checks — backend/tests/ (run by `backend/tests/check_all.py`)
 
