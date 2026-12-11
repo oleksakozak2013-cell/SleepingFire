@@ -1,0 +1,75 @@
+{
+ "source": "C:\\Home\\Oleksa\\contra\\sleeping-fire\\results\\chaco_flip.json",
+ "rows": [
+  {
+   "feature": "rain_storm_mm",
+   "region": "mexico_ca",
+   "auc": 0.405,
+   "lo": 0.392,
+   "hi": 0.417
+  },
+  {
+   "feature": "rain_storm_mm",
+   "region": "chaco",
+   "auc": 0.591,
+   "lo": 0.565,
+   "hi": 0.621
+  },
+  {
+   "feature": "rhmin_after",
+   "region": "mexico_ca",
+   "auc": 0.228,
+   "lo": 0.221,
+   "hi": 0.235
+  },
+  {
+   "feature": "rhmin_after",
+   "region": "chaco",
+   "auc": 0.582,
+   "lo": 0.558,
+   "hi": 0.604
+  },
+  {
+   "feature": "vpd_after",
+   "region": "mexico_ca",
+   "auc": 0.703,
+   "lo": 0.692,
+   "hi": 0.715
+  },
+  {
+   "feature": "vpd_after",
+   "region": "chaco",
+   "auc": 0.394,
+   "lo": 0.371,
+   "hi": 0.42
+  },
+  {
+   "feature": "elev_m",
+   "region": "mexico_ca",
+   "auc": 0.756,
+   "lo": 0.749,
+   "hi": 0.763
+  },
+  {
+   "feature": "elev_m",
+   "region": "chaco",
+   "auc": 0.427,
+   "lo": 0.399,
+   "hi": 0.454
+  },
+  {
+   "feature": "wind_after",
+   "region": "mexico_ca",
+   "auc": 0.316,
+   "lo": 0.306,
+   "hi": 0.328
+  },
+  {
+   "feature": "wind_after",
+   "region": "chaco",
+   "auc": 0.605,
+   "lo": 0.582,
+   "hi": 0.631
+  }
+ ]
+}
