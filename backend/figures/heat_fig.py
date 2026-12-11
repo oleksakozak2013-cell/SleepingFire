@@ -131,7 +131,7 @@ def draw_phone(d, lang):
     """Tall picture for a phone: the three panels one under another, bigger text, nothing on top
     of anything (04.12): seasons get numbers by the points and a key under the panel, quarters
     get short names, the elevation note goes under its panel instead of over the bars.
-    7 inch wide at 150 dpi = 1050 px; shown ~350 px wide, the smallest text (fontsize 18) is ~9 px
+    7 inch wide at 110 dpi = 770 px (SVIT-111); shown ~350 px wide, the smallest text (fontsize 18) is ~9 px
     of a printed point, ~13 px on screen. Long labels are wrapped."""
     t = dict(TEXT[lang])
     for k, width in (("xl", 30), ("xr", 30), ("xe", 30), ("yl", 22), ("yr", 22), ("ye", 22)):
@@ -155,7 +155,7 @@ def draw_phone(d, lang):
         a_.tick_params(labelsize=fs - 4)
     fig.suptitle(t["title"].replace(": ", ":\n"), fontsize=fs + 2)
     fig.tight_layout(rect=(0.02, 0.0, 1, 0.96))
-    fig.savefig(png(lang, phone=True), dpi=150)
+    fig.savefig(png(lang, phone=True), dpi=110)
     plt.close(fig)
 
 
@@ -172,7 +172,7 @@ def check():
         img = plt.imread(png(lang))
         assert img.shape[0] > 300 and img.shape[1] > 1500, (lang, img.shape)
         tall = plt.imread(png(lang, phone=True))
-        assert tall.shape[1] >= 1000 and tall.shape[0] > tall.shape[1], (lang, "phone", tall.shape)
+        assert tall.shape[1] >= 700 and tall.shape[0] > tall.shape[1], (lang, "phone", tall.shape)
     print(f"OK: {len(d['seasons'])} seasons, png {img.shape[1]}x{img.shape[0]} x{len(LANGS)}")
 
 

@@ -51,9 +51,15 @@ def data_uri(path):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def jury_fig(name, width=1200, max_kb=150, colors=(256, 128, 64)):
+_QUANTIZED = {}  # name -> palette picture, so the uk twin reuses the en palette
+
+
+def jury_fig(name, width=1200, max_kb=150, colors=(32, 16)):
     """Shrink results/<name> to <width> px into frontend/dist/img/ (palette PNG, <= max_kb)
-    and return it as a data URI ("" if there is no such picture)."""
+    and return it as a data URI ("" if there is no such picture). Charts are flat colours
+    and text: 32 colours look the same as 256 and keep about.html <= 0.9 MB (SVIT-111).
+    A *_uk picture takes the palette of its *_en twin: own palettes would shift pale colours
+    differently in the two languages (test_fig_langs compares them)."""
     src = paths.RESULTS / name
     if not src.exists():
         return ""
@@ -63,10 +69,13 @@ def jury_fig(name, width=1200, max_kb=150, colors=(256, 128, 64)):
     im = Image.open(src).convert("RGB")
     if im.width > width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    twin = _QUANTIZED.get(name.replace("_uk", "_en")) if "_uk" in name else None
     for c in colors:
-        im.quantize(colors=c, method=Image.MEDIANCUT).save(out, optimize=True)
-        if os.path.getsize(out) <= max_kb * 1024:
+        q = im.quantize(palette=twin, dither=Image.Dither.NONE) if twin else im.quantize(colors=c, method=Image.MEDIANCUT)
+        q.save(out, optimize=True)
+        if twin or os.path.getsize(out) <= max_kb * 1024:
             break
+    _QUANTIZED[name] = q
     return data_uri(out)
 
 
@@ -81,10 +90,10 @@ def about_pictures():
     pics["img_delays"] = data_uri(west / "delays.png") if not has_lang and (west / "delays.png").exists() else ""
     imp = paths.RESULTS / "feat_importance.png"
     pics["img_importance"] = data_uri(imp) if imp.exists() else ""
-    pics["img_auc"] = jury_fig("auc_explained.png")
-    pics["img_lift"] = jury_fig("lift_explained.png")
+    pics["img_auc"] = jury_fig("auc_explained.png", colors=(16,))  # flat explainers: 16 colours (SVIT-111)
+    pics["img_lift"] = jury_fig("lift_explained.png", colors=(16,))
     pics.update({f"img_rh_{l}": jury_fig(f"night_rh_{l}.png") for l in ("en", "uk")})
-    pics.update({f"img_heat_{l}": jury_fig(f"heat_{l}.png") for l in ("en", "uk")})
+    pics.update({f"img_heat_{l}": jury_fig(f"heat_{l}.png", colors=(16,)) for l in ("en", "uk")})
     pics.update({f"img_heat_phone_{l}": jury_fig(f"heat_{l}_phone.png", width=1050, colors=(16,)) for l in ("en", "uk")})
     pics.update({f"img_acc_{l}": jury_fig(f"accuracy_{l}.png") for l in ("en", "uk")})  # forest of intervals, SVIT-102
     pics.update({f"img_flip_{l}": jury_fig(f"firms_flip_{l}.png", width=1300, colors=(16,)) for l in ("en", "uk")})  # why Chaco unchecked, SVIT-107

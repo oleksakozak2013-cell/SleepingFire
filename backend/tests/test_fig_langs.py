@@ -107,9 +107,9 @@ def check_flip(html, pair):
 
 
 def check_page_weight(html):
-    """SVIT-104: a phone downloads the whole about.html (all pictures are inline), keep it <= 1.5 MB."""
+    """SVIT-104/111: a phone downloads the whole about.html (all pictures are inline), keep it <= 0.9 MB."""
     size = len(html.encode("utf-8"))
-    assert size <= 1_500_000, f"about.html is {size / 1e6:.2f} MB (> 1.5 MB): shrink pictures in site/build.py"
+    assert size <= 900_000, f"about.html is {size / 1e6:.2f} MB (> 0.9 MB): shrink pictures in site/build.py"
     return size
 
 

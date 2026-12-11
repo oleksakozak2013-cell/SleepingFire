@@ -3,14 +3,15 @@ What: the wide jury pictures (what AUC means, what lift means, which feature mat
   night humidity) are unreadable on a 390 px phone: three panels side by side, 7-point text.
   This draws the same numbers again as tall pictures, one panel under another, with big
   text, in English and Ukrainian. The About page shows them on screens up to 600 px wide.
-  7 inch wide at 150 dpi = 1050 px; on a phone the picture is ~350 px wide, so 1 pt of text
-  is ~0.5 px and the smallest text here (fontsize 26) is ~13-14 px.
+  7 inch wide at 110 dpi = 770 px; on a phone the picture is ~350 px wide (still ~2x sharp),
+  1 pt of text is ~0.7 px and the smallest text here (fontsize 26) is ~18 px. 110 dpi, not 150:
+  the same text, 45% fewer pixels, so about.html stays under 0.9 MB (SVIT-111).
 Input:  results/calibration.json, results/lift_boot.csv, results/feat_importance.csv,
         results/night_rh.json, results/accuracy_table.csv, results/firms_flip_fig.json (the files the wide pictures are
         drawn from; nothing is trained)
 Output: results/phone/{auc,lift,importance,night_rh,accuracy,firms_flip}_{en,uk}.png
 Run:    python backend/figures/phone_figs.py
-        python backend/figures/phone_figs.py --check   (all 12 pictures exist, tall, 1050 px wide)
+        python backend/figures/phone_figs.py --check   (all 12 pictures exist, tall, 770 px wide)
 
 Телефонні версії картинок сторінки «Про проєкт»: панелі одна під одною, великий текст, en і uk.
 """
@@ -29,7 +30,8 @@ from sleeping_fire import paths
 
 OUT = paths.RESULTS / "phone"
 LANGS = ("en", "uk")
-W = 7            # inches; x 150 dpi = 1050 px
+W = 7            # inches; x DPI = 770 px
+DPI = 110        # was 150; text size on the phone does not depend on it (SVIT-111)
 FS = 26          # base font size
 FIRE, QUIET, GOOD, BAD = "#e4572e", "#9aa5b1", "#2e9e5b", "#c0392b"
 ZONE, PLAIN = "#f4a259", "#e6e9ed"
@@ -99,7 +101,7 @@ def pct(x, lang):
 
 def save(fig, name, lang):
     os.makedirs(OUT, exist_ok=True)
-    fig.savefig(OUT / f"{name}_{lang}.png", dpi=150, facecolor="white")
+    fig.savefig(OUT / f"{name}_{lang}.png", dpi=DPI, facecolor="white")
     plt.close(fig)
 
 
@@ -318,8 +320,8 @@ def check():
     for name in DRAW:
         for lang in LANGS:
             img = plt.imread(OUT / f"{name}_{lang}.png")
-            assert img.shape[1] == W * 150 and img.shape[0] > img.shape[1], (name, lang, img.shape)
-    print(f"OK: {len(DRAW) * len(LANGS)} phone pictures, {W * 150} px wide, taller than wide")
+            assert img.shape[1] == W * DPI and img.shape[0] > img.shape[1], (name, lang, img.shape)
+    print(f"OK: {len(DRAW) * len(LANGS)} phone pictures, {W * DPI} px wide, taller than wide")
 
 
 def main():
