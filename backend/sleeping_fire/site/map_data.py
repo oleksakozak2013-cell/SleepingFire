@@ -96,6 +96,7 @@ def basemap():
                         p = [round(x, 1), round(y, 1)]
                         if not r or p != r[-1]:
                             r.append(p)
+                    r = simplify(r, 0.05)       # half the 0.1 deg step: same look, ~45% fewer bytes (SVIT-110)
                     if len(r) >= 4:
                         rings.append(r)
                 if rings:
@@ -120,6 +121,56 @@ def pack(ring):
         out += [ix - px, iy - py]
         px, py = ix, iy
     return out
+
+
+def simplify(pts, eps):
+    """Douglas-Peucker: drop points that lie closer than eps degrees to the line between kept ones."""
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    todo = [(0, len(pts) - 1)]
+    while todo:
+        i, j = todo.pop()
+        (x1, y1), (x2, y2) = pts[i], pts[j]
+        dx, dy = x2 - x1, y2 - y1
+        L = (dx * dx + dy * dy) ** 0.5
+        best, bk = 0.0, -1
+        for k in range(i + 1, j):
+            x, y = pts[k]
+            d = abs(dy * (x - x1) - dx * (y - y1)) / L if L else ((x - x1) ** 2 + (y - y1) ** 2) ** 0.5
+            if d > best:
+                best, bk = d, k
+        if best > eps:
+            keep[bk] = True
+            todo += [(i, bk), (bk, j)]
+    return [p for p, f in zip(pts, keep) if f]
+
+
+def slim(part, keep_raw=False):
+    """Make one map data set (demo or live) lighter for the phone (SVIT-110): zone outlines and
+    flashes become pack() lists, unpacked in the page by unpackData (js/unpack.js).
+    keep_raw: leave zones as plain GeoJSON - caught_chance.py reads live zones back from old pages."""
+    def geom(g):
+        if g["type"] == "Polygon":
+            g["coordinates"] = [pack(r) for r in g["coordinates"]]
+        else:
+            g["coordinates"] = [[pack(r) for r in poly] for poly in g["coordinates"]]
+        g["packed"] = 1
+    for key in ([] if keep_raw else ["zones"]) + ["untested"]:
+        for f in (part.get(key) or {}).get("features", []):
+            geom(f["geometry"])
+    cells = part.get("cells") or {}
+    times = [c[6] for c in cells.values() if isinstance(c[6], str) and len(c[6]) == 16]
+    if not keep_raw and times and len(times) == len(cells):   # "2024-07-17T03:40" -> minutes after the first one
+        t0 = datetime.fromisoformat(min(times))
+        for c in cells.values():
+            c[6] = int((datetime.fromisoformat(c[6]) - t0).total_seconds() // 60)
+        part["cells_t0"] = min(times)
+    fl = part.get("flashes") or []
+    if fl and all(len(p) == 2 for p in fl):    # order of points does not matter; sorted, the steps are small
+        part["flashes"] = {"packed": pack(sorted(fl))}
+    return part
 
 
 def americas():

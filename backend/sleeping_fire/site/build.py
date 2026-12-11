@@ -129,12 +129,12 @@ def map_values(st):
     zd = md.load("zones_demo.json")
     t_start = str(datetime.fromisoformat(zd["properties"]["window_end"][:19]) - timedelta(hours=24))[:13].replace(" ", "T")
     demo_fires = [f for f in md.load("fires_demo.json", []) if f["this_storm"] or (f["kind"] == "no_strike" and f["zone"])]
-    data = {"demo": dict(zones=zd, cells=md.load("cells_demo.json"), fires=demo_fires,
+    data = {"demo": md.slim(dict(zones=zd, cells=md.load("cells_demo.json"), fires=demo_fires,
                          flashes=md.load("flashes_demo.json", []), t0=md.load("zones_t0.json", {}),
-                         t_start=t_start, stats=st["demo"]),
-            "live": dict(zones=md.load("zones_live.json"), untested=md.load("zones_untested.json"),
+                         t_start=t_start, stats=st["demo"])),
+            "live": md.slim(dict(zones=md.load("zones_live.json"), untested=md.load("zones_untested.json"),
                          cells=md.load("cells_live.json"), fires=[], active=md.load("active_live.json", [])[:3000],
-                         caught=st["caught_log"], flashes=md.land_flashes(), stats=st["live"])}
+                         caught=st["caught_log"], flashes=md.land_flashes(), stats=st["live"]), keep_raw=True)}
     css, js = maplibre()
     return dict(maplibre_css=css, maplibre_js=js, basemap=compact(md.basemap()), trains=json.dumps(md.trains()), rev=json.dumps(md.reversed_boxes()),
                 thin=json.dumps(md.thin()), cities=compact(CITIES, ensure_ascii=False), map_data=compact(data))

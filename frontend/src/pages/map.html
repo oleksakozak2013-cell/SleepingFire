@@ -21,4 +21,4 @@
 <div id="sheet" class="ctl"></div>
 <div id="intro" role="dialog" aria-modal="true"><div class="ic"><div class="ib"></div><div class="idots"></div><div class="ia"><button id="isk" data-t="in_skip"></button><button id="inx" class="pri"></button></div></div></div>
 <!-- slot scripts -->
-<script>{{maplibre_js}}</script><script>const BASE={{basemap}};{{file:js/unpack.js}};const TRAINS={{trains}};const REV={{rev}};const THIN={{thin}};const CITIES={{cities}};const DATA={{map_data}};{{file:js/map.js}}</script>
+<script>{{maplibre_js}}</script><script>const BASE={{basemap}};{{file:js/unpack.js}};const TRAINS={{trains}};const REV={{rev}};const THIN={{thin}};const CITIES={{cities}};const DATA=unpackData({{map_data}});{{file:js/map.js}}</script>

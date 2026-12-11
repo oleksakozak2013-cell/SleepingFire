@@ -1,1 +1,3 @@
 function unpack(a){const k=a[0]/1000,o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x*k,y*k])}return o}
+// SVIT-110: zone outlines and flashes come packed (map_data.slim); turn them back into plain GeoJSON / [lat,lng]
+function unpackData(D){for(const k in D){const p=D[k];['zones','untested'].forEach(z=>((p[z]||{}).features||[]).forEach(f=>{const g=f.geometry;if(!g.packed)return;g.coordinates=g.type==='Polygon'?g.coordinates.map(unpack):g.coordinates.map(q=>q.map(unpack));delete g.packed}));if(p.flashes&&p.flashes.packed)p.flashes=unpack(p.flashes.packed);if(p.cells_t0){const b=Date.parse(p.cells_t0+'Z');for(const c of Object.values(p.cells))c[6]=new Date(b+c[6]*6e4).toISOString().slice(0,16);delete p.cells_t0}}return D}
