@@ -127,6 +127,7 @@ Read top to bottom: this is the order the pipeline runs.
 | 8b | `backend/sleeping_fire/site/texts.py` | Every text of the site in English and Ukrainian, numbers read from the result files. |
 | 8c | `backend/sleeping_fire/site/map_data.py` | Data the pages draw: borders, flashes over land, the "caught live" log. |
 | 8d | `backend/sleeping_fire/site/bundle.py` | Puts a page together from the frontend files (a tiny bundler, no libraries). |
+| 8e | `backend/sleeping_fire/site/pack.py` | Shrinks the map data for the phone: pack (integer steps), simplify (Douglas-Peucker), slim. |
 
 ## 1b. Background jobs — backend/jobs/
 
@@ -155,7 +156,7 @@ Read top to bottom: this is the order the pipeline runs.
 | `frontend/src/js/map.js` | The map: layers, zone cards, "check first" list, storm player, city search. |
 | `frontend/src/js/figures.js` | Tap a picture → full screen, tap again → zoom (for phones). |
 | `frontend/src/js/settings.js` | The settings form. |
-| `frontend/src/js/unpack.js` | Unpacks the borders that map_data.pack() made small. |
+| `frontend/src/js/unpack.js` | Unpacks the borders that site/pack.py made small. |
 | `frontend/src/js/sf-ask.js` | "Ask Sleeping Fire" chat button (off until the answer service exists). |
 | `frontend/tools/phone_check.js` | Website on a 390 px phone in headless Chrome: errors, overflow, button sizes. |
 
